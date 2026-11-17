@@ -253,6 +253,27 @@
     white-space: nowrap;
 }
 
+/* `sizes` (the omelet, Mitch 2026-11-17): the name once, then a column of
+   its sizes beside it, "(2 Egg) .... $9.00" over "(3 Egg) .... $11.00",
+   each its own row with a leader, so the second lines up under the first. */
+.menu-item-sizes {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.03in;
+}
+
+.menu-item-size {
+    display: flex;
+    align-items: baseline;
+    gap: 0.1in;
+}
+
+.menu-item-size-name {
+    font-weight: 400;
+    white-space: nowrap;
+}
+
 /* Variant rows. See menu-trifold.css — same idea, this piece's sizes. The
    name stays at the description's ink rather than the item name's black, so
    the row reads as a qualifier on the item above it. */

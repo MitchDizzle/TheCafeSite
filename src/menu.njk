@@ -106,8 +106,18 @@ pageCss: "/assets/css/menu.css"
                         {%- endif %}>
                         <div class="menu-item-head">
                             <span class="menu-item-name">{{ item.name }}{% if menu.dietsConfirmed %}{{ dietMarks(item, menu.diets) }}{% endif %}</span>
+                            {%- if item.sizes %}
+                            {#- The name once, its sizes stacked beside it (the omelet). -#}
+                            <span class="menu-item-sizes">
+                                {%- for s in item.sizes %}
+                                <span class="menu-item-size"><span class="menu-item-name menu-item-size-name">({{ s.size }})</span><span class="menu-item-fill" aria-hidden="true"></span><span class="menu-item-price">{{ s.price | money }}</span></span>
+                                {%- endfor %}
+                            </span>
+                            {%- else %}
                             <span class="menu-item-fill" aria-hidden="true"></span>
-                            {%- if item.price %}
+                            {%- endif %}
+                            {%- if item.sizes %}
+                            {%- elif item.price %}
                             <span class="menu-item-price">{{ item.price | money }}{% if item.priceUnit %} {{ item.priceUnit }}{% endif %}</span>
                             {%- elif item.prices %}
                             <span class="menu-item-price">
@@ -428,13 +438,15 @@ pageCss: "/assets/css/menu.css"
               lowPrice/highPrice is the vocabulary for exactly this. Nunjucks
               has no min/max filter (that is Jinja2), hence the sort; `money`
               because the sort is numeric and the output is a price string. -#}
-          {%- elif item.prices %},
-          {%- set psorted = item.prices | sort %}
+          {%- elif item.prices or item.sizes %},
+          {%- set plist = item.prices or [] %}
+          {%- for sz in item.sizes or [] %}{% set _ = plist.push(sz.price) %}{% endfor %}
+          {%- set psorted = plist | sort %}
           "offers": {
             "@type": "AggregateOffer",
             "lowPrice": "{{ psorted | first | money | replace("$", "") }}",
             "highPrice": "{{ psorted | last | money | replace("$", "") }}",
-            "offerCount": {{ item.prices | length }},
+            "offerCount": {{ plist | length }},
             "priceCurrency": "USD"
           }
           {%- endif %}

@@ -34,10 +34,10 @@
     { "id": "eggs",       "name": "Side of Eggs",       "menu": "Side of Eggs",       "when": "breakfast", "tier": 1, "parts": ["egg"] },
     { "id": "bacon",      "name": "Bacon",              "menu": "Bacon (4 slices)",   "when": "breakfast", "tier": 1, "parts": ["bacon"] },
     { "id": "potatoes",   "name": "Fried Potatoes",     "menu": "Fried Potatoes",     "when": "breakfast", "tier": 1, "parts": ["potatoes"], "photo": "/assets/photos/fried-potatoes.jpg" },
-    { "id": "bng",        "name": "Biscuit & Gravy",    "menu": "Full / Half Biscuit & Gravy", "when": "breakfast", "tier": 1, "parts": ["biscuit", "gravy"] },
+    { "id": "bng",        "name": "Biscuit & Gravy",    "menu": "Biscuits & Gravy", "when": "breakfast", "tier": 1, "parts": ["biscuit", "gravy"] },
     { "id": "burrito",    "name": "Burrito",            "menu": "Burrito",            "when": "breakfast", "tier": 2, "parts": ["tortilla", "egg", "bacon"], "photo": "/assets/photos/breakfast-burrito.jpg" },
     { "id": "bsand",      "name": "Breakfast Sandwich", "menu": "Breakfast Sandwich", "when": "breakfast", "tier": 2, "parts": ["toast", "egg", "cheese"] },
-    { "id": "omelet",     "name": "2 Egg Omelet",       "menu": "2 / 3 Egg Omelet",   "when": "breakfast", "tier": 3, "parts": ["egg", "egg", "cheese", "toast"] },
+    { "id": "omelet",     "name": "2 Egg Omelet",       "menu": "Omelet",   "when": "breakfast", "tier": 3, "parts": ["egg", "egg", "cheese", "toast"] },
     { "id": "bigb",       "name": "Big Breakfast",      "menu": "Big Breakfast",      "when": "breakfast", "tier": 3, "parts": ["egg", "potatoes", "bacon", "toast"] },
 
     { "id": "dsalad",     "name": "Dinner Salad",       "menu": "Dinner Salad",       "when": "lunch", "tier": 1, "parts": ["lettuce", "cheese"] },

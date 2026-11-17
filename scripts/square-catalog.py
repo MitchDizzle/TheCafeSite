@@ -57,8 +57,9 @@ def one(name, category, price, description="", skip_detail=None):
 # ── Breakfast ──────────────────────────────────────────────
 B = "Breakfast"
 fillings = cats["breakfast"]["note"]  # build-your-own filling list
-bg = item("breakfast", "Full / Half Biscuit & Gravy")
-add("Biscuit & Gravy", B, [("Full", bg["prices"][0]), ("Half", bg["prices"][1])],
+# Two rows on the menus since 2026-11-17, one item with two sizes in Square.
+add("Biscuit & Gravy", B, [("Full", item("breakfast", "Biscuits & Gravy")["price"]),
+                           ("Half", item("breakfast", "Half Biscuits & Gravy")["price"])],
     "Full is two biscuits, half is one. Served until 12pm.")
 i = item("breakfast", "Big Breakfast")
 # Spelled out for Square rather than taken from menu.json's short line: eggs
@@ -74,8 +75,8 @@ one("Big Breakfast", B, i.get("squareBase", i["price"]),
 one("Burrito", B, item("breakfast", "Burrito")["price"],
     "Build your own: bacon, sausage, ham, cheese, onion, bell pepper, tomato, jalapeno, potato, mushroom, olives. Served with sour cream or salsa. Served until 12pm.",
     skip_detail=False)
-om = item("breakfast", "2 / 3 Egg Omelet")
-add("Omelet", B, [("2 Egg", om["prices"][0]), ("3 Egg", om["prices"][1])],
+om = item("breakfast", "Omelet")
+add("Omelet", B, [(s["size"], s["price"]) for s in om["sizes"]],
     "Made with fresh cracked eggs. Build your own: bacon, sausage, ham, cheese, onion, bell pepper, tomato, jalapeno, potato, mushroom, olives. Served with sour cream or salsa and toast. Served until 12pm.")
 i = item("breakfast", "Breakfast Sandwich")
 # Meat is a +$1 add-on in Square (client 2026-10-06), as on the Big Breakfast.

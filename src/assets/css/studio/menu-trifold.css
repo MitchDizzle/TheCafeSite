@@ -483,6 +483,27 @@
     white-space: nowrap;
 }
 
+/* `sizes` (the omelet, Mitch 2026-11-17): the name once, then a column of
+   its sizes beside it, "(2 Egg) .... $9.00" over "(3 Egg) .... $11.00",
+   each its own row with a leader, so the second lines up under the first. */
+.menu-item-sizes {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.02in;
+}
+
+.menu-item-size {
+    display: flex;
+    align-items: baseline;
+    gap: 0.08in;
+}
+
+.menu-item-size-name {
+    font-weight: 400;
+    white-space: nowrap;
+}
+
 /* Variant rows — one priced line per option, indented under the item.
    Same row mechanics as .menu-item-head (name, leader, price) at a step down
    in size, so they read as belonging to the item above rather than as items

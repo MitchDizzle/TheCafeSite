@@ -29,13 +29,16 @@
       "_note_order": "The omelet and the burrito come first, straight under the fillings note, and the note names them both, and each says to pick the fillings above (client 2026-10-12: the same fillings go in both, and the list was being overlooked). Kept short on purpose: the counter menu's breakfast column and the tri-fold flap are full. Every menu that prints the note prints it under the heading, so 'above' holds; /menu-board prints neither notes nor descriptions.",
       "items": [
         {
-          "_note_prices": "One line, two sizes. `prices` renders as '$9.00 / $11.00' in the same order as the sizes in the name — 2 egg first, 3 egg second — so the mapping is implied rather than labelled twice.",
+          "_note_sizes": "Two sizes as `sizes` since 2026-11-17 (Mitch: \"Omelet (2 Egg) $9.00\" over \"(3 Egg) $11.00\", tidier than \"2 / 3 Egg Omelet $9.00 / $11.00\"): every menu prints the name once and each size on its own priced row beside it. In Square it is still Omelet with 2 Egg and 3 Egg variations (scripts/square-catalog.py).",
           "_note_fresh": "Square's description says the eggs are fresh cracked (client 2026-11-09); the menus leave it off for room.",
-          "name": "2 / 3 Egg Omelet",
+          "name": "Omelet",
           "_note_tortilla": "A tortilla can be had in place of the toast (Mitch 2026-11-17), said here. Not in Square until the staff are shown it (CafeWork MN-2).",
           "description": "Pick fillings above. With toast or a tortilla.",
           "dietOnRequest": ["V", "GF"],
-          "prices": [9.00, 11.00]
+          "sizes": [
+            { "size": "2 Egg", "price": 9.00 },
+            { "size": "3 Egg", "price": 11.00 }
+          ]
         },
         {
           "name": "Burrito",
@@ -44,9 +47,13 @@
           "price": 8.00
         },
         {
-          "_note": "One row since 2026-10-09 (client), as it is one item in Square: Biscuit & Gravy, in Full and Half sizes (scripts/square-catalog.py). `prices` follows the sizes in the name, Full first, like the omelet.",
-          "name": "Full / Half Biscuit & Gravy",
-          "prices": [8.00, 4.50]
+          "_note": "Two rows since 2026-11-17 (Mitch: as one, 'Full / Half Biscuit & Gravy', it took three lines on the counter menu). Still one item in Square: Biscuit & Gravy, in Full and Half sizes, the Full price from this row and the Half from the next (scripts/square-catalog.py).",
+          "name": "Biscuits & Gravy",
+          "price": 8.00
+        },
+        {
+          "name": "Half Biscuits & Gravy",
+          "price": 4.50
         },
         {
           "name": "Big Breakfast",
