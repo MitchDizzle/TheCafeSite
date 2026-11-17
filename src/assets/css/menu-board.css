@@ -403,7 +403,7 @@ html.meal-lunch {
     margin-top: 0.4rem;
 }
 
-/* "Half Sandwich" fits its half of the column with the leader and price,
+/* "Half Sandwich" (gone 2026-11-17) fitted its half of the column with the leader and price,
    but .bitem-name is allowed to shrink and did — wrapping it cost the row
    that put "Rye" on the footer rule. */
 .bcat--build_sandwich .bitem-name {

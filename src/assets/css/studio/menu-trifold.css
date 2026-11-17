@@ -759,8 +759,8 @@
     white-space: nowrap;
 }
 
-/* Build Your Own's four price rows, two across: 1 Meat | 2 Meats, then
-   3 Meats | Half Sandwich. Still one leader and one price per row, so they
+/* Build Your Own's price rows, two across: 1 Meat | 2 Meats, then 3 Meats
+   (and Half Sandwich beside it until that went, 2026-11-17). Still one leader and one price per row, so they
    read like every other price on the sheet — but in two rows of height, not
    four, which is what the middle panel had room for. Tri-fold only; the
    large print and the board have the height and keep them stacked. */

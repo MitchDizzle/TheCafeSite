@@ -89,7 +89,7 @@
                 {#- No leader and no price on the head row of an item priced by
                     variant — its prices are on the rows below, and dots running
                     out to blank space read as a price somebody forgot. -#}
-                {%- if not item.variants and not item.sizes %}
+                {%- if (not item.variants or item.price) and not item.sizes %}
                 <span class="menu-item-fill" aria-hidden="true"></span>
                 {%- endif %}
                 {%- if item.sizes %}

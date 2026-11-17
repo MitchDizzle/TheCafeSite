@@ -135,6 +135,15 @@ pageCss: "/assets/css/menu.css"
                             {%- for ch in item.choices %}<li>{{ ch }}</li>{% endfor -%}
                         </ul>
                         {%- endif %}
+                        {#- Another size of the same item, indented under it
+                            ("Half" under Biscuits & Gravy). -#}
+                        {%- if item.variants %}
+                        <ul class="menu-variants" role="list">
+                            {%- for v in item.variants %}
+                            <li class="menu-variant"><span class="menu-variant-name">{{ v.size }}</span><span class="menu-item-fill" aria-hidden="true"></span><span class="menu-item-price">{{ v.price | money }}</span></li>
+                            {%- endfor %}
+                        </ul>
+                        {%- endif %}
                     </li>
                     {%- endfor %}
                 </ul>
@@ -430,7 +439,7 @@ pageCss: "/assets/css/menu.css"
           {%- if item.description or item.choices %},
           "description": {{ (item.description or (item.choices | join(", "))) | dump | safe }}
           {%- endif %}
-          {%- if item.price %},
+          {%- if item.price and not item.variants %},
           "offers": { "@type": "Offer", "price": "{{ item.price | money | replace("$", "") }}", "priceCurrency": "USD" }
           {#- An item in sizes (`prices`: the omelet, biscuit & gravy)
               still has a price: the range a customer can pay. Emitting nothing
@@ -438,9 +447,10 @@ pageCss: "/assets/css/menu.css"
               lowPrice/highPrice is the vocabulary for exactly this. Nunjucks
               has no min/max filter (that is Jinja2), hence the sort; `money`
               because the sort is numeric and the output is a price string. -#}
-          {%- elif item.prices or item.sizes %},
+          {%- elif item.prices or item.sizes or item.variants %},
           {%- set plist = item.prices or [] %}
-          {%- for sz in item.sizes or [] %}{% set _ = plist.push(sz.price) %}{% endfor %}
+          {%- if item.variants and item.price %}{% set _ = plist.push(item.price) %}{% endif %}
+          {%- for sz in (item.sizes or []).concat(item.variants or []) %}{% set _ = plist.push(sz.price) %}{% endfor %}
           {%- set psorted = plist | sort %}
           "offers": {
             "@type": "AggregateOffer",

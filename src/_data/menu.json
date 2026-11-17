@@ -47,13 +47,12 @@
           "price": 8.00
         },
         {
-          "_note": "Two rows since 2026-11-17 (Mitch: as one, 'Full / Half Biscuit & Gravy', it took three lines on the counter menu). Still one item in Square: Biscuit & Gravy, in Full and Half sizes, the Full price from this row and the Half from the next (scripts/square-catalog.py).",
+          "_note": "Biscuits & Gravy with its half as a `variants` row under it since 2026-11-17 (Mitch: \"Half\" set differently and indented, so it reads as the same item); it was one row, \"Full / Half Biscuit & Gravy\", which took three lines on the counter menu. Still one item in Square: Biscuit & Gravy in Full (this price) and Half sizes (scripts/square-catalog.py).",
           "name": "Biscuits & Gravy",
-          "price": 8.00
-        },
-        {
-          "name": "Half Biscuits & Gravy",
-          "price": 4.50
+          "price": 8.00,
+          "variants": [
+            { "size": "Half", "price": 4.50 }
+          ]
         },
         {
           "name": "Big Breakfast",
@@ -159,17 +158,16 @@
       "id": "build_sandwich",
       "name": "Build Your Own Sandwich",
       "note": "With lettuce, tomato, pickle & onion.",
-      "_note_half": "A half sandwich can't be made on a croissant: there is no way to cut one down (client 2026-10-12). Square can't take the croissant off one size, so its description there says a half ordered on one is made on white bread (scripts/square-catalog.py). On the menus it is said on the bread itself, \"Croissant (not on a half)\" in the Bread column (client 2026-11-09), where it used to be the note's \"No croissant on a half.\"",
+      "_note_half": "No half sandwich since 2026-11-17 (Mitch). Until then a half couldn't be made on a croissant, so the Bread column said \"Croissant (not on a half)\" and Square's description said a half ordered on one was made on white; both went with the half.",
       "items": [
         { "name": "1 Meat", "price": 8.00 },
         { "name": "2 Meats", "price": 9.50 },
-        { "name": "3 Meats", "price": 10.00 },
-        { "name": "Half Sandwich", "price": 4.50 }
+        { "name": "3 Meats", "price": 10.00 }
       ],
       "picks": [
         { "label": "Meats & Salads", "options": ["Turkey", "Ham", "Roast Beef", "Bacon", "Curry Chicken Salad", "Walnut Tuna Salad", "Egg Salad"] },
         { "label": "Cheese", "options": ["American", "Pepper Jack", "Colby Jack", "Provolone", "Swiss"] },
-        { "label": "Bread", "options": ["Hoagie", "Kaiser", "Croissant (not on a half)", "Wheat", "White", "12 Grain", "Rye"] }
+        { "label": "Bread", "options": ["Hoagie", "Kaiser", "Croissant", "Wheat", "White", "12 Grain", "Rye"] }
       ]
     },
     {

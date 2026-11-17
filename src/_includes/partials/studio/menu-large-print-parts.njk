@@ -73,7 +73,7 @@
                 <span class="menu-item-name p-body">{{ item.name }}
                     {{- dietMarks(item, menu) -}}
                 </span>
-                {%- if not item.variants and not item.sizes %}
+                {%- if (not item.variants or item.price) and not item.sizes %}
                 <span class="menu-item-fill" aria-hidden="true"></span>
                 {%- endif %}
                 {%- if item.sizes %}

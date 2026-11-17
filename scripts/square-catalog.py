@@ -57,9 +57,9 @@ def one(name, category, price, description="", skip_detail=None):
 # ── Breakfast ──────────────────────────────────────────────
 B = "Breakfast"
 fillings = cats["breakfast"]["note"]  # build-your-own filling list
-# Two rows on the menus since 2026-11-17, one item with two sizes in Square.
-add("Biscuit & Gravy", B, [("Full", item("breakfast", "Biscuits & Gravy")["price"]),
-                           ("Half", item("breakfast", "Half Biscuits & Gravy")["price"])],
+# The half is a `variants` row on the menus since 2026-11-17; one item, two sizes, in Square.
+bg = item("breakfast", "Biscuits & Gravy")
+add("Biscuit & Gravy", B, [("Full", bg["price"])] + [(v["size"], v["price"]) for v in bg["variants"]],
     "Full is two biscuits, half is one. Served until 12pm.")
 i = item("breakfast", "Big Breakfast")
 # Spelled out for Square rather than taken from menu.json's short line: eggs
@@ -125,14 +125,10 @@ for i in cats["sandwiches"]["items"]:
 
 # ── Build your own ─────────────────────────────────────────
 BYO = cats["build_sandwich"]
-# A half can't be made on a croissant, and Square can't take the croissant off
-# one size, so the description says what the kitchen does instead (client
-# 2026-10-12): it's made on white. The printed menus say it on the bread
-# itself, "Croissant (not on a half)" (client 2026-11-09).
+# No half since 2026-11-17 (Mitch), so nothing about a half on a croissant.
 add("Build Your Own Sandwich", C, [(i["name"], i["price"]) for i in BYO["items"]],
     "Pick your meats (the curry chicken, walnut tuna and egg salads count as a meat), a cheese and a bread. "
-    "Served with lettuce, tomato, pickle & onion. A half sandwich can't be made on a croissant: "
-    "a half ordered on one is made on white bread.")
+    "Served with lettuce, tomato, pickle & onion.")
 
 # ── Hot sandwiches ─────────────────────────────────────────
 H = "Hot Sandwiches"
