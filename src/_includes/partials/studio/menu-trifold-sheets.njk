@@ -201,11 +201,9 @@
         <section class="panel panel-flap">
             {{ category(breakfast) }}
             {{ category(breakfastSides) }}
-            {#- Drinks moved here from the griddle panel when Build Your Own
-                arrived: this panel had two inches of air under the sides, and
-                the inside sheet had none. Drinks are all-day, so they belong
-                with breakfast as much as anywhere. -#}
-            {{ category(drinks) }}
+            {#- Drinks were here from when Build Your Own arrived until
+                2026-11-17, when Pancakes and French Toast filled this panel;
+                they went under the kids meals, which had just got shorter. -#}
 
             <div class="panel-spacer"></div>
             {{ dietLegend() }}
@@ -351,6 +349,7 @@
         <section class="panel">
             {{ category(salads) }}
             {{ category(kids) }}
+            {{ category(drinks) }}
 
             <div class="panel-spacer"></div>
             {{ dietLegend(true) }}

@@ -1,6 +1,6 @@
 {
-  "_updated": "2026-10-09",
-  "_note_no_fryer": "There is no fryer. The kitchen is deli-style and nothing on this menu is deep-fried: the Fried Potatoes are pan-fried on the flat-top, the kids' tater tots and chicken strips come off the flat-top or out of the oven, and the chips come out of a bag. Do not add a deep-fried item without settling that first.",
+  "_updated": "2026-11-17",
+  "_note_no_fryer": "There is no fryer. The kitchen is deli-style and nothing on this menu is deep-fried: the Fried Potatoes are pan-fried on the flat-top, the kids' chicken strips come off the flat-top or out of the oven, and the chips come out of a bag. Do not add a deep-fried item without settling that first.",
   "_note_serving": "`serving` is an optional per-category time window ('Serving until 12pm'). Breakfast runs until 12pm (client 2026-10-09; it stopped at 11 before) and soup still starts at 11, so the two overlap for an hour; every menu template prints it next to the category name.",
   "_note_flat_price": "A category whose items all cost the same carries ONE `sizing` line (wraps, kids meals) instead of repeating the number on every row — the same mechanism the salads use for Full/Half. Changing that price is then a one-line edit and there is no way for two rows to disagree. An item inside such a category may still carry its own `price`, which wins and prints on its row: that is how the two plates sit under the salads' Full/Half line. Trade-off, accepted: an item with no price of its own emits no schema.org Offer.",
   "_note_square_only": "Sold in Square but on no menu, on purpose: the Special Side, a side dish from the day's special ordered on its own (client 2026-10-09: off the printed and website menus and the TV, kept in Square). Like the specials, its price lives only in Square, so it isn't here and the import file (npm run square) doesn't list it; importing never deletes anything, so the till keeps it. Don't add it back as a row.",
@@ -32,7 +32,8 @@
           "_note_prices": "One line, two sizes. `prices` renders as '$9.00 / $11.00' in the same order as the sizes in the name — 2 egg first, 3 egg second — so the mapping is implied rather than labelled twice.",
           "_note_fresh": "Square's description says the eggs are fresh cracked (client 2026-11-09); the menus leave it off for room.",
           "name": "2 / 3 Egg Omelet",
-          "description": "Pick fillings above. With toast.",
+          "_note_tortilla": "A tortilla can be had in place of the toast (Mitch 2026-11-17), said here. Not in Square until the staff are shown it (CafeWork MN-2).",
+          "description": "Pick fillings above. With toast or a tortilla.",
           "dietOnRequest": ["V", "GF"],
           "prices": [9.00, 11.00]
         },
@@ -49,11 +50,23 @@
         },
         {
           "name": "Big Breakfast",
-          "description": "2 eggs, potatoes, meat & toast",
+          "_note_meat": "The meats named since 2026-11-17 (Mitch): bacon, sausage, ham or a beef patty, and the potatoes are the fried potatoes.",
+          "description": "2 eggs, fried potatoes, toast & bacon, sausage, ham or beef patty",
           "dietOnRequest": ["GF"],
           "_note_price": "The menus advertise the price WITH meat, $10. In Square (client 2026-10-06) the item is `squareBase` and the Meat list adds $2 for bacon, sausage or ham, nothing for No Meat, so a meatless one rings up $2 less. Online ordering therefore shows $8 plus the meat choice. Change both together.",
           "squareBase": 8.00,
           "price": 10.00
+        },
+        {
+          "_note": "Pancakes and French Toast added 2026-11-17 (Mitch), $7.50 each, as two rows for now; they may become one line. Not in Square yet (CafeWork MN-2).",
+          "name": "Pancakes",
+          "description": "3 pancakes",
+          "price": 7.50
+        },
+        {
+          "name": "French Toast",
+          "description": "6 half slices",
+          "price": 7.50
         },
         {
           "_note_croissant": "The menu names the bases: biscuit, croissant, English muffin, and since 2026-10-12 wheat or white bread too (client). Online (Square) every bread in the Breakfast Base list is offered, as $0 choices. Not to be confused with the earlier croissant VERSION (two eggs, $8.00), which was dropped 2026-09-29 as too big: the croissant here is just the bread, same sandwich, same price.",
@@ -147,7 +160,7 @@
         { "name": "Half Sandwich", "price": 4.50 }
       ],
       "picks": [
-        { "label": "Meats & Salads", "options": ["Turkey", "Ham", "Bacon", "Curry Chicken Salad", "Walnut Tuna Salad", "Egg Salad"] },
+        { "label": "Meats & Salads", "options": ["Turkey", "Ham", "Roast Beef", "Bacon", "Curry Chicken Salad", "Walnut Tuna Salad", "Egg Salad"] },
         { "label": "Cheese", "options": ["American", "Pepper Jack", "Colby Jack", "Provolone", "Swiss"] },
         { "label": "Bread", "options": ["Hoagie", "Kaiser", "Croissant (not on a half)", "Wheat", "White", "12 Grain", "Rye"] }
       ]
@@ -156,37 +169,38 @@
       "id": "hot_sandwiches",
       "name": "Hot Sandwiches",
       "_note_or_chicken": "Chicken instead of beef is said ONCE, as the category's `callout` (on its own line, client 2026-10-09: easier to see), and as `boardNote` for /menu-board, which prints no notes and has room only for the shorter line. Not as '… or Chicken' on every row: every row used to carry it, and the client asked 2026-10-08 to take it out of the names so the menu reads less crowded. In Square each burger is still one item with Beef / Chicken variations at the same price (scripts/square-catalog.py, `beef_or_chicken`), so the kitchen ticket says which. The FIRST variation is the usual meat — Beef, except where an item sets `defaultMeat` (the Cordon Bleu is usually chicken, client 2026-10-23) — and the kitchen board highlights the other one. Data only; prints nowhere. `printName` is a shorter name for the tri-fold only, whose rows have no room to spare (client 2026-10-23); every other surface and Square use `name`.",
-      "note": "Off the griddle, with choice of bread. Burgers come on a Kaiser roll with lettuce, tomato, pickle & onion.",
+      "_note_side": "Every hot sandwich comes with a side since 2026-11-17 (Mitch), and went up $1 for it: chips, cucumber salad, tortellini salad, potato salad (the Deviled Egg Potato Salad) or cottage cheese, or a tossed salad or a cup of the soup for $1 more. Said in the note. Not in Square until the staff are shown it and it's announced (CafeWork MN-2): a Hot Sandwich Side list, required, then.",
+      "note": "Off the griddle, with choice of bread and a side: chips, cucumber salad, tortellini salad, potato salad or cottage cheese. Tossed salad or a cup of soup +$1. Burgers come on a Kaiser roll with lettuce, tomato, pickle & onion.",
       "callout": "Chicken instead of beef on any burger or the Patty Melt.",
       "boardNote": "Chicken instead of beef on any burger",
       "items": [
         {
           "name": "Hamburger",
           "defaultBread": "Kaiser",
-          "price": 8.00
+          "price": 9.00
         },
         {
           "name": "Cheeseburger",
           "defaultBread": "Kaiser",
-          "price": 8.50
+          "price": 9.50
         },
         {
           "name": "Navajo Burger",
           "description": "Green chile, pepper jack cheese, jalapeno mayo",
           "defaultBread": "Kaiser",
-          "price": 10.00
+          "price": 11.00
         },
         {
           "name": "Bacon Cheese Burger",
           "description": "4 strips bacon & American cheese",
           "defaultBread": "Kaiser",
-          "price": 10.00
+          "price": 11.00
         },
         {
           "name": "Mushroom Swiss Burger",
           "description": "Mushrooms & Swiss cheese",
           "defaultBread": "Kaiser",
-          "price": 10.00
+          "price": 11.00
         },
         {
           "name": "Cordon Bleu Sandwich",
@@ -194,32 +208,32 @@
           "description": "Ham & Swiss cheese",
           "defaultBread": "Kaiser",
           "defaultMeat": "Chicken",
-          "price": 10.00
+          "price": 11.00
         },
         {
           "name": "Patty Melt",
           "description": "American & Swiss cheese, grilled onions, on rye",
           "defaultBread": "Rye",
-          "price": 10.00
+          "price": 11.00
         },
         {
           "name": "Grilled Cheese",
           "description": "American cheese",
           "diet": ["V"],
           "defaultBread": "White",
-          "price": 5.00
+          "price": 6.00
         },
         {
           "name": "Philly Steak Sandwich",
           "description": "Steak, onions, peppers, mushroom & mozzarella cheese on hoagie roll",
           "defaultBread": "Hoagie",
-          "price": 11.00
+          "price": 12.00
         },
         {
           "name": "Reuben Sandwich",
           "description": "Corned beef, Swiss cheese & thousand island dressing on grilled rye",
           "defaultBread": "Rye",
-          "price": 10.00
+          "price": 11.00
         }
       ]
     },
@@ -285,8 +299,8 @@
       "_note_age": "The age limit lives on the price line, not only in the note: /menu-board prints no category notes, and the limit has to be on the wall as well as on paper.",
       "note": "One main and one side.",
       "picks": [
-        { "label": "Pick a main", "options": ["Corn Dog", "Chicken Strips", "Hamburger", "Grilled Cheese"] },
-        { "label": "Pick a side", "options": ["Cinnamon Apples", "Mac & Cheese", "Tater Tots", "Fresh Fruit"] }
+        { "label": "Pick a main", "options": ["Chicken Strips", "Grilled Cheese"] },
+        { "label": "Pick a side", "options": ["Mac & Cheese", "Fresh Fruit"] }
       ]
     },
     {
