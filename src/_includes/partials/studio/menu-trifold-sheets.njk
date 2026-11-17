@@ -68,7 +68,9 @@
     <p class="menu-cat-sizing menu-cat-serving p-label ink-accent">{{ c.serving }}</p>
     {%- endif %}
     {%- if c.note %}
-    <p class="menu-cat-note p-body">{{ c.note }}</p>
+    {#- A line break in the note is kept (the hot sandwiches, 2026-11-17). -#}
+    <p class="menu-cat-note p-body">{{ c.note | escape | replace("
+", "<br>") | safe }}</p>
     {%- endif %}
     {%- if c.callout %}
     <p class="menu-cat-callout p-body">{{ c.callout }}</p>

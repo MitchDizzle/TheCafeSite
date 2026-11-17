@@ -175,7 +175,8 @@
       "name": "Hot Sandwiches",
       "_note_or_chicken": "Chicken instead of beef is said ONCE, as the category's `callout` (on its own line, client 2026-10-09: easier to see), and as `boardNote` for /menu-board, which prints no notes and has room only for the shorter line. Not as '… or Chicken' on every row: every row used to carry it, and the client asked 2026-10-08 to take it out of the names so the menu reads less crowded. In Square each burger is still one item with Beef / Chicken variations at the same price (scripts/square-catalog.py, `beef_or_chicken`), so the kitchen ticket says which. The FIRST variation is the usual meat — Beef, except where an item sets `defaultMeat` (the Cordon Bleu is usually chicken, client 2026-10-23) — and the kitchen board highlights the other one. Data only; prints nowhere. `printName` is a shorter name for the tri-fold only, whose rows have no room to spare (client 2026-10-23); every other surface and Square use `name`.",
       "_note_side": "Every hot sandwich comes with a side since 2026-11-17 (Mitch), and went up $1 for it: chips, cucumber salad, tortellini salad, potato salad (the Deviled Egg Potato Salad) or cottage cheese, or a tossed salad or a cup of the soup for $1 more. Said in the note. Not in Square until the staff are shown it and it's announced (CafeWork MN-2): a Hot Sandwich Side list, required, then.",
-      "note": "Off the griddle, with choice of bread and a side: chips, cucumber salad, tortellini salad, potato salad or cottage cheese. Tossed salad or a cup of soup +$1. Burgers come on a Kaiser roll with lettuce, tomato, pickle & onion.",
+      "_note_short": "Three short lines since 2026-11-17 (Mitch: straight to the point); the line breaks print as they are. The sides one can pick are in _note_side.",
+      "note": "Comes with any side.\nTossed salad or soup +$1.\nBurgers come on a Kaiser roll with lettuce, tomato, pickle & onion.",
       "callout": "Chicken instead of beef on any burger or the Patty Melt.",
       "boardNote": "Chicken instead of beef on any burger",
       "items": [
@@ -245,7 +246,8 @@
     {
       "id": "salads",
       "name": "Salads",
-      "note": "Dressings: Ranch, Italian, Caesar or Honey Dijon",
+      "_note_vinaigrette": "Strawberry Vinaigrette added 2026-11-17 (Mitch). Not in Square's Dressing list yet (CafeWork MN-2).",
+      "note": "Dressings: Ranch, Italian, Caesar, Honey Dijon or Strawberry Vinaigrette",
       "sizing": [
         { "size": "Full", "price": 12.00 },
         { "size": "Half", "price": 7.00 }

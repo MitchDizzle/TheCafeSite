@@ -81,7 +81,9 @@ pageCss: "/assets/css/menu.css"
                 <p class="menu-cat-sizing menu-cat-serving">{{ c.serving }}</p>
                 {%- endif %}
                 {%- if c.note %}
-                <p class="menu-cat-note">{{ c.note }}</p>
+                {#- A line break in the note is kept (the hot sandwiches, 2026-11-17). -#}
+                <p class="menu-cat-note">{{ c.note | escape | replace("
+", "<br>") | safe }}</p>
                 {%- endif %}
                 {%- if c.callout %}
                 <p class="menu-cat-callout">{{ c.callout }}</p>
@@ -421,7 +423,8 @@ pageCss: "/assets/css/menu.css"
       "@type": "MenuSection",
       "name": {{ c.name | dump | safe }},
       {%- if c.note or c.callout %}
-      "description": {{ ([c.note, c.callout] | select | join(" ")) | dump | safe }},
+      "description": {{ ([c.note | replace("
+", " "), c.callout] | select | join(" ")) | dump | safe }},
       {%- endif %}
       {#- A `picks` category has no priced rows of its own, so its options are
           flattened into MenuItems here — a MenuSection published with an empty

@@ -773,3 +773,10 @@
 .menu-cat--build_sandwich .menu-item + .menu-item {
     margin-top: 0;
 }
+
+/* The kids meals' "One main and one side." is left off the tri-fold
+   (2026-11-17: its inside left panel ran a line over when the salads got a
+   fifth dressing); the Pick a main / Pick a side headings say the same. */
+.menu-cat--kids .menu-cat-note {
+    display: none;
+}
