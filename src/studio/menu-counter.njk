@@ -12,7 +12,7 @@ studioData: ["menu.json"]
 studioTitle: "Menu — 11 × 17, two sides"
 studioCategory: "Menus"
 studioSize: "11 × 17 in portrait · one sheet, both sides · no fold"
-studioNote: "The menu the cafe orders from (client 2026-10-09): big type on the door sign's 11 × 17 sheet, two sides, for copies on the counter. Front: breakfast and its sides, wraps, cold and build-your-own sandwiches and soup. Back: the griddle, salads, kids meals, sides, drinks and where to find us. Type is a fifth bigger again than the letter-size large print (descriptions about 12pt). Print duplex, flip on either edge, at 100% — never 'fit to page'. Same data as every other menu, and the same dietary-marks caution: the GF/V marks stay off the paper until `dietsConfirmed` is set."
+studioNote: "The menu the cafe orders from (client 2026-10-09): big type on the door sign's 11 × 17 sheet, two sides, for copies on the counter. Front: breakfast, wraps, cold and build-your-own sandwiches, soup and drinks. Back: the griddle, salads, kids meals, sides and where to find us. Type is a fifth bigger again than the letter-size large print (descriptions about 12pt). Print duplex, flip on either edge, at 100% — never 'fit to page'. Same data as every other menu, and the same dietary-marks caution: the GF/V marks stay off the paper until `dietsConfirmed` is set."
 studioW: 1056
 studioH: 3520
 studioOrder: 22
@@ -37,6 +37,9 @@ studioOrder: 22
     2026-11-17 when Pancakes and French Toast filled the breakfast column:
     Breakfast Sides went to the middle column above the wraps, the cold
     sandwiches over to the right, and Drinks to the back under the sides.
+    Later the same day the breakfast lines were shortened (Mitch: keep
+    breakfast and its sides together) and the columns went back as they
+    were, the item spacing a little tighter.
     =========================================================== #}
 
 {%- set breakfast = (menu.categories | where("id", "breakfast"))[0] %}
@@ -60,7 +63,7 @@ studioOrder: 22
     {%- endif %}
 
 
-    <p class="fold-legend">Front &mdash; masthead, breakfast, wraps, sandwiches &amp; soup</p>
+    <p class="fold-legend">Front &mdash; masthead, breakfast, wraps, sandwiches, soup &amp; drinks</p>
 
     <div class="canvas lp-canvas">
         <header class="lp-head">
@@ -77,15 +80,16 @@ studioOrder: 22
         <div class="lp-cols">
             <div class="lp-col">
                 {{ category(breakfast, menu) }}
-            </div>
-            <div class="lp-col">
                 {{ category(breakfastSides, menu) }}
-                {{ category(wraps, menu) }}
             </div>
             <div class="lp-col">
+                {{ category(wraps, menu) }}
                 {{ category(sandwiches, menu) }}
+            </div>
+            <div class="lp-col">
                 {{ category(buildSandwich, menu) }}
                 {{ category(soup, menu) }}
+                {{ category(drinks, menu) }}
             </div>
         </div>
 
@@ -133,12 +137,12 @@ studioOrder: 22
                         <path d="M84.5 16.5 L 92 44 L 64.5 36.5 Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
                     </svg>
                 </div>
-                <p class="p-body lp-band-text lp-turn-text">Burgers, salads, kids meals, sides &amp; drinks</p>
+                <p class="p-body lp-band-text lp-turn-text">Burgers, salads, kids meals &amp; sides</p>
             </div>
         </footer>
     </div>
 
-    <p class="fold-legend">Back &mdash; the griddle, salads, kids, sides, drinks &amp; where to find us</p>
+    <p class="fold-legend">Back &mdash; the griddle, salads, kids, sides &amp; where to find us</p>
 
     <div class="canvas lp-canvas">
         <header class="lp-head lp-head--run">
@@ -167,7 +171,6 @@ studioOrder: 22
             <div class="lp-col">
                 {{ category(kids, menu) }}
                 {{ category(sides, menu) }}
-                {{ category(drinks, menu) }}
 
                 <div class="panel-spacer"></div>
 

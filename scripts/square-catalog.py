@@ -82,8 +82,9 @@ i = item("breakfast", "Breakfast Sandwich")
 # Meat is a +$1 add-on in Square (client 2026-10-06), as on the Big Breakfast.
 # "Fresh cracked" is Square only, as on the Big Breakfast, Omelet and Side of
 # Eggs (client 2026-11-09); the menus keep the shorter line.
+# Spelled out here since the menus shortened theirs (2026-11-17).
 one("Breakfast Sandwich", B, i.get("squareBase", i["price"]),
-    i["description"].replace("One egg", "One fresh cracked egg", 1) + " Served until 12pm.", skip_detail=False)
+    "One fresh cracked egg, cheese & choice of bacon, sausage or ham, on a biscuit, croissant, English muffin, wheat or white bread. Served until 12pm.", skip_detail=False)
 
 # ── Breakfast sides ────────────────────────────────────────
 BS = "Breakfast Sides"

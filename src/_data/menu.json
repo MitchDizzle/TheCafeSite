@@ -33,7 +33,7 @@
           "_note_fresh": "Square's description says the eggs are fresh cracked (client 2026-11-09); the menus leave it off for room.",
           "name": "Omelet",
           "_note_tortilla": "A tortilla can be had in place of the toast (Mitch 2026-11-17), said here. Not in Square until the staff are shown it (CafeWork MN-2).",
-          "description": "Pick fillings above. With toast or a tortilla.",
+          "description": "Pick fillings above. Toast or tortilla.",
           "dietOnRequest": ["V", "GF"],
           "sizes": [
             { "size": "2 Egg", "price": 9.00 },
@@ -65,19 +65,19 @@
         },
         {
           "_note": "Pancakes and French Toast added 2026-11-17 (Mitch), $7.50 each, as two rows for now; they may become one line. Not in Square yet (CafeWork MN-2).",
-          "name": "Pancakes",
-          "description": "3 pancakes",
+          "name": "Pancakes (3)",
           "price": 7.50
         },
         {
-          "name": "French Toast",
-          "description": "6 half slices",
+          "_note_count": "(6) is six half slices (Mitch 2026-11-17: the count in the name, no description, to save lines). Square's name and description are in scripts/square-catalog.py.",
+          "name": "French Toast (6)",
           "price": 7.50
         },
         {
           "_note_croissant": "The menu names the bases: biscuit, croissant, English muffin, and since 2026-10-12 wheat or white bread too (client). Online (Square) every bread in the Breakfast Base list is offered, as $0 choices. Not to be confused with the earlier croissant VERSION (two eggs, $8.00), which was dropped 2026-09-29 as too big: the croissant here is just the bread, same sandwich, same price.",
           "name": "Breakfast Sandwich",
-          "description": "One egg, cheese & choice of bacon, sausage or ham, on a biscuit, croissant, English muffin, wheat or white bread.",
+          "_note_short": "Shortened 2026-11-17 (Mitch) to save lines on the counter menu, so breakfast and its sides share a column; Square keeps the full line (scripts/square-catalog.py).",
+          "description": "Egg, cheese & meat on any bread.",
           "dietOnRequest": ["V"],
           "_note_price": "The menus advertise the price WITH meat, $5.50. In Square (client 2026-10-06) the item is `squareBase` and its Meat list adds $1 for bacon, sausage or ham, nothing for No Meat. Change both together.",
           "squareBase": 4.50,
