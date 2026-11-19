@@ -25,7 +25,7 @@
       "name": "Breakfast",
       "serving": "Serving until 12pm",
       "_note_build": "The build-your-own filling list used to be repeated verbatim on the burrito and on both omelets. It is one note on the category now — same options, stated once, which is also how the sandwiches categories read.",
-      "note": "Fillings for omelets & burritos: bacon, sausage, ham, cheese, onion, bell pepper, tomato, jalapeno, potato, mushroom, olives. With sour cream or salsa.",
+      "note": "Fillings for omelets & burritos: bacon, sausage, ham, turkey, hamburger, cheese, onion, bell pepper, tomato, jalapeno, potato, mushroom, olives. With sour cream or salsa.",
       "_note_order": "The omelet and the burrito come first, straight under the fillings note, and the note names them both, and each says to pick the fillings above (client 2026-10-12: the same fillings go in both, and the list was being overlooked). Kept short on purpose: the counter menu's breakfast column and the tri-fold flap are full. Every menu that prints the note prints it under the heading, so 'above' holds; /menu-board prints neither notes nor descriptions.",
       "items": [
         {
@@ -92,6 +92,7 @@
         { "name": "Toast, Biscuit or English Muffin", "diet": ["V"], "price": 2.50 },
         { "name": "Bacon (4 slices)", "price": 4.50 },
         { "name": "Sausage (2 patties)", "price": 3.00 },
+        { "name": "Hamburger Patty (4oz)", "_note": "Added 2026-11-19 (Mitch).", "price": 4.50 },
         { "name": "Fried Potatoes", "diet": ["V", "GF"], "price": 3.00 },
         { "name": "Side of Gravy", "price": 2.00 },
         { "name": "Side of Eggs", "_note": "Added 2026-10-06: $1.75 an egg. Named \"1 / 2 / 3 Eggs\" with three prices until 2026-11-09, when the client renamed it Side of Eggs, priced each, to save a line on the menus. `priceUnit` prints after the price (\"$1.75 each\"). No description on purpose: the tri-fold's breakfast flap had one row left. In Square it is one item, Side of Eggs, with 1 Egg / 2 Eggs / 3 Eggs variations at 1, 2 and 3 times this price (scripts/square-catalog.py) and the Eggs style list; its Square description says the eggs are fresh cracked (client 2026-11-09, Square only).", "diet": ["V", "GF"], "price": 1.75, "priceUnit": "each" }
@@ -100,7 +101,8 @@
     {
       "id": "wraps",
       "name": "Wraps",
-      "note": "Choice of white, spinach or tomato tortilla.",
+      "_note_tortilla": "No tomato tortilla since 2026-11-19 (Mitch).",
+      "note": "Choice of white or spinach tortilla.",
       "sizing": [
         { "size": "Any wrap", "price": 8.50 }
       ],
@@ -174,9 +176,9 @@
       "id": "hot_sandwiches",
       "name": "Hot Sandwiches",
       "_note_or_chicken": "Chicken instead of beef is said ONCE, as the category's `callout` (on its own line, client 2026-10-09: easier to see), and as `boardNote` for /menu-board, which prints no notes and has room only for the shorter line. Not as '… or Chicken' on every row: every row used to carry it, and the client asked 2026-10-08 to take it out of the names so the menu reads less crowded. In Square each burger is still one item with Beef / Chicken variations at the same price (scripts/square-catalog.py, `beef_or_chicken`), so the kitchen ticket says which. The FIRST variation is the usual meat — Beef, except where an item sets `defaultMeat` (the Cordon Bleu is usually chicken, client 2026-10-23) — and the kitchen board highlights the other one. Data only; prints nowhere. `printName` is a shorter name for the tri-fold only, whose rows have no room to spare (client 2026-10-23); every other surface and Square use `name`.",
-      "_note_side": "Every hot sandwich comes with a side since 2026-11-17 (Mitch), and went up $1 for it: chips, cucumber salad, tortellini salad, potato salad (the Deviled Egg Potato Salad, Mitch confirmed) or cottage cheese, or a tossed salad or a cup of the soup for $1 more. Said in the note. Not in Square until the staff are shown it and it's announced (CafeWork MN-2): a Hot Sandwich Side list, required, then.",
+      "_note_side": "Every hot sandwich comes with a side since 2026-11-17 (Mitch), and went up $1 for it: chips, the deli salad of the day, cucumber salad, tortellini salad, potato salad (the Deviled Egg Potato Salad, Mitch confirmed) or cottage cheese, or a Dinner Salad (from the Salads) or a cup of the soup for $1 more (Mitch 2026-11-19; a tossed salad until then). Said in the note. The burgers line lost \"on a Kaiser roll\" the same day to fit one line; Square still says it. Not in Square until the staff are shown it and it's announced (CafeWork MN-2): a Hot Sandwich Side list, required, then.",
       "_note_short": "Three short lines since 2026-11-17 (Mitch: straight to the point); the line breaks print as they are. The sides one can pick are in _note_side; the note points to the Sides list rather than naming them (Mitch, to save room).",
-      "note": "Comes with any side (see Sides).\nTossed salad or soup +$1.\nBurgers come on a Kaiser roll with lettuce, tomato, pickle & onion.",
+      "note": "Comes with any side (see Sides).\nDinner salad or soup +$1.\nBurgers come with lettuce, tomato, pickle & onions.",
       "callout": "Chicken instead of beef on any burger or the Patty Melt.",
       "boardNote": "Chicken instead of beef on any burger",
       "items": [
@@ -291,7 +293,7 @@
     {
       "id": "soup",
       "name": "Soup of the Day",
-      "serving": "Starting at 11am",
+      "_note_serving": "No \"Starting at 11am\" since 2026-11-19 (Mitch), to give the tri-fold page room at the bottom.",
       "items": [
         { "name": "Cup", "price": 3.00 },
         { "name": "Bowl", "price": 5.00 }
@@ -314,7 +316,7 @@
       "id": "sides",
       "name": "Sides",
       "items": [
-        { "name": "Deli Salads", "choices": ["Tossed Salad", "Cucumber Salad", "Tortellini Salad", "Deviled Egg Potato Salad", "Cottage Cheese"], "_note": "One row, one price, for every cold side (client 2026-10-08: less redundant pricing); $3.00 until 2026-10-09, $2.75 since (client). Named Deli Salads and given `choices` on 2026-10-09 so every menu lists each kind on its own; the board strings them on one line. The list was changed the same day (client): Tossed Salad (a small dinner salad) and Deviled Egg Potato Salad came in, Potato, Pasta and Salad of the Day went, and Cottage Cheese, its own row until then, joined it. These are also the 'choice of side' on an anySide special (specials.json), so the weekly post lists them. scripts/square-catalog.py makes one Square item per choice, by these exact names. No diet mark on the row, since no one mark is true of all five; mark it again only per salad, from the kitchen.", "price": 2.75 },
+        { "name": "Deli Salads", "choices": ["Deli Salad of the Day", "Cucumber Salad", "Tortellini Salad", "Deviled Egg Potato Salad", "Cottage Cheese"], "_note": "One row, one price, for every cold side (client 2026-10-08: less redundant pricing); $3.00 until 2026-10-09, $2.75 since (client). Named Deli Salads and given `choices` on 2026-10-09 so every menu lists each kind on its own; the board strings them on one line. The list was changed the same day (client): Tossed Salad (a small dinner salad) and Deviled Egg Potato Salad came in, Potato, Pasta and Salad of the Day went, and Cottage Cheese, its own row until then, joined it. These are also the 'choice of side' on an anySide special (specials.json), so the weekly post lists them. Tossed Salad became Deli Salad of the Day on 2026-11-19 (Mitch: it changes with what the kitchen has). scripts/square-catalog.py makes one Square item per choice, by these exact names. No diet mark on the row, since no one mark is true of all five; mark it again only per salad, from the kitchen.", "price": 2.75 },
         { "name": "Chips", "description": "Regular, Baked Lays, BBQ, Cheetos, Doritos", "diet": ["V"], "price": 1.75 },
         { "name": "Fruit Side", "description": "Fresh fruit; it changes daily", "_note": "Added 2026-10-05 to match Square. What the fruit is changes day to day, so the menu never names it.", "price": 1.00 }
       ]

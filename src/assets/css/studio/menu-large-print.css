@@ -516,8 +516,10 @@
 .lp-stack--counter .menu-cat-sizing { font-size: 0.2in; }
 .lp-stack--counter .menu-items      { margin-top: 0.15in; }
 /* 0.15in until 2026-11-17, when breakfast got its pancakes and French toast
-   and had to keep its sides in the same column (Mitch). */
-.lp-stack--counter .menu-item + .menu-item { margin-top: 0.12in; }
+   and had to keep its sides in the same column (Mitch); 0.12in until
+   2026-11-19, when the Hamburger Patty side and turkey & hamburger in the
+   fillings made it a line too long again. */
+.lp-stack--counter .menu-item + .menu-item { margin-top: 0.09in; }
 .lp-stack--counter .menu-item-name,
 .lp-stack--counter .menu-item-price { font-size: 0.23in; }
 .lp-stack--counter .menu-item-desc  { font-size: 0.195in; line-height: 1.35; max-width: none; }

@@ -97,6 +97,7 @@ one("Breakfast Toast", BS, item("breakfast_sides", "Toast, Biscuit or English Mu
 # Fried Potatoes opens its detail screen: it carries the Add Cheese list
 # (client 2026-10-11), like the Side of Eggs below.
 for n, label in [("Bacon (4 slices)", "Bacon (4 slices)"), ("Sausage (2 patties)", "Sausage (2 patties)"),
+                 ("Hamburger Patty (4oz)", "Hamburger Patty (4oz)"),
                  ("Fried Potatoes", "Fried Potatoes"), ("Side of Gravy", "Side of Gravy")]:
     one(label, BS, item("breakfast_sides", n)["price"], skip_detail=False if n == "Fried Potatoes" else None)
 # Priced per egg on the menus ("$1.75 each", client 2026-11-09); Square keeps
@@ -109,7 +110,7 @@ add("Side of Eggs", BS, [(f"{n} Egg{'s' if n > 1 else ''}", round(eg["price"] * 
 W = "Wraps"
 wrap_price = cats["wraps"]["sizing"][0]["price"]
 for i in cats["wraps"]["items"]:
-    desc = (i.get("description", "") + ". " if i.get("description") else "") + "On a flour (white) tortilla, or choose spinach or tomato wrap."
+    desc = (i.get("description", "") + ". " if i.get("description") else "") + "On a flour (white) tortilla, or choose a spinach wrap."
     one(i["name"], W, i.get("price", wrap_price), desc, skip_detail=False)
 
 # ── Cold sandwiches ────────────────────────────────────────
@@ -185,8 +186,8 @@ for i in cats["sides"]["items"]:
     elif i.get("choices"):
         # Deli Salads: one row on the menu, but an item per kind in Square, as
         # they were before the menu folded them together (2026-10-08), named
-        # exactly as listed. The Tossed Salad carries the Dressing list, so
-        # it opens its detail screen for the dressing buttons.
+        # exactly as listed. A Tossed Salad carries the Dressing list, so
+        # it opens its detail screen (none on the menu since 2026-11-19: Deli Salad of the Day).
         for v in i["choices"]:
             one(v, SD, i["price"], skip_detail=False if v == "Tossed Salad" else None)
     else:
