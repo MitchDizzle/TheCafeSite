@@ -78,8 +78,10 @@ module.exports = function (eleventyConfig) {
   // "Monday, October 5". Read as a calendar date in UTC on purpose: parsed in
   // the build machine's local zone, midnight on the 5th can land on the 4th
   // and every specials label would be a day early. Formats: "weekday"
-  // (Monday), "short" (Mon), "monthDay" (October 5), "long" (both).
+  // (Monday), "short" (Mon), "monthDay" (October 5), "long" (both),
+  // "medium" (Monday, Oct 5: the closed-days line, where room is short).
   const DAY_FORMATS = {
+    medium: { weekday: "long", month: "short", day: "numeric" },
     weekday: { weekday: "long" },
     short: { weekday: "short" },
     monthDay: { month: "long", day: "numeric" },
@@ -98,6 +100,8 @@ module.exports = function (eleventyConfig) {
   // "with your choice of side" / "with A and B": see specialSides there.
   // The week with site.json's closed days put in their place (weekly post).
   eleventyConfig.addFilter("withClosed", require("./src/_lib/specials-caption.js").withClosed);
+  // "Closed for Thanksgiving" (or "Closed") for a closed day.
+  eleventyConfig.addFilter("closedText", require("./src/_lib/specials-caption.js").closedText);
   eleventyConfig.addFilter("specialSides", require("./src/_lib/specials-caption.js").specialSides);
   // The week with repeated plates (or soups) dropped, for the day-free board signs.
   eleventyConfig.addFilter("distinctBy", require("./src/_lib/specials-caption.js").distinctBy);

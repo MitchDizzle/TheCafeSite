@@ -18,7 +18,7 @@ test("signs: three pages from the day's plan and Square's desserts", async () =>
   plan.days[today] = day("Meatloaf", "Potato Cheese", { sides: ["Mashed Potatoes", "Corn"] });
   plan.extraSides[today] = ["Corn", "Twice Baked Potato Salad"];
   const r = await signs.buildSigns(today);
-  assert.deepEqual(r.has, { sides: true, day: true, fridge: true });
+  assert.deepEqual(r.has, { sides: true, day: true, fridge: true, week: false });
   assert.match(r.html, /comes with <strong>both<\/strong> sides/);
   assert.match(r.html, /Twice Baked Potato Salad <small class="ts-today">today only/);
   assert.doesNotMatch(r.html, /<li>Corn <small/, "the plate's own side isn't a today-only extra");
@@ -28,7 +28,7 @@ test("signs: three pages from the day's plan and Square's desserts", async () =>
   const priced = await signs.buildSigns(today);
   assert.equal((priced.html.match(/\$10\.00/g) || []).length, 2, "the plate's price on the sides sign and the special & soup sign");
   assert.match(priced.html, /class="ts-price">\$10\.00/);
-  assert.equal((r.html.match(/data-page="/g) || []).length - 3, 3, "three pages (and the three rules that hide one)");
+  assert.equal((r.html.match(/data-page="/g) || []).length - 4, 3, "three pages (and the four rules that hide one)");
 });
 
 test("signs: a pick of two sides, choice of side, and a plate with none", async () => {
@@ -93,4 +93,52 @@ test("signs: a fridge file from before day-only ticks follows Square and the new
   fs.writeFileSync(file, JSON.stringify({ caution: "" }));
   assert.doesNotMatch(signs.fridgePage([{ name: "Carrot Cake", price: 3, lists: [], on: true, treat: false }]), /dc-caution/, "caution \"\" drops the panel");
   fs.rmSync(file, { force: true });
+});
+
+test("signs: only the pages asked for, and none just answers the days", async () => {
+  plan.days[today] = day("Meatloaf", "Potato Cheese", { sides: ["Mashed Potatoes", "Corn"] });
+  const none = await signs.buildSigns(today, null, []);
+  assert.deepEqual(none.has, { sides: false, day: false, fridge: false, week: false });
+  assert.equal(none.html, "");
+  assert.deepEqual(none.notes, []);
+  assert.ok(none.days.includes(today));
+  const one = await signs.buildSigns(today, null, ["day"]);
+  assert.deepEqual(one.has, { sides: false, day: true, fridge: false, week: false });
+  assert.deepEqual(one.made, ["day"]);
+  assert.equal((one.html.match(/data-page="/g) || []).length - 4, 1, "one page (and the four rules that hide one)");
+});
+
+test("signs: a closed day makes no special signs, and the week's handout shows it", async () => {
+  const next = new Date(); next.setHours(12, 0, 0, 0); next.setDate(next.getDate() + ((8 - next.getDay()) % 7 || 7));
+  const mon = localDate(next);
+  const thu = localDate(new Date(next.getTime() + 3 * 864e5));
+  plan.price = 10;
+  plan.days[mon] = day("Meatloaf", "Potato Cheese", { sides: ["Mashed Potatoes"], message: "Back after the holiday" });
+  plan.days[thu] = { from: "front", items: {}, closed: "Thanksgiving", message: "Happy Thanksgiving!" };
+  const shut = await signs.buildSigns(thu, null, ["sides", "day"]);
+  assert.deepEqual(shut.has, { sides: false, day: false, fridge: false, week: false });
+  assert.match(shut.notes.join(" "), /Closed for Thanksgiving/);
+  const r = await signs.buildSigns(today, null, ["week"], "next");
+  assert.equal(r.has.week, true);
+  assert.match(r.html, /Closed for Thanksgiving/);
+  assert.match(r.html, /Happy Thanksgiving!/);
+  assert.match(r.html, /Back after the holiday/);
+  assert.equal((r.html.match(/This week&rsquo;s specials/g) || []).length, 2, "two copies on the page");
+  assert.equal((r.html.match(/class="sw-qr"/g) || []).length, 2, "the menu's QR code on each");
+  delete plan.days[mon]; delete plan.days[thu];
+});
+
+test("signs: the week's handout shows a day's price only when it isn't the usual, even before the usual is known", () => {
+  const days = [
+    { date: "2026-11-23", special: "Meatloaf", soup: "", price: 10, soupSizes: [] },
+    { date: "2026-11-24", special: "Ribs", soup: "", price: 12, soupSizes: [] },
+    { date: "2026-11-25", special: "Tacos", soup: "", price: 10, soupSizes: [] },
+  ];
+  const html = signs.weekPage(days, {});
+  assert.equal((html.match(/sw-day-price/g) || []).length, 2, "only Ribs, on both copies");
+  assert.match(html, /sw-day-price ink-accent">\$12/);
+  // Square's prices are text ("10.00"), the website's usual price a number.
+  const text = days.map((d) => ({ ...d, price: d.price.toFixed(2) }));
+  assert.equal((signs.weekPage(text, { price: 10 }).match(/sw-day-price/g) || []).length, 2, "\"10.00\" is the usual $10");
+  assert.equal((signs.weekPage(text, {}).match(/sw-day-price/g) || []).length, 2, "and so is the most common one");
 });
