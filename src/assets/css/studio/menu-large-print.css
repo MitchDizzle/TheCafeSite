@@ -526,6 +526,17 @@
 .lp-stack--counter .menu-variant-name { font-size: 0.195in; }
 .lp-stack--counter .menu-variant .menu-item-price { font-size: 0.2in; }
 
+/* The omelet & burrito fillings, easier to read (Mitch 2026-11-20): upright,
+   bold and full ink like the tri-fold's flap, not the italic, faded note the
+   other categories carry. Re-proof the PNG after changing it: the breakfast
+   column is full. */
+.lp-stack--counter .menu-cat--breakfast .menu-cat-note {
+    font-style: normal;
+    font-weight: 700;
+    opacity: 1;
+    font-size: 0.19in;
+}
+
 /* Pick lists run as labelled lines here, not side-by-side lists: three
    lists at this size ("Curry Chicken Salad" beside "Pepper Jack" beside
    "Croissant") are wider than a column, and wrapping them inside their

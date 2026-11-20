@@ -97,7 +97,7 @@ one("Breakfast Toast", BS, item("breakfast_sides", "Toast, Biscuit or English Mu
 # Fried Potatoes opens its detail screen: it carries the Add Cheese list
 # (client 2026-10-11), like the Side of Eggs below.
 for n, label in [("Bacon (4 slices)", "Bacon (4 slices)"), ("Sausage (2 patties)", "Sausage (2 patties)"),
-                 ("Hamburger Patty (4oz)", "Hamburger Patty (4oz)"),
+                 ("Hamburger Patty", "Hamburger Patty (4oz)"),  # menus leave "(4oz)" off for room
                  ("Fried Potatoes", "Fried Potatoes"), ("Side of Gravy", "Side of Gravy")]:
     one(label, BS, item("breakfast_sides", n)["price"], skip_detail=False if n == "Fried Potatoes" else None)
 # Priced per egg on the menus ("$1.75 each", client 2026-11-09); Square keeps

@@ -49,7 +49,7 @@
 {%- endmacro %}
 
 {%- macro category(c, menu) %}
-<div class="menu-cat">
+<div class="menu-cat menu-cat--{{ c.id }}">
     <h3 class="menu-cat-name p-display ink-teal">{{ c.name }}</h3>
     {%- if c.serving %}
     <p class="menu-cat-sizing menu-cat-serving p-label ink-accent">{{ c.serving }}</p>
