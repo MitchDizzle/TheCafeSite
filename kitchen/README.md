@@ -284,6 +284,7 @@ Everything the board makes on this PC is in `data\`. Before 2026-10-13 these sat
 | `specials-plan.json` | Specials: the days ahead, the words for each day's photo, and which days are in Square already. |
 | `stats-history.json` | Every day's orders and numbers, for Reports. Never deleted, and **the only copy of the kitchen times**. |
 | `reservations.json` | Reservations: every table booked or asked for, with names and phone numbers. |
+| `drawer-check.json` | Which mornings the drawer check ran and what it found (see Drawer check). |
 | `cash-tips.json` | The tip jar's count for each day (Manage → Cash tips). Backed up here and to `backupDir`, not to the GitHub backup. |
 | `tax-exempt.json` | Veterans' exemption numbers against tax-free sales (Manage → Tax exempt). Backed up here and to `backupDir`, **not** to the GitHub backup. |
 | `surveys.json` | The customer survey's answers (Manage → Survey). Ratings and comments; a first name only where the customer said a comment may be shared; never contact details. Backed up here and to `backupDir`, **not** to the GitHub backup. |
@@ -539,6 +540,10 @@ The pages use the website's own styles (`src/assets/css/studio/sign.css`, and `f
 Picked 2026-11-08 from four looks (CafeWork `KDS-THEMES.html`): the website's, brought to the screens. The wordmark in the front page's and Today's report's bars and on the empty kitchen board, on the website's teal gradient; Playfair Display for headings and Lato for everything else; red for Manage's buttons, as on the website. The order cards keep their own colours (green Handed off, red only for late, not paid and allergies), and on the kitchen board colour still means time.
 
 The fonts come from Google Fonts, loaded so a screen never waits for them: with the internet down, a screen opens in the system font. The colours are named for their job in `kitchen.css` (`--surface`, `--action`, `--brand-ground`…), so a dark mode is a second set of those.
+
+## Drawer check (mornings, by itself)
+
+**An email when the drawer wasn't ended** (Mitch 2026-11-30). On an open day, from 5:45am (or as soon as the PC is on, until 2pm), the board asks Square once for cash drawer shifts still **open** from an earlier day. If there is one, it emails the cafe and the same addresses as the day's report: "The drawer wasn't ended", with when it was opened, so it's counted and ended before the day's cash goes in. Nothing open, nothing sent. Once a day at most; a failed try (Square or Google didn't answer) goes again every 15 minutes. It goes through the Google script like the 2:10 report (needs `reservationsKey`), and the Square token needs to read cash drawers (CASH_DRAWER_READ). Test mode and development copies never send it. `/check` shows the last check.
 
 ## Cash tips (Manage on the front page)
 

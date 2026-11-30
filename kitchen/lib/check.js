@@ -92,6 +92,7 @@ ${catalog.error ? `<b style="color:#A02F26">${esc(catalog.error)}</b> (skipping 
 <p>Backup: ${backupLine()}</p>
 <p>Reservations: ${esc(reservationsLine())}</p>
 <p>Emailed report: ${esc(require("./report-mail").line())}</p>
+<p>Drawer check: ${esc(require("./drawer-check").line())}</p>
 ${cfg.notes.length ? `<h2>config.json</h2><ul>${cfg.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : "<p>config.json: no problems found.</p>"}
 <p>${rows.length} order(s) came back from Square. Refresh to update.</p>
 <table><tr><th>Created</th><th>Order</th><th>Board type</th><th>From Square</th><th>Items</th><th>Board</th></tr>
