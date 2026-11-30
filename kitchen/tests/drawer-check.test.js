@@ -22,3 +22,20 @@ test("test mode never checks or emails", async () => {
   await dc.tick(new Date("2026-12-01T07:00:00"));
   assert.match(dc.line(), /test mode/);
 });
+
+test("the drawer started at cash-out is fine; one from before 1:30pm on the last open day wasn't cashed out", () => {
+  const at = (s) => new Date(s).toISOString();
+  const shifts = [
+    { id: "a", state: "OPEN", opened_at: at("2026-11-30T14:08:00") },  // Monday's cash-out: Tuesday's drawer
+    { id: "b", state: "OPEN", opened_at: at("2026-11-30T06:05:00") },  // Monday morning: never cashed out
+    { id: "c", state: "ENDED", opened_at: at("2026-11-27T06:00:00") }, // ended: fine
+  ];
+  assert.deepEqual(dc.leftOpen(shifts, "2026-12-01").map((s) => s.id), ["b"]);
+});
+
+test("on a Monday the last open day is Friday", () => {
+  assert.equal(dc.lastOpenDay("2026-12-07"), "2026-12-04");
+  const fridayCashOut = { id: "f", state: "OPEN", opened_at: new Date("2026-12-04T14:00:00").toISOString() };
+  const thursdays = { id: "t", state: "OPEN", opened_at: new Date("2026-12-03T14:00:00").toISOString() };
+  assert.deepEqual(dc.leftOpen([fridayCashOut, thursdays], "2026-12-07").map((s) => s.id), ["t"]);
+});
