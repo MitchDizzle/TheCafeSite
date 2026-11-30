@@ -198,6 +198,12 @@
     margin-top: 0.04in;
 }
 
+/* No filter at all (see sign.css, .sign-title-ink): an invisible one can
+   drop the logo when the sheet is printed at a scale. */
+.cg-wordmark svg {
+    filter: none;
+}
+
 .cg-cover-title {
     font-size: 0.5in;
     margin-top: 0.14in;

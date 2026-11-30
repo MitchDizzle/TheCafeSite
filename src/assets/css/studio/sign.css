@@ -721,6 +721,16 @@
     margin: 0 auto;
 }
 
+/* No shadow means no filter at all, not a transparent one. A drop-shadow
+   filter, even an invisible one, makes Chrome paint the logo as a separate
+   layer, and printing at a scale (Letter, fit to width) can drop that layer:
+   the week's specials counter sign printed with no logo (Mitch 2026-11-30). */
+.sign-title-ink .wordmark svg,
+.sign--bw .door-mast .wordmark svg,
+.tipjar-mark svg {
+    filter: none;
+}
+
 /* ── Order Here: one line, as big as the sheet allows ──────
    Landscape, read from the door. Set as large as the 9.6in measure takes
    on one line; type this size is legible past 40 feet. */
