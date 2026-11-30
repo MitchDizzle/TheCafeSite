@@ -276,7 +276,7 @@
     // already booked for later today are said apart.
     const n = v.byNow;
     $("sales").textContent = money(n.sales);
-    $("hero-sub").textContent = `${n.orders} order${n.orders === 1 ? "" : "s"} · ${money(n.avgTicket)} average ticket · ${money(t.tips)} in tips`;
+    $("hero-sub").textContent = `${n.orders} order${n.orders === 1 ? "" : "s"} · ${money(n.avgTicket)} average ticket · ${money(t.tips)} card tips · ${v.cashTips != null ? `${money(v.cashTips)} cash tips (${money(t.tips + v.cashTips)} in all)` : "cash tips not entered yet"}`;
     $("later").hidden = !v.later;
     if (v.later) $("later").textContent = `+ ${v.later.orders} pickup${v.later.orders === 1 ? "" : "s"} due later today (${money(v.later.sales)})`;
     const ref = v.lastWeek ? [v.lastWeek.byNow, `last ${day} by now`] : v.usual ? [v.usual.byNow, `a usual ${day} by now`] : null;

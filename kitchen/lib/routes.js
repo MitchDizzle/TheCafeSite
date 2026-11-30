@@ -598,7 +598,8 @@ async function handle(req, res) {
   if (req.method === "POST" && url.pathname === "/api/front-today") {
     const refused = pinRefusal((await readBody(req)).pin);
     if (refused) return send(res, 200, { ok: false, message: refused });
-    return send(res, 200, { ok: true, ...todayView() });
+    // cashTips: today's tip jar count (Manage -> Cash tips), null until saved.
+    return send(res, 200, { ok: true, ...todayView(), cashTips: cashTips.cashTipsOn(localDate()) });
   }
   if (req.method === "POST" && url.pathname === "/api/unhandoff") {
     const { id } = await readBody(req);
