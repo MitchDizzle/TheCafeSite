@@ -1,0 +1,53 @@
+---
+layout: layouts/piece.njk
+title: "The Café — Bag card for DoorDash orders (4 per letter sheet)"
+canvasW: "8.5in"
+canvasH: "11in"
+pageSize: "8.5in 11in"
+pageCss: "/assets/css/studio/card-bag.css"
+
+tags: studio
+studioTitle: "Bag card — DoorDash"
+studioCategory: "Signs"
+studioSize: "8.5 × 11 in portrait · four 4.25 × 5.5 in cards, cut apart · one ink"
+studioNote: "A card for every DoorDash bag: 'How was it?' with the /survey QR, so a customer can tell us what was wrong instead of only a thumbs down on DoorDash. Four per letter sheet: print at 100%, cut on the dashed lines. Black ink only. It asks everyone, good or bad, and offers nothing for an answer. Scan the printed QR with a phone before using a batch."
+studioW: 816
+studioH: 1056
+studioOrder: 39
+---
+{#- A DoorDash rating comes without a reason more often than not, and the
+    cafe has 7 days to reply to one in the Merchant Portal. This card asks
+    for the reason on our own survey, where there is no time limit.
+
+    THE WORDING ASKS EVERYONE ("good or bad") and offers nothing, like the
+    Google review sign. It doesn't mention DoorDash's ratings or ask for
+    one, and it doesn't steer anyone off DoorDash: it rides in their bag.
+
+    The QR is the counter sign's (assets/qr-survey.svg, lvcafetogo.com/survey),
+    so a DoorDash answer arrives like any other survey. The phone line is
+    for a wrong or missing item, which a survey is too slow for. -#}
+{%- macro card() %}
+<section class="bagcard">
+    <div class="wordmark wordmark--ink bagcard-mark">
+        {% inlineSvg "/assets/thecafe.svg", "", site.name %}
+    </div>
+
+    <p class="p-display-italic bagcard-thanks">Thanks for ordering!</p>
+    <h1 class="p-display bagcard-title">How was it?</h1>
+    <p class="p-body bagcard-ask">Good or bad, we want to hear it. A few words tell us what to keep and what to fix.</p>
+
+    <div class="bagcard-qr">
+        {% inlineSvg "/assets/qr-survey.svg" %}
+    </div>
+    <p class="p-body bagcard-how">Point your phone&rsquo;s camera at the square</p>
+    <p class="p-display bagcard-url">{{ site.social.website }}/survey</p>
+
+    <div class="bagcard-spacer"></div>
+    <p class="p-body bagcard-foot">Something wrong or missing? Call us:<br><strong>{{ site.phone }}</strong></p>
+</section>
+{%- endmacro %}
+<div class="canvas bag-sheet">
+    {%- for n in [1, 2, 3, 4] %}{{ card() }}{% endfor %}
+    <div class="cut cut--v" aria-hidden="true"></div>
+    <div class="cut cut--h" aria-hidden="true"></div>
+</div>

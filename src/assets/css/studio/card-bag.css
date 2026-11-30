@@ -1,0 +1,118 @@
+/* ============================================================
+   Bag card: four 4.25 × 5.5 in cards on a letter sheet.
+   Piece: src/studio/card-doordash-bag.njk.
+
+   One ink, for the cafe's black-only printer. 0.35in of margin inside
+   each card, so a desktop printer's unprintable edge and a slightly
+   crooked cut both stay clear of the type.
+
+   Every length is in inches. This is a fixed artboard.
+   ============================================================ */
+
+.bag-sheet {
+    position: relative;
+    background: #fff;
+    color: #000;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+}
+
+.bagcard {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 0.38in 0.35in 0.34in;
+    font-family: 'Lato', sans-serif;
+}
+
+/* The logo in solid black, with no filter at all: a drop-shadow, even an
+   invisible one, makes Chrome paint it as its own layer, and printing at a
+   scale can drop that layer (see sign.css, .sign-title-ink). */
+.bagcard-mark {
+    --mark-w: 2.1in;
+}
+
+.bagcard-mark svg {
+    fill: #000;
+    stroke: none;
+    filter: none;
+}
+
+.bagcard-thanks {
+    font-size: 0.2in;
+    margin-top: 0.16in;
+    padding-top: 0.1in;
+    border-top: 0.02in solid #000;
+    align-self: stretch;
+}
+
+.bagcard-title {
+    font-size: 0.4in;
+    margin-top: 0.04in;
+}
+
+.bagcard-ask {
+    font-size: 0.15in;
+    line-height: 1.35;
+    margin-top: 0.08in;
+}
+
+.bagcard-qr {
+    width: 1.5in;
+    margin-top: 0.14in;
+    line-height: 0;
+    color: #000;
+}
+
+.bagcard-qr svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.bagcard-how {
+    font-size: 0.12in;
+    margin-top: 0.08in;
+}
+
+.bagcard-url {
+    font-size: 0.19in;
+    margin-top: 0.03in;
+}
+
+.bagcard-spacer { flex: 1; }
+
+.bagcard-foot {
+    font-size: 0.13in;
+    line-height: 1.35;
+    align-self: stretch;
+    border-top: 0.01in solid #000;
+    padding-top: 0.08in;
+}
+
+.bagcard-foot strong {
+    font-weight: 900;
+    font-size: 0.16in;
+}
+
+/* The cut lines, through the middle of the sheet both ways. */
+.cut {
+    position: absolute;
+    pointer-events: none;
+}
+
+.cut--v {
+    left: 50%;
+    top: 0.15in;
+    bottom: 0.15in;
+    border-left: 0.012in dashed #777;
+}
+
+.cut--h {
+    top: 50%;
+    left: 0.15in;
+    right: 0.15in;
+    border-top: 0.012in dashed #777;
+}
