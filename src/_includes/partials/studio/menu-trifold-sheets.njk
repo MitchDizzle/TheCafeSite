@@ -68,7 +68,9 @@
     <p class="menu-cat-sizing menu-cat-serving p-label ink-accent">{{ c.serving }}</p>
     {%- endif %}
     {%- if c.note %}
-    <p class="menu-cat-note p-body">{{ c.note }}</p>
+    {#- A line break in the note is kept (the hot sandwiches, 2026-11-17). -#}
+    <p class="menu-cat-note p-body">{{ c.note | escape | replace("
+", "<br>") | safe }}</p>
     {%- endif %}
     {%- if c.callout %}
     <p class="menu-cat-callout p-body">{{ c.callout }}</p>
@@ -89,13 +91,22 @@
                 {#- No leader and no price on the head row of an item priced by
                     variant — its prices are on the rows below, and dots running
                     out to blank space read as a price somebody forgot. -#}
-                {%- if not item.variants %}
+                {%- if (not item.variants or item.price) and not item.sizes %}
                 <span class="menu-item-fill" aria-hidden="true"></span>
                 {%- endif %}
-                {%- if item.price %}
+                {%- if item.sizes %}
+                {#- `sizes` (the omelet, Mitch 2026-11-17): the name once, its
+                    sizes stacked beside it, each with its own leader and price:
+                    "Omelet (2 Egg) .... $9.00" over "(3 Egg) .... $11.00". -#}
+                <span class="menu-item-sizes">
+                    {%- for s in item.sizes %}
+                    <span class="menu-item-size"><span class="menu-item-name menu-item-size-name p-body">({{ s.size }})</span><span class="menu-item-fill" aria-hidden="true"></span><span class="menu-item-price p-body">{{ s.price | money }}</span></span>
+                    {%- endfor %}
+                </span>
+                {%- elif item.price %}
                 <span class="menu-item-price p-body">{{ item.price | money }}{% if item.priceUnit %} {{ item.priceUnit }}{% endif %}</span>
                 {%- elif item.prices %}
-                {#- One item, one line, two prices — "2 / 3 Egg Omelet · $9.00 / $11.00".
+                {#- One item, one line, two prices — "2 / 3 Egg Omelet · $9.00 / $11.00" (the omelet was this until 2026-11-17; it is `sizes` now, above).
                     The order matches the sizes in the item name, so the pairing is
                     implied and neither has to be labelled twice. Unlike `variants`,
                     which prints its own size words and therefore needs its own
@@ -201,11 +212,9 @@
         <section class="panel panel-flap">
             {{ category(breakfast) }}
             {{ category(breakfastSides) }}
-            {#- Drinks moved here from the griddle panel when Build Your Own
-                arrived: this panel had two inches of air under the sides, and
-                the inside sheet had none. Drinks are all-day, so they belong
-                with breakfast as much as anywhere. -#}
-            {{ category(drinks) }}
+            {#- Drinks were here from when Build Your Own arrived until
+                2026-11-17, when Pancakes and French Toast filled this panel;
+                they went under the kids meals, which had just got shorter. -#}
 
             <div class="panel-spacer"></div>
             {{ dietLegend() }}
@@ -351,6 +360,7 @@
         <section class="panel">
             {{ category(salads) }}
             {{ category(kids) }}
+            {{ category(drinks) }}
 
             <div class="panel-spacer"></div>
             {{ dietLegend(true) }}

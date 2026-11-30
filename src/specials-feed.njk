@@ -20,4 +20,4 @@ eleventyExcludeFromCollections: true
 ---
 {%- set sidesCat = (menu.categories | where("id", "sides"))[0] %}
 {%- set deli = (sidesCat.items | selectattr("choices") | first) if sidesCat else null %}
-{{ { days: specials.days, swapSides: deli.choices if deli else [], includesDrink: specials.includesDrink === true, soupSide: specials.soupSide === true, price: specials.price } | dump(2) | safe }}
+{{ { days: specials.days, swapSides: (deli | specialSwaps) if deli else [], includesDrink: specials.includesDrink === true, soupSide: specials.soupSide === true, price: specials.price } | dump(2) | safe }}

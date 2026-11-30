@@ -93,7 +93,7 @@
         <section class="dl-swap">
             <p class="p-label dl-label ink-accent">{% if d.anySide %}Pick your side{% else %}Swap a side for any of these{% endif %}</p>
             <ul class="dl-swap-list">
-                {%- for c in deli.choices %}
+                {%- for c in (deli | specialSwaps) %}
                 <li>{{ c }}</li>
                 {%- endfor %}
                 {%- if specials.soupSide %}

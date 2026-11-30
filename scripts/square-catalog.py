@@ -57,8 +57,9 @@ def one(name, category, price, description="", skip_detail=None):
 # ── Breakfast ──────────────────────────────────────────────
 B = "Breakfast"
 fillings = cats["breakfast"]["note"]  # build-your-own filling list
-bg = item("breakfast", "Full / Half Biscuit & Gravy")
-add("Biscuit & Gravy", B, [("Full", bg["prices"][0]), ("Half", bg["prices"][1])],
+# The half is a `variants` row on the menus since 2026-11-17; one item, two sizes, in Square.
+bg = item("breakfast", "Biscuits & Gravy")
+add("Biscuit & Gravy", B, [("Full", bg["price"])] + [(v["size"], v["price"]) for v in bg["variants"]],
     "Full is two biscuits, half is one. Served until 12pm.")
 i = item("breakfast", "Big Breakfast")
 # Spelled out for Square rather than taken from menu.json's short line: eggs
@@ -74,15 +75,16 @@ one("Big Breakfast", B, i.get("squareBase", i["price"]),
 one("Burrito", B, item("breakfast", "Burrito")["price"],
     "Build your own: bacon, sausage, ham, cheese, onion, bell pepper, tomato, jalapeno, potato, mushroom, olives. Served with sour cream or salsa. Served until 12pm.",
     skip_detail=False)
-om = item("breakfast", "2 / 3 Egg Omelet")
-add("Omelet", B, [("2 Egg", om["prices"][0]), ("3 Egg", om["prices"][1])],
+om = item("breakfast", "Omelet")
+add("Omelet", B, [(s["size"], s["price"]) for s in om["sizes"]],
     "Made with fresh cracked eggs. Build your own: bacon, sausage, ham, cheese, onion, bell pepper, tomato, jalapeno, potato, mushroom, olives. Served with sour cream or salsa and toast. Served until 12pm.")
 i = item("breakfast", "Breakfast Sandwich")
 # Meat is a +$1 add-on in Square (client 2026-10-06), as on the Big Breakfast.
 # "Fresh cracked" is Square only, as on the Big Breakfast, Omelet and Side of
 # Eggs (client 2026-11-09); the menus keep the shorter line.
+# Spelled out here since the menus shortened theirs (2026-11-17).
 one("Breakfast Sandwich", B, i.get("squareBase", i["price"]),
-    i["description"].replace("One egg", "One fresh cracked egg", 1) + " Served until 12pm.", skip_detail=False)
+    "One fresh cracked egg, cheese & choice of bacon, sausage or ham, on a biscuit, croissant, English muffin, wheat or white bread. Served until 12pm.", skip_detail=False)
 
 # ── Breakfast sides ────────────────────────────────────────
 BS = "Breakfast Sides"
@@ -95,6 +97,7 @@ one("Breakfast Toast", BS, item("breakfast_sides", "Toast, Biscuit or English Mu
 # Fried Potatoes opens its detail screen: it carries the Add Cheese list
 # (client 2026-10-11), like the Side of Eggs below.
 for n, label in [("Bacon (4 slices)", "Bacon (4 slices)"), ("Sausage (2 patties)", "Sausage (2 patties)"),
+                 ("Hamburger Patty", "Hamburger Patty (4oz)"),  # menus leave "(4oz)" off for room
                  ("Fried Potatoes", "Fried Potatoes"), ("Side of Gravy", "Side of Gravy")]:
     one(label, BS, item("breakfast_sides", n)["price"], skip_detail=False if n == "Fried Potatoes" else None)
 # Priced per egg on the menus ("$1.75 each", client 2026-11-09); Square keeps
@@ -107,7 +110,7 @@ add("Side of Eggs", BS, [(f"{n} Egg{'s' if n > 1 else ''}", round(eg["price"] * 
 W = "Wraps"
 wrap_price = cats["wraps"]["sizing"][0]["price"]
 for i in cats["wraps"]["items"]:
-    desc = (i.get("description", "") + ". " if i.get("description") else "") + "On a flour (white) tortilla, or choose spinach or tomato wrap."
+    desc = (i.get("description", "") + ". " if i.get("description") else "") + "On a flour (white) tortilla, or choose a spinach wrap."
     one(i["name"], W, i.get("price", wrap_price), desc, skip_detail=False)
 
 # ── Cold sandwiches ────────────────────────────────────────
@@ -124,14 +127,10 @@ for i in cats["sandwiches"]["items"]:
 
 # ── Build your own ─────────────────────────────────────────
 BYO = cats["build_sandwich"]
-# A half can't be made on a croissant, and Square can't take the croissant off
-# one size, so the description says what the kitchen does instead (client
-# 2026-10-12): it's made on white. The printed menus say it on the bread
-# itself, "Croissant (not on a half)" (client 2026-11-09).
+# No half since 2026-11-17 (Mitch), so nothing about a half on a croissant.
 add("Build Your Own Sandwich", C, [(i["name"], i["price"]) for i in BYO["items"]],
     "Pick your meats (the curry chicken, walnut tuna and egg salads count as a meat), a cheese and a bread. "
-    "Served with lettuce, tomato, pickle & onion. A half sandwich can't be made on a croissant: "
-    "a half ordered on one is made on white bread.")
+    "Served with lettuce, tomato, pickle & onion.")
 
 # ── Hot sandwiches ─────────────────────────────────────────
 H = "Hot Sandwiches"
@@ -187,8 +186,8 @@ for i in cats["sides"]["items"]:
     elif i.get("choices"):
         # Deli Salads: one row on the menu, but an item per kind in Square, as
         # they were before the menu folded them together (2026-10-08), named
-        # exactly as listed. The Tossed Salad carries the Dressing list, so
-        # it opens its detail screen for the dressing buttons.
+        # exactly as listed. A Tossed Salad carries the Dressing list, so
+        # it opens its detail screen (none on the menu since 2026-11-19: Deli Salad of the Day).
         for v in i["choices"]:
             one(v, SD, i["price"], skip_detail=False if v == "Tossed Salad" else None)
     else:

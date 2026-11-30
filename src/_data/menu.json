@@ -1,6 +1,6 @@
 {
-  "_updated": "2026-10-09",
-  "_note_no_fryer": "There is no fryer. The kitchen is deli-style and nothing on this menu is deep-fried: the Fried Potatoes are pan-fried on the flat-top, the kids' tater tots and chicken strips come off the flat-top or out of the oven, and the chips come out of a bag. Do not add a deep-fried item without settling that first.",
+  "_updated": "2026-11-17",
+  "_note_no_fryer": "There is no fryer. The kitchen is deli-style and nothing on this menu is deep-fried: the Fried Potatoes are pan-fried on the flat-top, the kids' chicken strips come off the flat-top or out of the oven, and the chips come out of a bag. Do not add a deep-fried item without settling that first.",
   "_note_serving": "`serving` is an optional per-category time window ('Serving until 12pm'). Breakfast runs until 12pm (client 2026-10-09; it stopped at 11 before) and soup still starts at 11, so the two overlap for an hour; every menu template prints it next to the category name.",
   "_note_flat_price": "A category whose items all cost the same carries ONE `sizing` line (wraps, kids meals) instead of repeating the number on every row — the same mechanism the salads use for Full/Half. Changing that price is then a one-line edit and there is no way for two rows to disagree. An item inside such a category may still carry its own `price`, which wins and prints on its row: that is how the two plates sit under the salads' Full/Half line. Trade-off, accepted: an item with no price of its own emits no schema.org Offer.",
   "_note_square_only": "Sold in Square but on no menu, on purpose: the Special Side, a side dish from the day's special ordered on its own (client 2026-10-09: off the printed and website menus and the TV, kept in Square). Like the specials, its price lives only in Square, so it isn't here and the import file (npm run square) doesn't list it; importing never deletes anything, so the till keeps it. Don't add it back as a row.",
@@ -25,16 +25,20 @@
       "name": "Breakfast",
       "serving": "Serving until 12pm",
       "_note_build": "The build-your-own filling list used to be repeated verbatim on the burrito and on both omelets. It is one note on the category now — same options, stated once, which is also how the sandwiches categories read.",
-      "note": "Fillings for omelets & burritos: bacon, sausage, ham, cheese, onion, bell pepper, tomato, jalapeno, potato, mushroom, olives. With sour cream or salsa.",
+      "note": "Fillings for omelets & burritos: bacon, sausage, ham, turkey, hamburger, cheese, onion, bell pepper, tomato, jalapeno, potato, mushroom, olives. With sour cream or salsa.",
       "_note_order": "The omelet and the burrito come first, straight under the fillings note, and the note names them both, and each says to pick the fillings above (client 2026-10-12: the same fillings go in both, and the list was being overlooked). Kept short on purpose: the counter menu's breakfast column and the tri-fold flap are full. Every menu that prints the note prints it under the heading, so 'above' holds; /menu-board prints neither notes nor descriptions.",
       "items": [
         {
-          "_note_prices": "One line, two sizes. `prices` renders as '$9.00 / $11.00' in the same order as the sizes in the name — 2 egg first, 3 egg second — so the mapping is implied rather than labelled twice.",
+          "_note_sizes": "Two sizes as `sizes` since 2026-11-17 (Mitch: \"Omelet (2 Egg) $9.00\" over \"(3 Egg) $11.00\", tidier than \"2 / 3 Egg Omelet $9.00 / $11.00\"): every menu prints the name once and each size on its own priced row beside it. In Square it is still Omelet with 2 Egg and 3 Egg variations (scripts/square-catalog.py).",
           "_note_fresh": "Square's description says the eggs are fresh cracked (client 2026-11-09); the menus leave it off for room.",
-          "name": "2 / 3 Egg Omelet",
+          "name": "Omelet",
+          "_note_tortilla": "A tortilla can be had in place of the toast, but the menus don't say so (Mitch 2026-11-20: we have it, we don't advertise it). It was said here 2026-11-17 to 2026-11-20.",
           "description": "Pick fillings above. With toast.",
           "dietOnRequest": ["V", "GF"],
-          "prices": [9.00, 11.00]
+          "sizes": [
+            { "size": "2 Egg", "price": 9.00 },
+            { "size": "3 Egg", "price": 11.00 }
+          ]
         },
         {
           "name": "Burrito",
@@ -43,22 +47,37 @@
           "price": 8.00
         },
         {
-          "_note": "One row since 2026-10-09 (client), as it is one item in Square: Biscuit & Gravy, in Full and Half sizes (scripts/square-catalog.py). `prices` follows the sizes in the name, Full first, like the omelet.",
-          "name": "Full / Half Biscuit & Gravy",
-          "prices": [8.00, 4.50]
+          "_note": "Biscuits & Gravy with its half as a `variants` row under it since 2026-11-17 (Mitch: \"Half\" set differently and indented, so it reads as the same item); it was one row, \"Full / Half Biscuit & Gravy\", which took three lines on the counter menu. Still one item in Square: Biscuit & Gravy in Full (this price) and Half sizes (scripts/square-catalog.py).",
+          "name": "Biscuits & Gravy",
+          "price": 8.00,
+          "variants": [
+            { "size": "Half", "price": 4.50 }
+          ]
         },
         {
           "name": "Big Breakfast",
-          "description": "2 eggs, potatoes, meat & toast",
+          "_note_meat": "The meats named since 2026-11-17 (Mitch): bacon, sausage, ham or a beef patty, and the potatoes are the fried potatoes.",
+          "description": "2 eggs, fried potatoes, toast & bacon, sausage, ham or beef patty",
           "dietOnRequest": ["GF"],
           "_note_price": "The menus advertise the price WITH meat, $10. In Square (client 2026-10-06) the item is `squareBase` and the Meat list adds $2 for bacon, sausage or ham, nothing for No Meat, so a meatless one rings up $2 less. Online ordering therefore shows $8 plus the meat choice. Change both together.",
           "squareBase": 8.00,
           "price": 10.00
         },
         {
+          "_note": "Pancakes and French Toast added 2026-11-17 (Mitch), $7.50 each, as two rows for now; they may become one line. Not in Square yet (CafeWork MN-2).",
+          "name": "Pancakes (3)",
+          "price": 7.50
+        },
+        {
+          "_note_count": "(6) is six half slices (Mitch 2026-11-17: the count in the name, no description, to save lines). Square's name and description are in scripts/square-catalog.py.",
+          "name": "French Toast (6)",
+          "price": 7.50
+        },
+        {
           "_note_croissant": "The menu names the bases: biscuit, croissant, English muffin, and since 2026-10-12 wheat or white bread too (client). Online (Square) every bread in the Breakfast Base list is offered, as $0 choices. Not to be confused with the earlier croissant VERSION (two eggs, $8.00), which was dropped 2026-09-29 as too big: the croissant here is just the bread, same sandwich, same price.",
           "name": "Breakfast Sandwich",
-          "description": "One egg, cheese & choice of bacon, sausage or ham, on a biscuit, croissant, English muffin, wheat or white bread.",
+          "_note_short": "Shortened 2026-11-17 (Mitch) to save lines on the counter menu, so breakfast and its sides share a column; Square keeps the full line (scripts/square-catalog.py).",
+          "description": "Egg, cheese & meat on any bread.",
           "dietOnRequest": ["V"],
           "_note_price": "The menus advertise the price WITH meat, $5.50. In Square (client 2026-10-06) the item is `squareBase` and its Meat list adds $1 for bacon, sausage or ham, nothing for No Meat. Change both together.",
           "squareBase": 4.50,
@@ -73,6 +92,7 @@
         { "name": "Toast, Biscuit or English Muffin", "diet": ["V"], "price": 2.50 },
         { "name": "Bacon (4 slices)", "price": 4.50 },
         { "name": "Sausage (2 patties)", "price": 3.00 },
+        { "name": "Hamburger Patty", "_note": "Added 2026-11-19 (Mitch). A 4oz patty: \"(4oz)\" came off the printed name 2026-11-20 so it fits on one line on the counter menu (Mitch); Square still calls it Hamburger Patty (4oz) (scripts/square-catalog.py).", "price": 4.50 },
         { "name": "Fried Potatoes", "diet": ["V", "GF"], "price": 3.00 },
         { "name": "Side of Gravy", "price": 2.00 },
         { "name": "Side of Eggs", "_note": "Added 2026-10-06: $1.75 an egg. Named \"1 / 2 / 3 Eggs\" with three prices until 2026-11-09, when the client renamed it Side of Eggs, priced each, to save a line on the menus. `priceUnit` prints after the price (\"$1.75 each\"). No description on purpose: the tri-fold's breakfast flap had one row left. In Square it is one item, Side of Eggs, with 1 Egg / 2 Eggs / 3 Eggs variations at 1, 2 and 3 times this price (scripts/square-catalog.py) and the Eggs style list; its Square description says the eggs are fresh cracked (client 2026-11-09, Square only).", "diet": ["V", "GF"], "price": 1.75, "priceUnit": "each" }
@@ -81,7 +101,8 @@
     {
       "id": "wraps",
       "name": "Wraps",
-      "note": "Choice of white, spinach or tomato tortilla.",
+      "_note_tortilla": "No tomato tortilla since 2026-11-19 (Mitch).",
+      "note": "Choice of white or spinach tortilla.",
       "sizing": [
         { "size": "Any wrap", "price": 8.50 }
       ],
@@ -141,54 +162,55 @@
       "id": "build_sandwich",
       "name": "Build Your Own Sandwich",
       "note": "With lettuce, tomato, pickle & onion.",
-      "_note_half": "A half sandwich can't be made on a croissant: there is no way to cut one down (client 2026-10-12). Square can't take the croissant off one size, so its description there says a half ordered on one is made on white bread (scripts/square-catalog.py). On the menus it is said on the bread itself, \"Croissant (not on a half)\" in the Bread column (client 2026-11-09), where it used to be the note's \"No croissant on a half.\"",
+      "_note_half": "No half sandwich since 2026-11-17 (Mitch). Until then a half couldn't be made on a croissant, so the Bread column said \"Croissant (not on a half)\" and Square's description said a half ordered on one was made on white; both went with the half.",
       "items": [
         { "name": "1 Meat", "price": 8.00 },
         { "name": "2 Meats", "price": 9.50 },
-        { "name": "3 Meats", "price": 10.00 },
-        { "name": "Half Sandwich", "price": 4.50 }
+        { "name": "3 Meats", "price": 10.00 }
       ],
       "picks": [
-        { "label": "Meats & Salads", "options": ["Turkey", "Ham", "Bacon", "Curry Chicken Salad", "Walnut Tuna Salad", "Egg Salad"] },
+        { "label": "Meats & Salads", "options": ["Turkey", "Ham", "Roast Beef", "Bacon", "Curry Chicken Salad", "Walnut Tuna Salad", "Egg Salad"] },
         { "label": "Cheese", "options": ["American", "Pepper Jack", "Provolone", "Swiss"] },
-        { "label": "Bread", "options": ["Hoagie", "Kaiser", "Croissant (not on a half)", "Wheat", "White", "Rye"] }
+        { "label": "Bread", "options": ["Hoagie", "Kaiser", "Croissant", "Wheat", "White", "Rye"] }
       ]
     },
     {
       "id": "hot_sandwiches",
       "name": "Hot Sandwiches",
       "_note_or_chicken": "Chicken instead of beef is said ONCE, as the category's `callout` (on its own line, client 2026-10-09: easier to see), and as `boardNote` for /menu-board, which prints no notes and has room only for the shorter line. Not as '… or Chicken' on every row: every row used to carry it, and the client asked 2026-10-08 to take it out of the names so the menu reads less crowded. In Square each burger is still one item with Beef / Chicken variations at the same price (scripts/square-catalog.py, `beef_or_chicken`), so the kitchen ticket says which. The FIRST variation is the usual meat — Beef, except where an item sets `defaultMeat` (the Cordon Bleu is usually chicken, client 2026-10-23) — and the kitchen board highlights the other one. Data only; prints nowhere. `printName` is a shorter name for the tri-fold only, whose rows have no room to spare (client 2026-10-23); every other surface and Square use `name`.",
-      "note": "Off the griddle, with choice of bread. Burgers come on a Kaiser roll with lettuce, tomato, pickle & onion.",
+      "_note_side": "Every hot sandwich comes with a side since 2026-11-17 (Mitch), and went up $1 for it: chips, the deli salad of the day, cucumber salad, tortellini salad, potato salad (the Deviled Egg Potato Salad, Mitch confirmed) or cottage cheese, or a Dinner Salad (from the Salads) or a cup of the soup for $1 more (Mitch 2026-11-19; a tossed salad until then). Said in the note. The burgers line lost \"on a Kaiser roll\" the same day to fit one line; Square still says it. Not in Square until the staff are shown it and it's announced (CafeWork MN-2): a Hot Sandwich Side list, required, then.",
+      "_note_short": "Three short lines since 2026-11-17 (Mitch: straight to the point); the line breaks print as they are. The sides one can pick are in _note_side; the note points to the Sides list rather than naming them (Mitch, to save room).",
+      "note": "Comes with any side (see Sides).\nDinner salad or soup +$1.\nBurgers come with lettuce, tomato, pickle & onions.",
       "callout": "Chicken instead of beef on any burger or the Patty Melt.",
       "boardNote": "Chicken instead of beef on any burger",
       "items": [
         {
           "name": "Hamburger",
           "defaultBread": "Kaiser",
-          "price": 8.00
+          "price": 9.00
         },
         {
           "name": "Cheeseburger",
           "defaultBread": "Kaiser",
-          "price": 8.50
+          "price": 9.50
         },
         {
           "name": "Navajo Burger",
           "description": "Green chile, pepper jack cheese, jalapeno mayo",
           "defaultBread": "Kaiser",
-          "price": 10.00
+          "price": 11.00
         },
         {
           "name": "Bacon Cheese Burger",
           "description": "4 strips bacon & American cheese",
           "defaultBread": "Kaiser",
-          "price": 10.00
+          "price": 11.00
         },
         {
           "name": "Mushroom Swiss Burger",
           "description": "Mushrooms & Swiss cheese",
           "defaultBread": "Kaiser",
-          "price": 10.00
+          "price": 11.00
         },
         {
           "name": "Cordon Bleu Sandwich",
@@ -196,39 +218,40 @@
           "description": "Ham & Swiss cheese",
           "defaultBread": "Kaiser",
           "defaultMeat": "Chicken",
-          "price": 10.00
+          "price": 11.00
         },
         {
           "name": "Patty Melt",
           "description": "American & Swiss cheese, grilled onions, on rye",
           "defaultBread": "Rye",
-          "price": 10.00
+          "price": 11.00
         },
         {
           "name": "Grilled Cheese",
           "description": "American cheese",
           "diet": ["V"],
           "defaultBread": "White",
-          "price": 5.00
+          "price": 6.00
         },
         {
           "name": "Philly Steak Sandwich",
           "description": "Steak, onions, peppers, mushroom & mozzarella cheese on hoagie roll",
           "defaultBread": "Hoagie",
-          "price": 11.00
+          "price": 12.00
         },
         {
           "name": "Reuben Sandwich",
           "description": "Corned beef, Swiss cheese & thousand island dressing on grilled rye",
           "defaultBread": "Rye",
-          "price": 10.00
+          "price": 11.00
         }
       ]
     },
     {
       "id": "salads",
       "name": "Salads",
-      "note": "Dressings: Ranch, Italian, Caesar or Honey Dijon",
+      "_note_vinaigrette": "Strawberry Vinaigrette added 2026-11-17 (Mitch). Not in Square's Dressing list yet (CafeWork MN-2).",
+      "note": "Dressings: Ranch, Italian, Caesar, Honey Dijon or Strawberry Vinaigrette",
       "sizing": [
         { "size": "Full", "price": 12.00 },
         { "size": "Half", "price": 7.00 }
@@ -272,7 +295,7 @@
     {
       "id": "soup",
       "name": "Soup of the Day",
-      "serving": "Starting at 11am",
+      "_note_serving": "No \"Starting at 11am\" since 2026-11-19 (Mitch), to give the tri-fold page room at the bottom.",
       "items": [
         { "name": "Cup", "price": 3.00 },
         { "name": "Bowl", "price": 5.00 }
@@ -287,15 +310,15 @@
       "_note_age": "The age limit lives on the price line, not only in the note: /menu-board prints no category notes, and the limit has to be on the wall as well as on paper.",
       "note": "One main and one side.",
       "picks": [
-        { "label": "Pick a main", "options": ["Corn Dog", "Chicken Strips", "Hamburger", "Grilled Cheese"] },
-        { "label": "Pick a side", "options": ["Cinnamon Apples", "Mac & Cheese", "Tater Tots", "Fresh Fruit"] }
+        { "label": "Pick a main", "options": ["Chicken Strips", "Grilled Cheese"] },
+        { "label": "Pick a side", "options": ["Mac & Cheese", "Fresh Fruit"] }
       ]
     },
     {
       "id": "sides",
       "name": "Sides",
       "items": [
-        { "name": "Deli Salads", "choices": ["Tossed Salad", "Cucumber Salad", "Tortellini Salad", "Deviled Egg Potato Salad", "Cottage Cheese"], "_note": "One row, one price, for every cold side (client 2026-10-08: less redundant pricing); $3.00 until 2026-10-09, $2.75 since (client). Named Deli Salads and given `choices` on 2026-10-09 so every menu lists each kind on its own; the board strings them on one line. The list was changed the same day (client): Tossed Salad (a small dinner salad) and Deviled Egg Potato Salad came in, Potato, Pasta and Salad of the Day went, and Cottage Cheese, its own row until then, joined it. These are also the 'choice of side' on an anySide special (specials.json), so the weekly post lists them. scripts/square-catalog.py makes one Square item per choice, by these exact names. No diet mark on the row, since no one mark is true of all five; mark it again only per salad, from the kitchen.", "price": 2.75 },
+        { "name": "Deli Salads", "_note_not_on_specials": "`notOnSpecials`: choices the menu sells but the specials don't offer as a swap (Mitch 2026-11-30: Deli Salad of the Day, unless that day's salad is picked: type it as an extra side on the kitchen board's Specials, and the sides sign says it with \"today only\"). The specialSwaps filter leaves them out of /specials.json's swapSides, the specials signs and the weekly post.", "notOnSpecials": ["Deli Salad of the Day"], "_note_tossed": "Tossed Salad is off the regular menu since this change (Mitch 2026-11-30): it is a side on a lunch special only, on the days that name it (Spaghetti with Tossed Salad; not a day that already has a vegetable), typed in that day's sides or as its default side. These choices are the swap sides on every special (/specials.json swapSides), so Tossed Salad is no longer one of them. In Square the Tossed Salad item is archived, not renamed: Deli Salad of the Day is a new item.", "choices": ["Deli Salad of the Day", "Cucumber Salad", "Tortellini Salad", "Deviled Egg Potato Salad", "Cottage Cheese"], "_note": "One row, one price, for every cold side (client 2026-10-08: less redundant pricing); $3.00 until 2026-10-09, $2.75 since (client). Named Deli Salads and given `choices` on 2026-10-09 so every menu lists each kind on its own; the board strings them on one line. The list was changed the same day (client): Tossed Salad (a small dinner salad) and Deviled Egg Potato Salad came in, Potato, Pasta and Salad of the Day went, and Cottage Cheese, its own row until then, joined it. These are also the 'choice of side' on an anySide special (specials.json), so the weekly post lists them. Tossed Salad became Deli Salad of the Day on 2026-11-19 (Mitch: it changes with what the kitchen has). scripts/square-catalog.py makes one Square item per choice, by these exact names. No diet mark on the row, since no one mark is true of all five; mark it again only per salad, from the kitchen.", "price": 2.75 },
         { "name": "Chips", "description": "Regular, Baked Lays, BBQ, Cheetos, Doritos", "diet": ["V"], "price": 1.75 },
         { "name": "Fruit Side", "description": "Fresh fruit; it changes daily", "_note": "Added 2026-10-05 to match Square. What the fruit is changes day to day, so the menu never names it.", "price": 1.00 }
       ]

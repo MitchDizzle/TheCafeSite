@@ -245,6 +245,46 @@
     font-weight: 700;
 }
 
+/* `sizes` (the omelet, Mitch 2026-11-17): the name once, then a column of
+   its sizes beside it, "(2 Egg) .... $9.00" over "(3 Egg) .... $11.00",
+   each its own row with a leader, so the second lines up under the first. */
+.menu-item-sizes {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.menu-item-size {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+}
+
+.menu-item-size-name {
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+/* `variants`: another size of the item, indented and in italic under it
+   ("Half" under Biscuits & Gravy, Mitch 2026-11-17), so it reads as the
+   same item rather than one of its own. */
+.menu-variants {
+    list-style: none;
+    margin: 0.15rem 0 0;
+    padding-left: 1.25rem;
+}
+
+.menu-variant {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+}
+
+.menu-variant-name {
+    font-style: italic;
+}
+
 /* Dot leader. Paper convention, kept here because the price sits hard
    right and the eye needs the bridge — same reason as on the tri-fold. */
 .menu-item-fill {

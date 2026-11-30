@@ -226,6 +226,26 @@ html.meal-lunch {
    as an option on the line above rather than as a separate thing to order.
    Still a full row with a leader and a price, because from across the room
    that is the only shape a reader can scan. rem, like everything here. */
+/* `sizes` (the omelet): the name once, its sizes stacked beside it, each
+   with its own leader and price. */
+.bitem-sizes {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.bitem-size {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+}
+
+.bitem-size-name {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
 .bitem--variant {
     padding-left: 1.1rem;
     font-size: 0.98rem;
@@ -383,7 +403,7 @@ html.meal-lunch {
     margin-top: 0.4rem;
 }
 
-/* "Half Sandwich" fits its half of the column with the leader and price,
+/* "Half Sandwich" (gone 2026-11-17) fitted its half of the column with the leader and price,
    but .bitem-name is allowed to shrink and did — wrapping it cost the row
    that put "Rye" on the footer rule. */
 .bcat--build_sandwich .bitem-name {

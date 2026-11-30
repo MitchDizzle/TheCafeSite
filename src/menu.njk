@@ -81,7 +81,9 @@ pageCss: "/assets/css/menu.css"
                 <p class="menu-cat-sizing menu-cat-serving">{{ c.serving }}</p>
                 {%- endif %}
                 {%- if c.note %}
-                <p class="menu-cat-note">{{ c.note }}</p>
+                {#- A line break in the note is kept (the hot sandwiches, 2026-11-17). -#}
+                <p class="menu-cat-note">{{ c.note | escape | replace("
+", "<br>") | safe }}</p>
                 {%- endif %}
                 {%- if c.callout %}
                 <p class="menu-cat-callout">{{ c.callout }}</p>
@@ -106,8 +108,18 @@ pageCss: "/assets/css/menu.css"
                         {%- endif %}>
                         <div class="menu-item-head">
                             <span class="menu-item-name">{{ item.name }}{% if menu.dietsConfirmed %}{{ dietMarks(item, menu.diets) }}{% endif %}</span>
+                            {%- if item.sizes %}
+                            {#- The name once, its sizes stacked beside it (the omelet). -#}
+                            <span class="menu-item-sizes">
+                                {%- for s in item.sizes %}
+                                <span class="menu-item-size"><span class="menu-item-name menu-item-size-name">({{ s.size }})</span><span class="menu-item-fill" aria-hidden="true"></span><span class="menu-item-price">{{ s.price | money }}</span></span>
+                                {%- endfor %}
+                            </span>
+                            {%- else %}
                             <span class="menu-item-fill" aria-hidden="true"></span>
-                            {%- if item.price %}
+                            {%- endif %}
+                            {%- if item.sizes %}
+                            {%- elif item.price %}
                             <span class="menu-item-price">{{ item.price | money }}{% if item.priceUnit %} {{ item.priceUnit }}{% endif %}</span>
                             {%- elif item.prices %}
                             <span class="menu-item-price">
@@ -123,6 +135,15 @@ pageCss: "/assets/css/menu.css"
                         {%- if item.choices %}
                         <ul class="menu-item-desc menu-item-choices">
                             {%- for ch in item.choices %}<li>{{ ch }}</li>{% endfor -%}
+                        </ul>
+                        {%- endif %}
+                        {#- Another size of the same item, indented under it
+                            ("Half" under Biscuits & Gravy). -#}
+                        {%- if item.variants %}
+                        <ul class="menu-variants" role="list">
+                            {%- for v in item.variants %}
+                            <li class="menu-variant"><span class="menu-variant-name">{{ v.size }}</span><span class="menu-item-fill" aria-hidden="true"></span><span class="menu-item-price">{{ v.price | money }}</span></li>
+                            {%- endfor %}
                         </ul>
                         {%- endif %}
                     </li>
@@ -402,7 +423,8 @@ pageCss: "/assets/css/menu.css"
       "@type": "MenuSection",
       "name": {{ c.name | dump | safe }},
       {%- if c.note or c.callout %}
-      "description": {{ ([c.note, c.callout] | select | join(" ")) | dump | safe }},
+      "description": {{ ([c.note | replace("
+", " "), c.callout] | select | join(" ")) | dump | safe }},
       {%- endif %}
       {#- A `picks` category has no priced rows of its own, so its options are
           flattened into MenuItems here — a MenuSection published with an empty
@@ -420,7 +442,7 @@ pageCss: "/assets/css/menu.css"
           {%- if item.description or item.choices %},
           "description": {{ (item.description or (item.choices | join(", "))) | dump | safe }}
           {%- endif %}
-          {%- if item.price %},
+          {%- if item.price and not item.variants %},
           "offers": { "@type": "Offer", "price": "{{ item.price | money | replace("$", "") }}", "priceCurrency": "USD" }
           {#- An item in sizes (`prices`: the omelet, biscuit & gravy)
               still has a price: the range a customer can pay. Emitting nothing
@@ -428,13 +450,16 @@ pageCss: "/assets/css/menu.css"
               lowPrice/highPrice is the vocabulary for exactly this. Nunjucks
               has no min/max filter (that is Jinja2), hence the sort; `money`
               because the sort is numeric and the output is a price string. -#}
-          {%- elif item.prices %},
-          {%- set psorted = item.prices | sort %}
+          {%- elif item.prices or item.sizes or item.variants %},
+          {%- set plist = item.prices or [] %}
+          {%- if item.variants and item.price %}{% set _ = plist.push(item.price) %}{% endif %}
+          {%- for sz in (item.sizes or []).concat(item.variants or []) %}{% set _ = plist.push(sz.price) %}{% endfor %}
+          {%- set psorted = plist | sort %}
           "offers": {
             "@type": "AggregateOffer",
             "lowPrice": "{{ psorted | first | money | replace("$", "") }}",
             "highPrice": "{{ psorted | last | money | replace("$", "") }}",
-            "offerCount": {{ item.prices | length }},
+            "offerCount": {{ plist | length }},
             "priceCurrency": "USD"
           }
           {%- endif %}

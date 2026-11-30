@@ -99,10 +99,18 @@ noSiteJs: true
                 to blank space read as a price somebody forgot to fill in. The
                 same goes for an item priced by variant — its prices are on the
                 rows underneath it. -#}
-            {%- if item.price or item.prices %}
+            {%- if item.sizes %}
+            {#- The name once, its sizes stacked beside it (the omelet). -#}
+            <span class="bitem-sizes">
+                {%- for s in item.sizes %}
+                <span class="bitem-size"><span class="bitem-size-name">({{ s.size }})</span><span class="bitem-fill" aria-hidden="true"></span><span class="bitem-price">{{ s.price | money }}</span></span>
+                {%- endfor %}
+            </span>
+            {%- elif item.price or item.prices %}
             <span class="bitem-fill" aria-hidden="true"></span>
             {%- endif %}
-            {%- if item.price %}
+            {%- if item.sizes %}
+            {%- elif item.price %}
             <span class="bitem-price">{{ item.price | money }}{% if item.priceUnit %} {{ item.priceUnit }}{% endif %}</span>
             {%- elif item.prices %}
             <span class="bitem-price">

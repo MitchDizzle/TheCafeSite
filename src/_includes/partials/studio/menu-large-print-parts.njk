@@ -49,13 +49,15 @@
 {%- endmacro %}
 
 {%- macro category(c, menu) %}
-<div class="menu-cat">
+<div class="menu-cat menu-cat--{{ c.id }}">
     <h3 class="menu-cat-name p-display ink-teal">{{ c.name }}</h3>
     {%- if c.serving %}
     <p class="menu-cat-sizing menu-cat-serving p-label ink-accent">{{ c.serving }}</p>
     {%- endif %}
     {%- if c.note %}
-    <p class="menu-cat-note p-body">{{ c.note }}</p>
+    {#- A line break in the note is kept (the hot sandwiches, 2026-11-17). -#}
+    <p class="menu-cat-note p-body">{{ c.note | escape | replace("
+", "<br>") | safe }}</p>
     {%- endif %}
     {%- if c.callout %}
     <p class="menu-cat-callout p-body">{{ c.callout }}</p>
@@ -73,10 +75,19 @@
                 <span class="menu-item-name p-body">{{ item.name }}
                     {{- dietMarks(item, menu) -}}
                 </span>
-                {%- if not item.variants %}
+                {%- if (not item.variants or item.price) and not item.sizes %}
                 <span class="menu-item-fill" aria-hidden="true"></span>
                 {%- endif %}
-                {%- if item.price %}
+                {%- if item.sizes %}
+                {#- `sizes` (the omelet, Mitch 2026-11-17): the name once, its
+                    sizes stacked beside it, each with its own leader and price:
+                    "Omelet (2 Egg) .... $9.00" over "(3 Egg) .... $11.00". -#}
+                <span class="menu-item-sizes">
+                    {%- for s in item.sizes %}
+                    <span class="menu-item-size"><span class="menu-item-name menu-item-size-name p-body">({{ s.size }})</span><span class="menu-item-fill" aria-hidden="true"></span><span class="menu-item-price p-body">{{ s.price | money }}</span></span>
+                    {%- endfor %}
+                </span>
+                {%- elif item.price %}
                 <span class="menu-item-price p-body">{{ item.price | money }}{% if item.priceUnit %} {{ item.priceUnit }}{% endif %}</span>
                 {%- elif item.prices %}
                 <span class="menu-item-price p-body">
