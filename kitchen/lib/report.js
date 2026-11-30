@@ -15,6 +15,7 @@
 const stats = require("./stats");
 const reservations = require("./reservations");
 const lead = require("./lead");
+const cashTips = require("./cash-tips");
 const { cfg } = require("./config");
 const { localDate } = require("./util");
 
@@ -64,10 +65,11 @@ function hours(records, dayCount) {
 const brief = (s) => ({ orders: s.orders, sales: s.sales, avgTicket: s.avgTicket, tips: s.tips });
 
 // A row of the day-by-day table: a day, or a week of a long stretch.
-function row(label, date, list) {
+// `dates`: the days it covers, for the cash tips saved on them.
+function row(label, date, list, dates) {
   const s = stats.summarize(list);
   const ch = channels(list);
-  return { label, date, orders: s.orders, sales: s.sales, avgTicket: s.avgTicket, tips: s.tips, breakfast: s.breakfast, lunch: s.lunch,
+  return { label, date, orders: s.orders, sales: s.sales, avgTicket: s.avgTicket, tips: s.tips, cashTips: cashTips.cashTipsFor(dates).amount, breakfast: s.breakfast, lunch: s.lunch,
     counter: ch[0].orders, online: ch[1].orders, doordash: ch[2].orders, avgMinutes: s.avgMinutes };
 }
 
@@ -85,6 +87,15 @@ function tablesOn(dates) {
 const doordashTax = (records) => round2(records.filter((r) => r.doordash)
   .reduce((a, r) => a + Math.max(0, (r.sales || 0) - netOf(r) - (r.tip || 0)), 0));
 
+// The cash tips line under the card tips: "+ $23.50 cash · $61.25 in all",
+// "(4 of 5 days)" when some days have none saved, or "cash not entered".
+function cashWords(r) {
+  const c = r.cash;
+  if (!c || c.amount == null) return "cash tips not entered";
+  const n = r.dates.length;
+  return `+ ${money(c.amount)} cash${n > 1 && c.days < n ? ` (${c.days} of ${n} days)` : ""} · ${money(round2(r.totals.tips + c.amount))} in all`;
+}
+
 const feePercent = () => Math.max(0, Math.min(50, Number(cfg.doordashFeePercent) || 0));
 
 // The report for the days from..to (one day when they're the same): null
@@ -101,6 +112,10 @@ function buildReport(from, to, all = days()) {
     from, to, single, dates, madeAt: new Date().toISOString(),
     week: !single && from === mondayOf(from) && (to === shift(from, 6) || to === shift(from, 4)),
     totals: { ...brief(s), collected: round2(s.collected - ddTax), tipped: s.tipped },
+    // The tip jar (Manage -> Cash tips): { amount, days } over the days with
+    // orders; amount null when none was saved. Never in `before`: the
+    // comparisons stay card tips against card tips.
+    cash: cashTips.cashTipsFor(dates),
     channels: channels(records), meals: meals(records), hours: hours(records, dates.length),
     doordash: { ...(s.handoff ? s.handoff.doordash : {}), fee: feePercent(), tax: ddTax }, online: s.handoff ? s.handoff.online : null,
     kitchen: { avgMinutes: s.avgMinutes, longestMinutes: s.longestMinutes, done: s.kitchenDone, bySize: s.bySize.filter((b) => b.orders), slowest: s.slowest },
@@ -124,8 +139,8 @@ function buildReport(from, to, all = days()) {
     r.before = before.length ? { label: prev.label, days: before.length, ...brief(stats.summarize(before.flatMap((d) => all[d].orders))) } : null;
     r.byWeek = dates.length > MAX_DAY_ROWS;
     r.rows = !r.byWeek
-      ? dates.map((d) => row(shortDate(d), d, all[d].orders))
-      : [...new Set(dates.map(mondayOf))].map((m) => row(`Week of ${dayOnly(m)}`, m, dates.filter((d) => mondayOf(d) === m).flatMap((d) => all[d].orders)));
+      ? dates.map((d) => row(shortDate(d), d, all[d].orders, [d]))
+      : [...new Set(dates.map(mondayOf))].map((m) => { const week = dates.filter((d) => mondayOf(d) === m); return row(`Week of ${dayOnly(m)}`, m, week.flatMap((d) => all[d].orders), week); });
   }
   return r;
 }
@@ -256,9 +271,9 @@ function specialsHtml(r) {
 
 function rowsHtml(r) {
   const t = r.totals;
-  return `<h2>${r.byWeek ? "Week by week" : "Day by day"}</h2>` + table(["", "Orders", "Net sales", "Avg", "Tips", "Bkfst / lunch", "Counter", "Online", "DoorDash", "Kitchen"], [
-    ...r.rows.map((d) => ({ cells: [d.label, d.orders, money(d.sales), money(d.avgTicket), money(d.tips), `${d.breakfast} / ${d.lunch}`, d.counter, d.online, d.doordash, mins(d.avgMinutes)] })),
-    { total: true, cells: [r.byWeek ? "All" : plural(r.dates.length, "day"), t.orders, money(t.sales), money(t.avgTicket), money(t.tips), `${r.meals[0].orders} / ${r.meals[1].orders}`,
+  return `<h2>${r.byWeek ? "Week by week" : "Day by day"}</h2>` + table(["", "Orders", "Net sales", "Avg", "Card tips", "Cash tips", "Bkfst / lunch", "Counter", "Online", "DoorDash", "Kitchen"], [
+    ...r.rows.map((d) => ({ cells: [d.label, d.orders, money(d.sales), money(d.avgTicket), money(d.tips), d.cashTips == null ? "–" : money(d.cashTips), `${d.breakfast} / ${d.lunch}`, d.counter, d.online, d.doordash, mins(d.avgMinutes)] })),
+    { total: true, cells: [r.byWeek ? "All" : plural(r.dates.length, "day"), t.orders, money(t.sales), money(t.avgTicket), money(t.tips), r.cash.amount == null ? "–" : money(r.cash.amount), `${r.meals[0].orders} / ${r.meals[1].orders}`,
       r.channels[0].orders, r.channels[1].orders, r.channels[2].orders, mins(r.kitchen.avgMinutes)] },
   ], { cls: "rows" });
 }
@@ -360,7 +375,7 @@ function renderHtml(r, { bw = false } = {}) {
     r.reservations.tables ? `Reservations: ${plural(r.reservations.tables, "table")}, ${plural(r.reservations.people, "person", "people")}.` : "",
   ].filter(Boolean).join(" ");
   const big = [[money(t.sales), "net sales", cmp[0]], [t.orders, "orders", cmp[1]], [money(t.avgTicket), "average ticket", cmp[2]],
-    [money(t.tips), `tips${t.tipped ? `, on ${plural(t.tipped, "order")}` : ""}`, cmp[3]]];
+    [money(t.tips), `card tips${t.tipped ? `, on ${plural(t.tipped, "order")}` : ""}`, (cmp[3] || "") + `<em>${esc(cashWords(r))}</em>`]];
   const body = `
 <header class="hd">
   <div><h1>The Café</h1><div class="kind">${kind}</div></div>
@@ -416,7 +431,9 @@ function emailHtml(r, { pdf = true } = {}) {
   const ink = "#22323A", muted = "#5B6B72", head = "#1F4552", line = "#E3DDD3";
   const cell = (v, right, bold) => `<td style="padding:4px 8px;border-bottom:1px solid ${line};text-align:${right ? "right" : "left"};${bold ? "font-weight:700;" : ""}">${v}</td>`;
   const big = [[money(t.sales), "net sales", b && emailVs(t.sales, b.sales, b.label, true)], [t.orders, "orders", b && emailVs(t.orders, b.orders, b.label)],
-    [money(t.avgTicket), "average ticket", b && emailVs(t.avgTicket, b.avgTicket, b.label, true)], [money(t.tips), "tips", b && emailVs(t.tips, b.tips, b.label, true)]];
+    [money(t.avgTicket), "average ticket", b && emailVs(t.avgTicket, b.avgTicket, b.label, true)], [money(t.tips), "card tips", b && emailVs(t.tips, b.tips, b.label, true)],
+    [r.cash.amount == null ? "–" : money(r.cash.amount), "cash tips", r.cash.amount == null ? "not entered by the time this was sent"
+      : `${r.dates.length > 1 && r.cash.days < r.dates.length ? `${r.cash.days} of ${r.dates.length} days · ` : ""}${money(round2(t.tips + r.cash.amount))} tips in all`]];
   const rows = [
     ...r.channels.map((c) => [c.name, c.orders, money(c.net), `${c.share}%`]),
     ...r.meals.map((m) => [m.meal === "breakfast" ? "Breakfast" : "Lunch", m.orders, money(m.net), t.sales ? `${Math.round((m.net / t.sales) * 100)}%` : "–"]),
@@ -449,7 +466,7 @@ function emailText(r) {
   const t = r.totals, b = r.before;
   const { kind, when } = titleOf(r);
   return [`The Café · ${kind}, ${when}`, "",
-    `Net sales ${money(t.sales)} · ${plural(t.orders, "order")} · average ${money(t.avgTicket)} · tips ${money(t.tips)}`,
+    `Net sales ${money(t.sales)} · ${plural(t.orders, "order")} · average ${money(t.avgTicket)} · card tips ${money(t.tips)} · ${cashWords(r)}`,
     b ? `${b.label[0].toUpperCase() + b.label.slice(1)}: ${money(b.sales)}, ${plural(b.orders, "order")}` : "", "",
     ...r.channels.map((c) => `${c.name}: ${c.orders} orders, ${money(c.net)} (${c.share}%)`),
     ...r.meals.map((m) => `${m.meal === "breakfast" ? "Breakfast" : "Lunch"}: ${m.orders} orders, ${money(m.net)}`), "",

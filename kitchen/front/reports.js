@@ -93,7 +93,8 @@
         ${cell(t.orders, `orders (${n} day${n === 1 ? "" : "s"})`, null, vs(t.orders, b4 && b4.orders))}
         ${cell(Math.round(t.orders / n), "a day on average", null, vs(Math.round(t.orders / n), b4 && Math.round(b4.orders / b4.days)))}
         ${cell(money(t.sales), "net sales", null, vs(t.sales, b4 && b4.sales, money))}
-        ${cell(money(t.tips), `tips (${t.tipped} order${t.tipped === 1 ? "" : "s"})`, null, vs(t.tips, b4 && b4.tips, money))}
+        ${cell(money(t.tips), `card tips (${t.tipped} order${t.tipped === 1 ? "" : "s"})`, null, vs(t.tips, b4 && b4.tips, money))}
+        ${cell(r.cash.amount == null ? "–" : money(r.cash.amount), r.cash.amount == null ? "cash tips, not entered" : `cash tips${n > 1 && r.cash.days < n ? ` (${r.cash.days} of ${n} days)` : ""}`)}
         ${cell(money(t.collected), "collected, tax and tips in")}
         ${cell(`${t.breakfast} / ${t.lunch}`, "breakfast / lunch")}
         ${cell(`${t.counter} / ${t.online}`, "counter / online", "online")}
@@ -105,8 +106,8 @@
       ${b4 ? `<p class="m-note r-vs-note">▲ ▼ compare with ${esc(b4.label)} (${esc(dayName(b4.from))} – ${esc(dayName(b4.to))}, ${b4.days} day${b4.days === 1 ? "" : "s"} saved).</p>` : ""}
       <p class="r-h">By day</p>
       <div class="r-table-wrap"><table class="r-table">
-        <thead><tr><th>Day</th><th>Orders</th><th>Sales</th><th>Tips</th><th>Bkfst</th><th>Lunch</th><th>Online</th><th>Avg</th></tr></thead>
-        <tbody>${r.days.map((d) => `<tr><td>${esc(dayName(d.date))}</td><td>${d.orders}</td><td>${money(d.sales)}</td><td>${money(d.tips)}</td>
+        <thead><tr><th>Day</th><th>Orders</th><th>Sales</th><th>Card tips</th><th>Cash tips</th><th>Bkfst</th><th>Lunch</th><th>Online</th><th>Avg</th></tr></thead>
+        <tbody>${r.days.map((d) => `<tr><td>${esc(dayName(d.date))}</td><td>${d.orders}</td><td>${money(d.sales)}</td><td>${money(d.tips)}</td><td>${d.cashTips == null ? "–" : money(d.cashTips)}</td>
           <td>${d.breakfast}</td><td>${d.lunch}</td><td>${d.online}</td><td>${minsText(d.avgMinutes)}</td></tr>`).join("")}</tbody>
       </table></div>
       ${t.bySize ? `<p class="r-h">Time in the kitchen by order size</p>
@@ -202,8 +203,8 @@
     const { from, to } = report;
     if (kind === "days") {
       saveCsv(`cafe-days-${from}-to-${to}.csv`, [
-        ["date", "orders", "net_sales", "tips", "collected", "breakfast", "lunch", "counter", "online", "to_go", "for_here", "kitchen_done", "avg_kitchen_min", "longest_kitchen_min", "top_items"],
-        ...report.days.map((d) => [d.date, d.orders, d.sales.toFixed(2), d.tips.toFixed(2), d.collected.toFixed(2), d.breakfast, d.lunch, d.counter, d.online, d.toGo, d.forHere,
+        ["date", "orders", "net_sales", "tips", "cash_tips", "collected", "breakfast", "lunch", "counter", "online", "to_go", "for_here", "kitchen_done", "avg_kitchen_min", "longest_kitchen_min", "top_items"],
+        ...report.days.map((d) => [d.date, d.orders, d.sales.toFixed(2), d.tips.toFixed(2), d.cashTips == null ? "" : d.cashTips.toFixed(2), d.collected.toFixed(2), d.breakfast, d.lunch, d.counter, d.online, d.toGo, d.forHere,
           d.kitchenDone, d.avgMinutes, d.longestMinutes, d.topItems.map((i) => `${i.name} x${i.qty}`).join("; ")]),
       ]);
       return;

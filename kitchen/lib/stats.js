@@ -12,6 +12,7 @@ const { bumped, platesDone, offBoard, byHand, pinned, state } = require("./state
 const { NOT_FOOD, itemName, isOnline, isSkipped } = require("./tickets");
 const { mockHistory } = require("./mock");
 const lead = require("./lead");
+const cashTips = require("./cash-tips");
 
 // Minutes after midnight, local time: 10:30am (Mitch 2026-11-06; 11am
 // until then). Every split is worked out from an order's time with mealOf,
@@ -331,7 +332,9 @@ function historyReport(from, to, withOrders, days = history.days) {
   const dates = datesIn(from, to);
   const records = dates.flatMap((d) => days[d].orders);
   const out = { from, to, first: Object.keys(days).sort()[0] || null,
-    days: dates.map((date) => { const { slowest, dishes, hours, handoff, ...s } = summarize(days[date].orders); return { date, ...s }; }),
+    days: dates.map((date) => { const { slowest, dishes, hours, handoff, ...s } = summarize(days[date].orders); return { date, ...s, cashTips: cashTips.cashTipsOn(date) }; }),
+    // The tip jar (Manage -> Cash tips) over these days: { amount, days }.
+    cash: cashTips.cashTipsFor(dates),
     total: summarize(records), lead: lead.leadTable(), specials: specialsSold(dates.map((date) => ({ date, orders: days[date].orders }))) };
   // The same stretch before, to say up or down: the same weekdays a week
   // (or whole weeks) back, or for a range starting on the 1st, the same
