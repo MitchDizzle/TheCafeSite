@@ -102,7 +102,7 @@ studioOrder: 24
         {%- endif %}
 
         {%- if deli %}
-        <p class="p-body wc-choice"><strong>Sides:</strong> {{ deli.choices | join(", ") }}{% if specials.soupSide %}, or a cup of the day&rsquo;s soup{% endif %}. Swap one in on any special.</p>
+        <p class="p-body wc-choice"><strong>Sides:</strong> {{ (deli | specialSwaps) | join(", ") }}{% if specials.soupSide %}, or a cup of the day&rsquo;s soup{% endif %}. Swap one in on any special.</p>
         {%- endif %}
     </div>
 

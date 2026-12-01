@@ -357,6 +357,8 @@ async function handle(req, res) {
       const saved = savePlanDays(body.days, body.notes, body.photos, new Set(allPhotos().map((p) => p.id)), body.lists, { mods: body.mods, extras: body.extras });
       const dates = [...new Set([...saved.days, ...saved.notes, ...saved.photos, ...saved.lists])].sort();
       if (!dates.length) return send(res, 200, { ok: true, message: "Nothing changed." });
+      // Any change here: the next signs read Square and the website again.
+      require("./square-cache").markStale();
       let message = `Saved: ${dates.map(dayWords).join(", ")}.`;
       if (saved.days.includes(localDate()) || saved.photos.includes(localDate()) || saved.lists.includes(localDate())) {
         const r = await applyToday();

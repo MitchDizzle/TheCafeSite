@@ -13,7 +13,10 @@
             <li>{{ c }} <small class="ts-today">today only</small></li>
             {%- endif %}
             {%- endfor %}
-            {%- for c in deli.choices %}
+            {#- Without the row's notOnSpecials (Deli Salad of the Day, Mitch
+                2026-12-01): on a day there is one, it's typed in that day's
+                extra sides and shows above, "today only". #}
+            {%- for c in (deli | specialSwaps) %}
             {%- if c != def and not (d and d.sides and c in d.sides) %}
             <li>{{ c }}</li>
             {%- endif %}

@@ -32,7 +32,7 @@ const { DIR, DATA, MOCK, cfg } = require("./config");
 const { localDate, cleanText } = require("./util");
 const { plan, siteFieldFor, modsFor, extrasOn } = require("./specials/plan");
 // Square's answers, kept until Refresh from Square (lib/square-cache.js).
-const { cached, readAt } = require("./square-cache");
+const { cached, readAt, takeStale } = require("./square-cache");
 const squareDaily = (fresh) => cached("daily", () => require("./specials/daily").dailyItems(), fresh);
 const squareDesserts = (fresh) => cached("desserts", () => require("./desserts").dessertItems(), fresh);
 const squareDrinks = (fresh) => cached("drinks", () => fridgeDrinks(), fresh);
@@ -783,6 +783,13 @@ const ALL_PAGES = ["today", "sides", "day", "fridge", "desserts"];
 const WEEK_PAGES = ["week", "counter", "post"];
 const PAGE_NAMES = [...ALL_PAGES, ...WEEK_PAGES];
 async function buildSigns(date, fridgeOn, want = ALL_PAGES, week = "next", fresh = false) {
+  // After a save in Specials (or Refresh from Square), everything the signs
+  // use is read again: the website's week (swap sides, soup side, drink) and
+  // Square's prices, desserts and drinks. Mitch 2026-12-01.
+  if (takeStale() || fresh) {
+    fresh = true;
+    await require("./specials/plan").pullSite();
+  }
   const today = localDate();
   const notes = [];
   const wants = new Set((Array.isArray(want) ? want : ALL_PAGES).filter((p) => PAGE_NAMES.includes(p)));

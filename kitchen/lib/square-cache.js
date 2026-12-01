@@ -9,6 +9,9 @@
 //     the morning's sides and words, a stock count): catalog.js and
 //     inventory.js call forget().
 // A change made on the POS or Square's dashboard isn't seen until Refresh.
+// A save in Specials, of any kind, also marks the signs stale (Mitch
+// 2026-12-01: no Refresh button and no 30-minute wait after changing the
+// specials): the next signs made read Square and the website again.
 const { localDate } = require("./util");
 
 const kept = new Map(); // key -> { day, at, value: a promise }
@@ -33,4 +36,10 @@ function readAt(keys) {
 
 function forget() { kept.clear(); }
 
-module.exports = { cached, readAt, forget };
+// Set by a save in Specials; the next signs made take it (and clear it) and
+// read everything again.
+let stale = false;
+function markStale() { stale = true; kept.clear(); }
+function takeStale() { const was = stale; stale = false; return was; }
+
+module.exports = { cached, readAt, forget, markStale, takeStale };
