@@ -1,0 +1,64 @@
+---
+layout: layouts/piece.njk
+title: "The Café — Catering call slip (2 per letter sheet)"
+canvasW: "11in"
+canvasH: "8.5in"
+pageSize: "11in 8.5in"
+pageCss: "/assets/css/studio/catering-forms.css"
+
+tags: studio
+studioPinned: true
+studioData: ["site.json"]
+studioTitle: "Catering call slip — by the phone"
+studioCategory: "Print"
+studioSize: "11 × 8.5 in landscape · two 5.5 × 8.5 slips, cut in half · one ink"
+studioNote: "For a catering request by phone or at the counter when it's busy (Mitch 2026-11-30): write it here and put it in the catering folder, for the catering tracker. Nobody has to use the website. A big order off the regular menu, picked up, is a front order instead: the box at the top says so. Print landscape at 100%, cut on the dashed line."
+studioW: 1056
+studioH: 816
+studioOrder: 37
+---
+{%- macro f(label, cls = "") %}<div class="cf-f {{ cls }}"><span class="cf-l">{{ label }}</span><span class="cf-line"></span></div>{% endmacro -%}
+{%- macro opt(label) %}<span class="cf-opt"><span class="cf-o"></span>{{ label }}</span>{% endmacro -%}
+{%- macro slip() %}
+<section class="cf-slip">
+    <header class="cf-head">
+        <div>
+            <h1 class="p-display cf-name">{{ site.name }}</h1>
+            <p class="p-display-italic cf-title">Catering call</p>
+        </div>
+        <p class="cf-intro">Write it here, put it in the catering folder.</p>
+    </header>
+    <p class="cf-front"><b>Off our regular menu and picking it up?</b> That's a front order: ring it in Square with a pickup time instead.</p>
+
+    <div class="cf-row">{{ f("Taken by") }}{{ f("Date") }}{{ f("Time") }}</div>
+    <div class="cf-opts"><span class="cf-l">Came in by</span>{{ opt("Phone") }}{{ opt("Walk-in") }}{{ opt("Email") }}</div>
+
+    <div class="cf-row">{{ f("Name", "cf-f--2") }}</div>
+    <div class="cf-row">{{ f("Phone") }}</div>
+    <div class="cf-row">{{ f("Email", "cf-f--2") }}</div>
+    <div class="cf-row">{{ f("Group / event", "cf-f--2") }}</div>
+
+    <div class="cf-row">{{ f("Event date") }}{{ f("Ready by") }}</div>
+    <div class="cf-row">{{ f("How many people") }}</div>
+    <div class="cf-opts">{{ opt("Pickup") }}{{ opt("Drop-off") }}{{ opt("Buffet") }}{{ opt("Not sure") }}</div>
+
+    <div class="cf-block">
+        <span class="cf-l">What they're looking for</span>
+        <div class="cf-lines"><span></span><span></span><span></span></div>
+    </div>
+    <div class="cf-row">{{ f("Allergies / diet", "cf-f--2") }}</div>
+    <div class="cf-row">{{ f("Best time to call back") }}</div>
+    <div class="cf-opts"><span class="cf-opt"><span class="cf-box"></span>A big order or a party: wants a sit-down</span></div>
+    <div class="cf-block">
+        <span class="cf-l">Notes</span>
+        <div class="cf-lines"><span></span><span></span><span></span><span></span></div>
+    </div>
+
+    <p class="cf-foot">Into the catering tracker today, then this slip can go.</p>
+</section>
+{%- endmacro %}
+<div class="canvas cf-sheet cf-slips">
+    {{ slip() }}
+    <div class="cf-cut" aria-hidden="true"></div>
+    {{ slip() }}
+</div>

@@ -83,7 +83,7 @@ studioOrder: 21
             </div>
             <div class="cs-head-title">
                 <h1 class="p-display cs-title">Catering Menu</h1>
-                <p class="p-display-italic cs-sub">The Café Catering <span class="cs-amp">&amp;</span> {{ catering.brand }}</p>
+                <p class="p-display-italic cs-sub">The Café Catering{% if catering.brand %} <span class="cs-amp">&amp;</span> {{ catering.brand }}{% endif %}</p>
             </div>
         </header>
 

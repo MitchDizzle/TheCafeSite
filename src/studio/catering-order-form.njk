@@ -1,0 +1,95 @@
+---
+layout: layouts/piece.njk
+title: "The Café — Catering order form (sit-down)"
+canvasW: "8.5in"
+canvasH: "11in"
+pageSize: "8.5in 11in"
+pageCss: "/assets/css/studio/catering-forms.css"
+
+tags: studio
+studioPinned: true
+studioData: ["site.json"]
+studioTitle: "Catering order form — the sit-down"
+studioCategory: "Print"
+studioSize: "8.5 × 11 in portrait · one page · one ink"
+studioNote: "Filled in with the customer at a sit-down for a bigger order or a party (Mitch 2026-11-30), so nothing gets lost between emails: the event, the menu, supplies, the price and deposit, the follow-up before the day (required) and the day itself. Copied into the catering tracker the same day; keep the paper with the invoice."
+studioW: 816
+studioH: 1056
+studioOrder: 38
+---
+{%- macro f(label, cls = "") %}<div class="cf-f {{ cls }}"><span class="cf-l">{{ label }}</span><span class="cf-line"></span></div>{% endmacro -%}
+{%- macro opt(label) %}<span class="cf-opt"><span class="cf-o"></span>{{ label }}</span>{% endmacro -%}
+{%- macro box(label) %}<span class="cf-opt"><span class="cf-box"></span>{{ label }}</span>{% endmacro -%}
+<div class="canvas cf-sheet cf-page">
+    <header class="cf-head">
+        <div>
+            <h1 class="p-display cf-name">The Café Catering</h1>
+            <p class="p-display-italic cf-title">Catering order</p>
+        </div>
+        <div style="flex: 0 0 2.9in">
+            <div class="cf-row" style="margin-top:0">{{ f("Sit-down on") }}</div>
+            <div class="cf-row">{{ f("With") }}</div>
+        </div>
+    </header>
+
+    <section class="cf-sec">
+        <h2 class="cf-sec-h">1 · Who</h2>
+        <div class="cf-row">{{ f("Name", "cf-f--2") }}{{ f("Phone") }}</div>
+        <div class="cf-row">{{ f("Organization", "cf-f--2") }}{{ f("Email", "cf-f--2") }}</div>
+        <div class="cf-row">{{ f("On the day, ask for", "cf-f--2") }}{{ f("Their phone") }}</div>
+    </section>
+
+    <section class="cf-sec">
+        <h2 class="cf-sec-h">2 · The event</h2>
+        <div class="cf-row">{{ f("Date") }}{{ f("Ready / there by") }}{{ f("Event", "cf-f--2") }}</div>
+        <div class="cf-opts">{{ opt("Pickup") }}{{ opt("Drop-off") }}{{ opt("Drop-off, set up") }}{{ opt("Served buffet") }}{{ opt("Boxed lunches") }}</div>
+        <div class="cf-row">{{ f("Where (address, room)", "cf-f--3") }}</div>
+        <div class="cf-row">{{ f("People now") }}{{ f("Final count due") }}{{ f("Final count") }}</div>
+    </section>
+
+    <section class="cf-sec">
+        <h2 class="cf-sec-h">3 · The menu</h2>
+        <div class="cf-row">{{ f("Package / mains", "cf-f--3") }}</div>
+        <div class="cf-row">{{ f("", "cf-f--3") }}</div>
+        <div class="cf-row">{{ f("Sides", "cf-f--3") }}</div>
+        <div class="cf-row">{{ f("Bread / rolls") }}{{ f("Dessert") }}{{ f("Drinks") }}</div>
+        <div class="cf-row">{{ f("Allergies / diet (how many)", "cf-f--3") }}</div>
+        <div class="cf-row">{{ f("Anything else", "cf-f--3") }}</div>
+    </section>
+
+    <div class="cf-cols">
+        <section class="cf-sec">
+            <h2 class="cf-sec-h">4 · Supplies</h2>
+            <div class="cf-opts">{{ box("Plates, napkins, plasticware") }}{{ box("Serving utensils") }}</div>
+            <div class="cf-opts">{{ box("Chafers: how many ____") }}{{ box("Tablecloths") }}</div>
+            <div class="cf-row">{{ f("Our things back on") }}</div>
+
+            <h2 class="cf-sec-h" style="margin-top:0.16in">6 · Before the day (required)</h2>
+            <div class="cf-row">{{ f("Follow up on") }}{{ f("By") }}</div>
+            <div class="cf-opts">{{ box("Count") }}{{ box("Time") }}{{ box("Place") }}{{ box("Allergies") }}{{ box("Paid / deposit") }}</div>
+            <div class="cf-row">{{ f("Done on") }}{{ f("Initials") }}</div>
+        </section>
+
+        <section class="cf-sec cf-sum">
+            <h2 class="cf-sec-h">5 · The price</h2>
+            <div class="cf-row">{{ f("People × $ a person") }}</div>
+            <div class="cf-row">{{ f("Plates & plasticware") }}</div>
+            <div class="cf-row">{{ f("Delivery / setup") }}</div>
+            <div class="cf-row">{{ f("Tax") }}</div>
+            <div class="cf-opts">{{ box("Tax-exempt: form on file") }}</div>
+            <div class="cf-row cf-total">{{ f("Total") }}</div>
+            <div class="cf-row">{{ f("Deposit") }}</div>
+            <div class="cf-opts">{{ opt("Cash") }}{{ opt("Check") }}{{ opt("Card") }}{{ opt("Invoice") }}</div>
+            <div class="cf-row cf-total">{{ f("Balance due") }}</div>
+        </section>
+    </div>
+
+    <section class="cf-sec">
+        <h2 class="cf-sec-h">7 · The day</h2>
+        <div class="cf-row">{{ f("Packed by") }}{{ f("Out the door") }}{{ f("Picked up / delivered") }}</div>
+    </section>
+
+    <p class="cf-say"><b>Tell them:</b> we make exactly the number of people you give us. If more come, the food can run out, so when you're not sure, round up: the leftovers are yours to take home.</p>
+
+    <p class="cf-foot">Into the catering tracker today. Keep this with the invoice. &middot; {{ site.phone }}</p>
+</div>
