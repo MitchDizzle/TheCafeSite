@@ -404,6 +404,37 @@
       "includesDrink": true,
       "alt": "A stuffed pork chop with green beans, scalloped potatoes and a dinner roll with butter on a white plate.",
       "date": "2026-11-04"
+    },
+    {
+      "file": "/assets/photos/pancakes.jpg",
+      "item": "Pancakes (3)",
+      "special": false,
+      "variant": null,
+      "title": "Pancakes",
+      "description": "Three pancakes. Served until 12pm",
+      "alt": "Three golden pancakes on a white plate.",
+      "date": "2026-12-01"
+    },
+    {
+      "file": "/assets/photos/french-toast.jpg",
+      "item": "French Toast (6)",
+      "special": false,
+      "variant": null,
+      "title": "French Toast",
+      "description": "Six half slices of French toast. Served until 12pm",
+      "alt": "Six half slices of French toast dusted with powdered sugar on a white plate.",
+      "date": "2026-12-01"
+    },
+    {
+      "file": "/assets/photos/swiss-steak.jpg",
+      "item": null,
+      "special": true,
+      "variant": null,
+      "title": "Swiss Steak",
+      "description": "Served with oven browned potatoes and green beans",
+      "includesDrink": true,
+      "alt": "Swiss steak topped with tomatoes and peppers, with green beans, oven browned potatoes and a dinner roll on a white plate.",
+      "date": "2026-12-01"
     }
   ]
 }

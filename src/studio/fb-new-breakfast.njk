@@ -1,0 +1,81 @@
+---
+layout: layouts/piece.njk
+title: "The Café — Pancakes & French Toast Post (1080 × 1350)"
+canvasW: "1080px"
+canvasH: "1350px"
+pageCss: "/assets/css/studio/fb-new-breakfast.css"
+
+tags: studio
+studioData: ["menu.json", "photos.json"]
+studioTitle: "Pancakes and French Toast — Facebook post"
+studioCategory: "Social"
+studioSize: "1080 × 1350 px · portrait feed post"
+studioNote: "Pancakes and French Toast are on the breakfast menu, with the other menu changes of the 2026-11-30 rollout (Mitch 2026-12-01). The two photos are the newest in photos.json whose item is the menu's own name; the prices and the breakfast hours come from menu.json. A one-off: it archives itself two weeks after its last change."
+studioW: 1080
+studioH: 1350
+studioOrder: 24
+
+# The two new plates, by their names in menu.json, each with a short line
+# under it (the count, said plainly). The price comes from menu.json.
+plates:
+  - item: "Pancakes (3)"
+    name: "Pancakes"
+    line: "A stack of three"
+  - item: "French Toast (6)"
+    name: "French Toast"
+    line: "Six half slices"
+
+# The rest of the rollout worth telling customers, short. The caption
+# (fb-new-breakfast.11tydata.js) reads this same list. Left out on purpose:
+# what went away (the half sandwich, the tossed salad), and the Strawberry
+# Vinaigrette (Mitch 2026-12-01: not news enough).
+alsoNew:
+  - "Hot sandwiches and burgers now come with a side"
+  - "Hamburger in omelets and burritos, and a beef patty on the Big Breakfast"
+  - "Roast beef on Build Your Own sandwiches"
+---
+{#- Two photos side by side, each with its name and price on a cream strip
+    (red on cream, never on teal), then the other changes in a box. A plate
+    with no photo yet shows a plain tile, for proofing only: don't post it
+    like that. -#}
+<div class="canvas nb">
+
+    <header class="nb-head">
+        <div class="wordmark wordmark--light wordmark--hero nb-wordmark">
+            {% inlineSvg "/assets/thecafe.svg", "", site.name %}
+        </div>
+        <p class="p-display-italic nb-kicker">New for Breakfast</p>
+        <p class="p-label nb-sub">{{ serving }} &middot; {{ site.address.locality }}, {{ site.address.region }}</p>
+    </header>
+
+    <div class="nb-plates">
+        {%- for t in tiles %}
+        <figure class="nb-tile">
+            {%- if t.file %}
+            <img class="nb-photo" src="{{ t.file }}" alt="{{ t.alt }}">
+            {%- else %}
+            <div class="nb-photo nb-photo--none"><span class="p-label">Photo to come</span></div>
+            {%- endif %}
+            <figcaption class="nb-label">
+                <span class="p-display nb-name">{{ t.name }}</span>
+                <span class="p-body nb-line">{{ t.line }} &middot; <strong class="nb-price">{{ t.price }}</strong></span>
+            </figcaption>
+        </figure>
+        {%- endfor %}
+    </div>
+
+    <section class="nb-also">
+        <h2 class="p-label nb-also-title">Also new on the menu</h2>
+        <ul class="nb-also-list">
+            {%- for line in alsoNew %}
+            <li class="p-body">{{ line }}</li>
+            {%- endfor %}
+        </ul>
+    </section>
+
+    <footer class="nb-foot">
+        <p class="p-display nb-foot-call">{{ site.phone }} <span class="dot">&middot;</span> {{ site.social.website }}</p>
+        <p class="p-body nb-foot-line">{{ site.opening.hoursDays }}, {{ hours }} &middot; {{ site.address.street }}, {{ site.address.locality }}, {{ site.address.region }}</p>
+    </footer>
+
+</div>

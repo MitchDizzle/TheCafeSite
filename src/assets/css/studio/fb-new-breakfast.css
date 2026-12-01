@@ -1,0 +1,162 @@
+/* ============================================================
+   Pancakes and French Toast — Facebook post, 1080 × 1350 px (4:5)
+   Piece: src/studio/fb-new-breakfast.njk · data: menu.json, photos.json
+
+   The weekly posts' teal bands and cream body (fb-weekly-photos.css), so
+   it reads as the same account. Red only on cream. Shown about 540px wide
+   on a phone: nothing a customer needs is under 24px.
+   ============================================================ */
+
+.nb {
+    background: var(--cream);
+    color: var(--text-dark);
+    display: flex;
+    flex-direction: column;
+}
+
+.nb-head {
+    background: linear-gradient(135deg, var(--teal-dark) 0%, var(--teal) 55%, #3C7183 100%);
+    color: var(--cream);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 46px 60px 24px;
+    border-bottom: 10px solid var(--accent);
+}
+
+.nb-wordmark { --mark-w: 250px; }
+
+.nb-kicker {
+    font-size: 50px;
+    margin-top: 6px;
+}
+
+.nb-sub {
+    font-size: 26px;
+    color: var(--mint);
+    margin-top: 6px;
+    text-indent: 0.18em;
+}
+
+/* The two plates side by side, as big as the page allows. */
+.nb-plates {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 26px;
+    padding: 30px 40px 22px;
+}
+
+.nb-tile {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: #fff;
+    border-radius: 20px;
+    border-bottom: 8px solid var(--accent);
+    box-shadow: 0 8px 22px rgba(31, 69, 82, 0.16);
+    overflow: hidden;
+}
+
+.nb-photo {
+    display: block;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    object-fit: cover;
+}
+
+/* For proofing only, before the photo is in photos.json. */
+.nb-photo--none {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(44, 94, 112, 0.12);
+    color: var(--teal-dark);
+    font-size: 26px;
+}
+
+.nb-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    flex: 0 0 auto;
+    padding: 14px 14px 16px;
+}
+
+.nb-name {
+    font-size: 44px;
+    line-height: 1.05;
+    color: var(--teal-dark);
+}
+
+.nb-line {
+    font-size: 26px;
+    margin-top: 6px;
+}
+
+.nb-price {
+    color: var(--accent);
+    font-weight: 900;
+}
+
+.nb-also {
+    margin: 0 40px 30px;
+    padding: 20px 30px 22px;
+    border: 3px solid var(--teal);
+    border-radius: 18px;
+    background: #fff;
+}
+
+.nb-also-title {
+    font-size: 26px;
+    color: var(--accent);
+    text-align: center;
+    text-indent: 0.18em;
+    margin: 0 0 10px;
+}
+
+.nb-also-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nb-also-list li {
+    font-size: 28px;
+    line-height: 1.3;
+    padding-left: 1em;
+    text-indent: -1em;
+}
+
+.nb-also-list li::before {
+    content: "\2022";
+    color: var(--teal);
+    display: inline-block;
+    width: 1em;
+    text-indent: 0;
+}
+
+.nb-foot {
+    background: var(--teal-dark);
+    color: var(--cream);
+    text-align: center;
+    padding: 20px 40px 54px;
+}
+
+.nb-foot-call {
+    font-size: 40px;
+    white-space: nowrap;
+}
+
+.nb-foot-line {
+    font-size: 24px;
+    margin-top: 6px;
+    opacity: 0.88;
+}
+
+.dot { opacity: 0.55; margin: 0 0.3em; }
