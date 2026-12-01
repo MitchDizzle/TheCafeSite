@@ -2,6 +2,9 @@
 // 2026-11-11: made by hand on the website's /studio/ every morning until
 // now). Three pages, each the same sheet as its /studio/ piece, in the same
 // styles (the website's own sign.css, read from src/ beside this folder):
+//   0. Today's special, sides & soup (sign-today, Mitch 2026-12-01): 1 and 2
+//      on one sheet, in colour, so the dessert sign has the counter's
+//      second holder. The usual one now; 1 and 2 are kept to tick.
 //   1. Today's special sides   (sign-todays-sides-bw): the plate's sides in
 //      boxes, the sides to swap in under them. Black & white.
 //   2. Today's special & soup  (sign-day-letter, one page, without the
@@ -252,14 +255,17 @@ function signDay(date, daily = [], today = localDate()) {
 // (Mitch 2026-11-17: $10 on the sign). The heading is "Today's Special" and
 // the plate is set well above the sides (Mitch 2026-11-23: a big boxed Twice
 // Baked Potato Casserole read as the main dish).
-function sidesPage(d, { swapSides = [], soupSide = false } = {}) {
+// The plate and its boxed sides (the website's partials/studio/
+// special-plate.njk), shared by the sides sign and the special, sides &
+// soup sign. `drink`: "Includes a drink" under the price.
+function plateParts(d, { drink = false } = {}) {
   const both = !!(d.sides && d.sides.length > 1);
   const def = d.anySide ? cleanText(d.defaultSide) : "";
   const plain = d.anySide && !def;
   const versions = caption.versionsOf(d);
   const breads = caption.breadsOf(d);
   const ownBread = versions.length ? caption.plateRest(d) : "";
-  const price = d.price ? `<p class="ts-price">${money(d.price)}</p>` : "";
+  const price = (d.price ? `<p class="ts-price">${money(d.price)}</p>` : "") + (drink ? '<p class="ts-drink ink-accent">Includes a drink</p>' : "");
   let top;
   if (versions.length) {
     top = `<p class="ts-one">Pick <strong>one</strong>:</p>
@@ -278,6 +284,14 @@ function sidesPage(d, { swapSides = [], soupSide = false } = {}) {
       <div class="ts-picks">${picks.map((s, i) => `${i ? `<p class="ts-or">${both ? "and" : "or"}</p>` : ""}<p class="p-display ts-pick${s.length > 22 ? " ts-pick--long" : ""}">${esc(s)}</p>`).join("")}</div>
       ${both ? '<p class="ts-more">Like one better? Double up on it.</p><p class="ts-more">Each side is also sold separately.</p>' : ""}`;
   }
+  const cls = `${both ? " ts--both" : ""}${versions.length ? " ts--versions" : ""}${d.anySide ? " ts--any" : ""}`;
+  return { top, cls, both, def, plain };
+}
+
+// The sides to swap in, in a box (partials/studio/special-swaps.njk), with
+// `box` for its own class; "" when there are none.
+function swapParts(d, { swapSides = [], soupSide = false } = {}, box = "ts-regular") {
+  const { both, def, plain } = plateParts(d);
   // Each half of an "A or B" side counts as the plate's own, so it isn't
   // listed again under the swaps.
   const own = new Set([...(d.sides || []).flatMap((s) => [s, ...s.split(/\s+or\s+/i)]), def].filter(Boolean).map((s) => s.toLowerCase()));
@@ -287,13 +301,45 @@ function sidesPage(d, { swapSides = [], soupSide = false } = {}) {
     ...(soupSide && d.soup ? ["<li>Cup of the day&rsquo;s soup</li>"] : []),
   ];
   const title = plain ? "Comes with one side. Pick from:" : def ? "Or swap it for any of these" : both ? "Or swap a side for any of these" : "Or any of our regular sides";
-  return `<div class="canvas sign sign--bw ts${both ? " ts--both" : ""}${versions.length ? " ts--versions" : ""}${d.anySide ? " ts--any" : ""}" data-page="sides"><div class="fit">
+  return swaps.length ? `<section class="sw-choice ${box}"><p class="p-display sw-choice-title">${title}</p><ul class="sw-choices">${swaps.join("")}</ul></section>` : "";
+}
+
+function sidesPage(d, opts = {}) {
+  const p = plateParts(d);
+  return `<div class="canvas sign sign--bw ts${p.cls}" data-page="sides"><div class="fit">
     <div class="sign-heading"><h2 class="p-display sign-heading-title">Today&rsquo;s Special</h2></div>
     <div class="ts-fill"></div>
-    ${top}
+    ${p.top}
     <div class="sign-spacer"></div>
-    ${swaps.length ? `<section class="sw-choice ts-regular"><p class="p-display sw-choice-title">${title}</p><ul class="sw-choices">${swaps.join("")}</ul></section>` : ""}
+    ${swapParts(d, opts)}
     <div class="ts-fill"></div>
+  </div></div>`;
+}
+
+// The soup's block: its name, Cup / Bowl and note.
+const soupLine = (d) => d.soupSizes.map((s) => `${esc(s.size)} ${money(s.price)}`).join(" &middot; ");
+
+// Today's special, sides & soup: sign-today.njk (Mitch 2026-12-01: the
+// sides sign and the special & soup sign in one, in colour, so the dessert
+// sign has the counter's second holder). The sides sign's plate and boxes,
+// the swaps, then the soup under a rule.
+function todayPage(d, { swapSides = [], soupSide = false, includesDrink = false } = {}) {
+  const p = d.special ? plateParts(d, { drink: includesDrink }) : { top: "", cls: "" };
+  const sizes = soupLine(d);
+  return `<div class="canvas sign ts td${p.cls}" data-page="today"><div class="fit">
+    ${d.special ? `<header class="td-top">
+      <h2 class="p-display td-head ink-accent">Today&rsquo;s Special</h2>
+      <p class="td-when ink-teal">${d.soup ? "Lunch special &amp; soup from 11am" : "Lunch special from 11am"}</p>
+    </header>
+    ${p.top}
+    ${swapParts(d, { swapSides, soupSide }, "td-swaps")}` : ""}
+    <div class="td-fill"></div>
+    ${d.soup ? `<section class="td-soup${d.special ? " td-soup--rule" : ""}">
+      <p class="p-label td-label ink-accent">Soup of the Day</p>
+      <p class="p-display td-soup-name${d.soup.length > 20 ? " td-soup-name--long" : ""} ink-teal">${esc(d.soup)}</p>
+      ${sizes ? `<p class="td-sizes">${sizes}</p>` : ""}
+      ${d.soupNote ? `<p class="td-note">${esc(d.soupNote)}</p>` : ""}
+    </section>` : ""}
   </div></div>`;
 }
 
@@ -302,7 +348,7 @@ function sidesPage(d, { swapSides = [], soupSide = false } = {}) {
 // under its sides, as the soup's Cup / Bowl are under it (Mitch 2026-11-17).
 function dayPage(d, { includesDrink = false } = {}) {
   const sides = caption.specialSides(d, true);
-  const sizes = d.soupSizes.map((s) => `${esc(s.size)} ${money(s.price)}`).join(" &middot; ");
+  const sizes = soupLine(d);
   return `<div class="canvas sign dl dl--one dl--two" data-page="day"><div class="fit">
     <header class="dl-top">
       <p class="p-display dl-head ink-accent">Today&rsquo;s Special</p>
@@ -655,14 +701,14 @@ html, body { margin: 0; }
 /* Everything on a sheet, so a sheet with too much on it can shrink as one
    (the script below). It stands in for .sign's own column. */
 .fit { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-html.no-sides [data-page="sides"], html.no-day [data-page="day"], html.no-fridge [data-page="fridge"], html.no-week [data-page="week"],
+html.no-today [data-page="today"], html.no-sides [data-page="sides"], html.no-day [data-page="day"], html.no-fridge [data-page="fridge"], html.no-week [data-page="week"],
 html.no-counter [data-page="counter"], html.no-post [data-page="post"] { display: none; }
 /* The Facebook post on a letter page: its 1080 x 1350 at about two thirds,
    in the middle, clear of the printer's edge. */
 .post-sheet { display: flex; align-items: center; justify-content: center; background: #fff; }
 .post-sheet .wk { width: 1080px; height: 1350px; flex-shrink: 0; overflow: hidden; zoom: 0.68; }
-/* Black & white for the colour sheet: .sign--bw's inks. */
-html.bw .dl { --teal: #000; --teal-dark: #000; --accent: #000; --accent-dark: #000; --text-dark: #000; color: #000; }
+/* Black & white for the colour sheets: .sign--bw's inks. */
+html.bw .dl, html.bw .td { --teal: #000; --teal-dark: #000; --accent: #000; --accent-dark: #000; --text-dark: #000; color: #000; }
 /* The plate and the soup with the page to themselves: a size up. */
 .dl--two .dl1-name { font-size: 1.05in; }
 .dl--two .dl1-name--soup { font-size: 0.9in; }
@@ -716,7 +762,7 @@ ${pages.join("\n")}
 
 // Everything Manage -> Signs shows for `date`: the pages, what couldn't be
 // made and why, and the fridge's rows to tick. `want` is which pages to make
-// ("sides", "day", "fridge"; all three when not given): only what those need
+// ("today", "sides", "day", "fridge"; all four when not given): only what those need
 // is read from Square, so an empty list just answers which days there are
 // (Mitch 2026-11-18: pick the signs before waiting for them).
 // "week" (the week's specials, two to a page, Mitch 2026-11-18), "counter"
@@ -724,7 +770,7 @@ ${pages.join("\n")}
 // 2026-11-20) are for the week `week` says, "this" or "next", and aren't
 // made unless asked for. Square is read once and kept (squareDaily and the
 // rest above); `fresh` reads it again (Refresh from Square).
-const ALL_PAGES = ["sides", "day", "fridge"];
+const ALL_PAGES = ["today", "sides", "day", "fridge"];
 const WEEK_PAGES = ["week", "counter", "post"];
 const PAGE_NAMES = [...ALL_PAGES, ...WEEK_PAGES];
 async function buildSigns(date, fridgeOn, want = ALL_PAGES, week = "next", fresh = false) {
@@ -733,7 +779,8 @@ async function buildSigns(date, fridgeOn, want = ALL_PAGES, week = "next", fresh
   const wants = new Set((Array.isArray(want) ? want : ALL_PAGES).filter((p) => PAGE_NAMES.includes(p)));
   let daily = [];
   const weekly = WEEK_PAGES.some((p) => wants.has(p));
-  if (wants.has("sides") || wants.has("day") || weekly) {
+  const daySign = wants.has("today") || wants.has("sides") || wants.has("day");
+  if (daySign || weekly) {
     try { daily = await squareDaily(fresh); } catch (err) {
       notes.push(`Square couldn't be read (${err.message}), so the special and soup have no prices.`);
     }
@@ -754,13 +801,17 @@ async function buildSigns(date, fridgeOn, want = ALL_PAGES, week = "next", fresh
   }
   const d = signDay(date, daily, today);
   const pages = [];
-  const has = { sides: false, day: false, fridge: false, week: false, counter: false, post: false };
+  const has = { today: false, sides: false, day: false, fridge: false, week: false, counter: false, post: false };
   let postWords = "";
   const when = date === today ? "today" : "that day";
-  if ((wants.has("sides") || wants.has("day")) && d.closed) {
+  if (daySign && d.closed) {
     notes.push(`${d.closed === true ? "Closed" : `Closed for ${d.closed}`} ${when}, so there's no special or soup sign.`);
     d.special = ""; d.soup = "";
-  } else if ((wants.has("sides") || wants.has("day")) && !d.special && !d.soup) notes.push(`No special or soup is set for ${when}. Set it in Specials, then open Signs again.`);
+  } else if (daySign && !d.special && !d.soup) notes.push(`No special or soup is set for ${when}. Set it in Specials, then open Signs again.`);
+  if (wants.has("today") && (d.special || d.soup)) {
+    pages.push(todayPage(d, { swapSides: plan.swapSides, soupSide: plan.soupSide, includesDrink: plan.includesDrink }));
+    has.today = true;
+  }
   if (wants.has("sides")) {
     if (d.special && (d.sides || d.anySide)) { pages.push(sidesPage(d, { swapSides: plan.swapSides, soupSide: plan.soupSide })); has.sides = true; }
     else if (d.special) notes.push(`${d.special} has no sides in Specials, so there's no sides sign.`);
@@ -789,4 +840,4 @@ async function buildSigns(date, fridgeOn, want = ALL_PAGES, week = "next", fresh
   };
 }
 
-module.exports = { buildSigns, postPicture, postMarkup, postCaption, postDoc, signDay, sidesPage, dayPage, weekPage, counterPage, fridgePage, fridgeRows, fridgeDrinks, saveFridge, fridgeSettings, renderHtml, label };
+module.exports = { buildSigns, postPicture, postMarkup, postCaption, postDoc, signDay, todayPage, sidesPage, dayPage, weekPage, counterPage, fridgePage, fridgeRows, fridgeDrinks, saveFridge, fridgeSettings, renderHtml, label };

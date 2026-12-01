@@ -1,0 +1,60 @@
+{#- The plate and its sides, boxed: shared by today's special sides sign
+    (sign-todays-sides-bw.njk) and the special, sides & soup sign
+    (sign-today.njk). The piece sets d, versions, breads, ownBread, def,
+    both and picks first (see sign-todays-sides-bw.njk), and `platePrice`
+    to show the plate's price under its name. The kitchen board draws the
+    same (kitchen/lib/signs.js, plateParts). -#}
+    {%- if d and versions.length %}
+    <p class="ts-one">Pick <strong>one</strong>:</p>
+    <div class="ts-picks">
+        {%- for v in versions %}
+        {%- if not loop.first %}
+        <p class="ts-or">or</p>
+        {%- endif %}
+        <p class="p-display ts-pick">{{ v }}</p>
+        {%- endfor %}
+    </div>
+    {%- if breads.length %}
+    <p class="ts-more">{% if ownBread %}On a {{ ownBread | lower }}, or any bread:{% else %}On any bread:{% endif %}</p>
+    <p class="ts-breads">{{ breads | join(" · ") }}</p>
+    {%- elif ownBread %}
+    <p class="ts-more">On a {{ ownBread | lower }}</p>
+    {%- endif %}
+    {%- elif d and d.anySide and not def %}
+    <p class="p-display ts-plate">{{ d.special }}</p>
+    {%- if platePrice %}
+    <p class="ts-price">{{ platePrice | money }}</p>
+    {%- endif %}
+    {%- if plateDrink %}
+    <p class="ts-drink ink-accent">Includes a drink</p>
+    {%- endif %}
+    {%- elif d %}
+    <p class="p-display ts-plate">{{ d.special }}</p>
+    {%- if platePrice %}
+    <p class="ts-price">{{ platePrice | money }}</p>
+    {%- endif %}
+    {%- if plateDrink %}
+    <p class="ts-drink ink-accent">Includes a drink</p>
+    {%- endif %}
+    {%- if both %}
+    <p class="ts-one">comes with <strong>both</strong> sides:</p>
+    {%- elif picks.length > 1 %}
+    <p class="ts-one">comes with <strong>one</strong> side. Pick from:</p>
+    {%- else %}
+    <p class="ts-one">comes with</p>
+    {%- endif %}
+
+    <div class="ts-picks">
+        {%- for s in picks %}
+        {%- if not loop.first %}
+        <p class="ts-or">{{ "and" if both else "or" }}</p>
+        {%- endif %}
+        <p class="p-display ts-pick{% if s.length > 22 %} ts-pick--long{% endif %}">{{ s }}</p>
+        {%- endfor %}
+    </div>
+    {%- if both %}
+    <p class="ts-more">Like one better? Double up on it.</p>
+    <p class="ts-more">Each side is also sold separately.</p>
+    {%- endif %}
+    {%- endif %}
+

@@ -520,8 +520,9 @@ The week's pages follow the board, not the website: a day typed in Specials is o
 
 They show as letter pages, as they print, and **Print** sends them to any printer (on the PC, Chrome's print):
 
+- **Special, sides & soup (one sign)**, the usual one (Mitch 2026-12-01: the counter has two holders, and the dessert sign wants one): the special sides sign and the special & soup sign on one sheet, in colour: the plate, its price and "Includes a drink", its sides boxed, the sides to swap in, then the soup with its Cup / Bowl prices and its note. The website's `sign-today`. A device that printed the two before starts with this one ticked instead; the two below stay, to tick.
 - **Special sides** (black & white): the plate's sides in boxes ("comes with both", or "one side, pick from" for a side written with "or"), then the sides to swap in: the day's extra sides marked "today only", the Deli Salads, a cup of the soup. A choice-of-side day lists the sides to pick from; a plate that is one of two shows the two and its breads. A plate with no sides has no sides sign.
-- **Special & soup**: the plate with its sides and "Includes a drink", and the soup with its Cup / Bowl prices and its note. Coloured type, light on ink; tick **Special & soup in black & white** for black ink only.
+- **Special & soup**: the plate with its sides and "Includes a drink", and the soup with its Cup / Bowl prices and its note. Coloured type, light on ink; tick **Special signs in black & white** for black ink only (this one and the one sign).
 - **Dessert fridge** (black & white): what's in the fridge with its price, dearest first, the cookies and bars under Treats, and a small "Not self serve" panel at the foot (the fridge is at the front counter).
 
 Nothing is typed there, so the signs can't disagree with the till: the plate, sides and soup are the day's in **Specials** (fix a wrong one there), and the desserts, their prices and the soup's prices are Square's (**Desserts**). **Today** is picked; the next two planned days can be printed ahead.
@@ -533,7 +534,7 @@ Nothing is typed there, so the signs can't disagree with the till: the plate, si
 - **Square is read once and kept** (Mitch 2026-11-23: most of the wait was Square being read again for what it had just read). The prices, the desserts and their counts and the drinks are read the first time signs are made that day and kept until **Refresh from Square** (the button beside Print; the screen says when they were read), the next day, or a change the board itself makes in Square (Specials, Desserts, the morning's sides and words), which drops them so the next sign has it. A change made on the POS or Square's dashboard, or a dessert counted down by sales, isn't on the signs until **Refresh from Square**. `lib/square-cache.js`.
 - **The fridge's ticks never lock** (Mitch 2026-11-23): tick or untick as many as you like; a moment after the last, the pages are remade in place, with the list left open.
 
-The pages use the website's own styles (`src/assets/css/studio/sign.css`, and `fb-weekly-specials.css` for the post, which an update brings with it), so they match the /studio/ pieces they replace day to day: `sign-todays-sides-bw`, `sign-day-letter` (without its desserts), `sign-desserts-bw`, `sign-specials-half-bw`, `sign-specials` and `fb-weekly-specials`. Their markup is copied in `lib/signs.js`, so a change to one of those pieces' markup wants the same change there.
+The pages use the website's own styles (`src/assets/css/studio/sign.css`, and `fb-weekly-specials.css` for the post, which an update brings with it), so they match the /studio/ pieces they replace day to day: `sign-today`, `sign-todays-sides-bw`, `sign-day-letter` (without its desserts), `sign-desserts-bw`, `sign-specials-half-bw`, `sign-specials` and `fb-weekly-specials`. Their markup is copied in `lib/signs.js`, so a change to one of those pieces' markup wants the same change there.
 
 ## The look (House style)
 

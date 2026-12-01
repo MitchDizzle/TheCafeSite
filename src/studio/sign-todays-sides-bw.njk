@@ -58,71 +58,10 @@ studioOrder: 34
     </div>
     <div class="ts-fill"></div>
 
-    {%- if d and versions.length %}
-    <p class="ts-one">Pick <strong>one</strong>:</p>
-    <div class="ts-picks">
-        {%- for v in versions %}
-        {%- if not loop.first %}
-        <p class="ts-or">or</p>
-        {%- endif %}
-        <p class="p-display ts-pick">{{ v }}</p>
-        {%- endfor %}
-    </div>
-    {%- if breads.length %}
-    <p class="ts-more">{% if ownBread %}On a {{ ownBread | lower }}, or any bread:{% else %}On any bread:{% endif %}</p>
-    <p class="ts-breads">{{ breads | join(" · ") }}</p>
-    {%- elif ownBread %}
-    <p class="ts-more">On a {{ ownBread | lower }}</p>
-    {%- endif %}
-    {%- elif d and d.anySide and not def %}
-    <p class="p-display ts-plate">{{ d.special }}</p>
-    {%- elif d %}
-    <p class="p-display ts-plate">{{ d.special }}</p>
-    {%- if both %}
-    <p class="ts-one">comes with <strong>both</strong> sides:</p>
-    {%- elif picks.length > 1 %}
-    <p class="ts-one">comes with <strong>one</strong> side. Pick from:</p>
-    {%- else %}
-    <p class="ts-one">comes with</p>
-    {%- endif %}
-
-    <div class="ts-picks">
-        {%- for s in picks %}
-        {%- if not loop.first %}
-        <p class="ts-or">{{ "and" if both else "or" }}</p>
-        {%- endif %}
-        <p class="p-display ts-pick{% if s.length > 22 %} ts-pick--long{% endif %}">{{ s }}</p>
-        {%- endfor %}
-    </div>
-    {%- if both %}
-    <p class="ts-more">Like one better? Double up on it.</p>
-    <p class="ts-more">Each side is also sold separately.</p>
-    {%- endif %}
-    {%- endif %}
+    {%- include "partials/studio/special-plate.njk" %}
 
     <div class="sign-spacer"></div>
-    {%- if deli %}
-    <section class="sw-choice ts-regular">
-        <p class="p-display sw-choice-title">{% if def %}Or swap it for any of these{% elif d and d.anySide %}Comes with one side. Pick from:{% elif both %}Or swap a side for any of these{% else %}Or any of our regular sides{% endif %}</p>
-        <ul class="sw-choices">
-            {#- A day's extraSides that aren't the plate's own (those are
-                above, in the boxes): sides not normally carried, first, as
-                Square lists them (client 2026-11-05: Twice Baked Potato Salad). #}
-            {%- for c in ((d.extraSides or []) if d else []) %}
-            {%- if not (d.sides and c in d.sides) and not (c in picks) %}
-            <li>{{ c }} <small class="ts-today">today only</small></li>
-            {%- endif %}
-            {%- endfor %}
-            {%- for c in deli.choices %}
-            {%- if c != def and not (d and d.sides and c in d.sides) %}
-            <li>{{ c }}</li>
-            {%- endif %}
-            {%- endfor %}
-            {%- if specials.soupSide %}
-            <li>Cup of the day&rsquo;s soup</li>
-            {%- endif %}
-        </ul>
-    </section>
-    {%- endif %}
+    {%- set swapClass = "ts-regular" %}
+    {%- include "partials/studio/special-swaps.njk" %}
     <div class="ts-fill"></div>
 </div>

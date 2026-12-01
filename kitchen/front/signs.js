@@ -1,5 +1,6 @@
 // Manage -> Signs: the day's counter signs as letter pages, shown as they
-// print (lib/signs.js): today's special sides, the special & soup, and the
+// print (lib/signs.js): today's special, sides & soup on one sign (Mitch
+// 2026-12-01), today's special sides, the special & soup, and the
 // dessert fridge; and for this week or next, the week's specials handout,
 // the colour counter sign and the Facebook post, which Picture for Facebook
 // also makes as its picture to save and post, with its caption to copy
@@ -15,7 +16,7 @@
 (() => {
   const { esc, postJson, screen, busy, result } = Front;
   const short = (date) => new Date(`${date}T12:00:00`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
-  const PAGES = [["sides", "Special sides"], ["day", "Special & soup"], ["fridge", "Dessert fridge"],
+  const PAGES = [["today", "Special, sides & soup (one sign)"], ["sides", "Special sides"], ["day", "Special & soup"], ["fridge", "Dessert fridge"],
     ["week", "Week's specials, two to a page"], ["counter", "Week's specials, colour counter sign"], ["post", "Facebook post"]];
   // The pages made for a week rather than a day.
   const WEEKLY = ["week", "counter", "post"];
@@ -27,8 +28,16 @@
   // week: the week's specials handout (Mitch 2026-11-18); counter: the
   // colour counter sign and post: the Facebook post (Mitch 2026-11-20); all
   // three for "this" or "next" week.
-  let prefs = { sides: true, day: true, fridge: true, week: false, counter: false, post: false, whichWeek: "next", bw: false };
-  try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch {}
+  // today: the special, sides & soup on one colour sign (Mitch 2026-12-01),
+  // in place of the sides and special & soup signs, which stay to tick.
+  let prefs = { today: true, sides: false, day: false, fridge: true, week: false, counter: false, post: false, whichWeek: "next", bw: false };
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+    // A device from before the one sign: the one sign instead of the two,
+    // once; after that its ticks are kept.
+    if (!("today" in saved) && (saved.sides || saved.day)) Object.assign(saved, { today: true, sides: false, day: false });
+    prefs = { ...prefs, ...saved };
+  } catch {}
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch {} };
 
   let shown = null; // the last answer from the kitchen PC
@@ -58,7 +67,7 @@
       body: `${dayPick}
         <p class="m-note">Which signs to make?</p>
         <div class="sg-which" id="sg-which">${which}
-          <label class="check"><input type="checkbox" id="sg-bw"${prefs.bw ? " checked" : ""}><span>Special &amp; soup in black &amp; white</span></label></div>
+          <label class="check"><input type="checkbox" id="sg-bw"${prefs.bw ? " checked" : ""}><span>Special signs in black &amp; white</span></label></div>
         <div class="r-quick" id="sg-week"${weekly() ? "" : " hidden"}><span class="m-note">Week's specials for:</span>
           ${[["this", "This week"], ["next", "Next week"]].map(([v, n]) => `<button type="button" data-week="${v}"${prefs.whichWeek === v ? ' class="on"' : ""}>${n}</button>`).join("")}</div>`,
       buttons: [{ label: "Make signs", act: "sg-make", kind: "primary" }] });
@@ -118,7 +127,7 @@
     screen({ title: "Signs", back: true,
       body: `<p class="m-note">${esc(when)}</p>
         <div class="sg-which" id="sg-which">${which}
-          ${r.made.includes("day") ? `<label class="check"><input type="checkbox" id="sg-bw"${prefs.bw ? " checked" : ""}><span>Special &amp; soup in black &amp; white</span></label>` : ""}</div>
+          ${r.made.includes("day") || r.made.includes("today") ? `<label class="check"><input type="checkbox" id="sg-bw"${prefs.bw ? " checked" : ""}><span>Special signs in black &amp; white</span></label>` : ""}</div>
         ${fridge}
         ${post}
         ${r.notes.map((n) => `<p class="m-note">${esc(n)}</p>`).join("")}

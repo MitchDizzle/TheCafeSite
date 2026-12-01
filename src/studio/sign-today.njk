@@ -1,0 +1,61 @@
+---
+layout: layouts/piece.njk
+title: "The Café — Today's special, sides & soup sign"
+canvasW: "8.5in"
+canvasH: "11in"
+pageSize: "8.5in 11in"
+pageCss: "/assets/css/studio/sign.css"
+signDate: "2026-12-01"
+tags: studio
+studioWeekly: true
+studioData: ["specials.json", "menu.json"]
+studioTitle: "Today's special, sides & soup — colour"
+studioCategory: "Signs"
+studioSize: "8.5 × 11 in portrait · letter stand-up sign holder"
+studioNote: "One counter sign for the day (Mitch 2026-12-01: the special sides sign and the special & soup sign in one, so the dessert sign has the second holder): the plate, its price, its sides boxed, the sides to swap in, and the soup with its Cup / Bowl prices. Coloured type and thin rules, light on ink. The kitchen board's Manage → Signs makes it every day; set signDate here for a copy from the website."
+studioW: 816
+studioH: 1056
+studioOrder: 33
+---
+{#- The special sides sign (sign-todays-sides-bw.njk) and the special &
+    soup sign (sign-day-letter.njk) on one sheet, in colour (Mitch
+    2026-12-01: two holders on the counter, and the desserts want one of
+    them). The plate and its boxes are the sides sign's own partial; the
+    soup is the special & soup sign's block. The kitchen board's copy is
+    todayPage in kitchen/lib/signs.js: a markup change here wants it there. -#}
+{%- set d = (specials.days | where("date", signDate))[0] %}
+{%- set sidesCat = (menu.categories | where("id", "sides"))[0] %}
+{%- set soupCat = (menu.categories | where("id", "soup"))[0] %}
+{%- set deli = (sidesCat.items | selectattr("choices") | first) if sidesCat else null %}
+{%- set both = d and d.sides and d.sides.length > 1 %}
+{%- set versions = (d | versionsOf) if d else [] %}
+{%- set breads = (d | breadsOf) if d else [] %}
+{%- set ownBread = (d | plateRest) if (d and versions.length) else "" %}
+{%- set def = d.defaultSide if (d and d.anySide and d.defaultSide) else "" %}
+{%- set picks = [def] if def else ((d.sides if both else (d.sides[0] or "").split(" or ")) if (d and d.sides) else []) %}
+{%- set platePrice = (d.price or specials.price) if d else "" %}
+{%- set plateDrink = specials.includesDrink %}
+<div class="canvas sign ts td{% if both %} ts--both{% endif %}{% if versions.length %} ts--versions{% endif %}{% if d and d.anySide %} ts--any{% endif %}">
+    {%- if d and d.special %}
+    <header class="td-top">
+        <h2 class="p-display td-head ink-accent">Today&rsquo;s Special</h2>
+        <p class="td-when ink-teal">{% if d.soup %}Lunch special &amp; soup from 11am{% else %}Lunch special from 11am{% endif %}</p>
+    </header>
+    {%- include "partials/studio/special-plate.njk" %}
+    {%- set swapClass = "td-swaps" %}
+    {%- include "partials/studio/special-swaps.njk" %}
+    {%- endif %}
+    <div class="td-fill"></div>
+    {%- if d and d.soup %}
+    <section class="td-soup{% if d.special %} td-soup--rule{% endif %}">
+        <p class="p-label td-label ink-accent">Soup of the Day</p>
+        <p class="p-display td-soup-name{% if d.soup.length > 20 %} td-soup-name--long{% endif %} ink-teal">{{ d.soup }}</p>
+        {%- if soupCat and soupCat.items %}
+        <p class="td-sizes">{% for s in soupCat.items %}{% if not loop.first %} &middot; {% endif %}{{ s.name }} {{ s.price | money }}{% endfor %}</p>
+        {%- endif %}
+        {%- if d.soupNote %}
+        <p class="td-note">{{ d.soupNote }}</p>
+        {%- endif %}
+    </section>
+    {%- endif %}
+</div>

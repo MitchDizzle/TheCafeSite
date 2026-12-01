@@ -1,0 +1,26 @@
+{#- The sides to swap in (or pick from, on a choice-of-side day): shared by
+    sign-todays-sides-bw.njk and sign-today.njk, with `swapClass` for the
+    box's own class. The kitchen board's is swapParts in kitchen/lib/signs.js. -#}
+    {%- if deli %}
+    <section class="sw-choice {{ swapClass }}">
+        <p class="p-display sw-choice-title">{% if def %}Or swap it for any of these{% elif d and d.anySide %}Comes with one side. Pick from:{% elif both %}Or swap a side for any of these{% else %}Or any of our regular sides{% endif %}</p>
+        <ul class="sw-choices">
+            {#- A day's extraSides that aren't the plate's own (those are
+                above, in the boxes): sides not normally carried, first, as
+                Square lists them (client 2026-11-05: Twice Baked Potato Salad). #}
+            {%- for c in ((d.extraSides or []) if d else []) %}
+            {%- if not (d.sides and c in d.sides) and not (c in picks) %}
+            <li>{{ c }} <small class="ts-today">today only</small></li>
+            {%- endif %}
+            {%- endfor %}
+            {%- for c in deli.choices %}
+            {%- if c != def and not (d and d.sides and c in d.sides) %}
+            <li>{{ c }}</li>
+            {%- endif %}
+            {%- endfor %}
+            {%- if specials.soupSide %}
+            <li>Cup of the day&rsquo;s soup</li>
+            {%- endif %}
+        </ul>
+    </section>
+    {%- endif %}

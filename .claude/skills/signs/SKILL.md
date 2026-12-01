@@ -11,8 +11,8 @@ the words right, proof once, send the PDF.
 
 ## The everyday three are on the kitchen board
 
-Since 2026-11-11 the cafe prints today's special sides, the special & soup
-and the dessert fridge sign itself: the front page's **Manage → Signs**
+Since 2026-11-11 the cafe prints the day's signs itself (since 2026-12-01
+the special, sides & soup on one colour sign, and the dessert fridge sign): the front page's **Manage → Signs**
 (`kitchen/lib/signs.js`, kitchen/README.md "Signs"), from Specials and
 Square. Point Mitch there first. Make one here only when he asks for a PDF,
 or for something that screen can't do.
@@ -23,6 +23,7 @@ or for something that screen can't do.
 |---|---|---|
 | Today's desserts / dessert fridge | `sign-desserts-bw` | Run `npm run desserts` first (reads Square). Then front matter only: `skipDesserts`, `skipKinds` (in Square, not in the fridge), `inKinds` (in the fridge, Square says 0), `addDesserts` (not in Square yet, `priceOf` another item), `signNames`, `treats` |
 | The open fridge (not self serve) | `sign-desserts-open-fridge-bw` | Its `sign:` rows |
+| Today's special, sides & soup on one colour sign (the usual counter sign since 2026-12-01; the desserts get the other holder) | `sign-today` | `signDate` to the day; the day's data in `specials.json` as for the sides sign |
 | Today's special sides | `sign-todays-sides-bw` | `sidesDate` to today; the day's `sides` / `extraSides` in `src/_data/specials.json` (two sides that come with the plate = two entries, both also in `extraSides`; a "today only" extra side = `extraSides` only) |
 | Day's special, soup & desserts on letter (colour printer, light on ink; the front counter, beside the sides sign) | `sign-day-letter` | `signDate` to the day. `onePage: true` (the usual): the plate, the soup and the desserts on one page, no swap list. `onePage: false`: the plate on page 1, the soup on page 2 (with its `soupNote`), from `specials.json`; page 3 is the desserts, the same rows as `sign-desserts-bw` (edit its front matter, not this one; `dessertPage: false` drops it) |
 | Magic bars & rice crispy treats | `sign-dessert-bars-bw` | Nothing; it reads Square |
