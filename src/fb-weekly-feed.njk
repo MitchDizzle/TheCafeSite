@@ -1,0 +1,10 @@
+---
+# The weekly specials post as data: its pictures, caption and days, for the
+# cafe's Google Apps Script that emails it out for approval on Friday and
+# posts it to Facebook and Instagram (facebook/README.md). Built by
+# src/_lib/weekly-feed.js from the pieces themselves. Nothing private: it is
+# the post that goes on Facebook anyway.
+permalink: /studio/fb-weekly.json
+eleventyExcludeFromCollections: true
+---
+{{ collections.studio | weeklyFeed(specials, site) | dump(2) | safe }}

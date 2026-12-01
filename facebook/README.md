@@ -1,0 +1,186 @@
+# The weekly specials post, approved by email
+
+Every Friday afternoon, next week's lunch specials post (the same pictures and
+caption as `/studio/downloads/`) is emailed to the owners and Mitch. Any one of
+them opens the link on a phone and presses **Post it**, **Don't post** or
+**Fix something**. Post it puts it on the cafe's Facebook Page and Instagram,
+and edits last week's post to start "Outdated. Thank You". Nobody answers:
+nothing is posted. No kitchen PC and no AI involved (Mitch 2026-12-01).
+
+The only things people do:
+
+1. **Before Friday:** next week's specials go in (the kitchen board's
+   Manage > Specials, saved before the PC turns off at 9pm, or on the website).
+2. **On Friday:** someone approves, skips or fixes it from the email.
+
+## How it fits together
+
+| Part | Where | What it does |
+|---|---|---|
+| The post as data | `src/fb-weekly-feed.njk` → `/studio/fb-weekly.json` (built by `src/_lib/weekly-feed.js`) | Next week's pictures, caption and days, from the same pieces as `/studio/downloads/`. Three open days or fewer: the one combined picture; otherwise the specials picture, plus the photos picture when a plate has a photo |
+| JPEG copies | `studioJpeg: true` on the three weekly pieces, `scripts/export-studio.js` | Instagram takes JPEG only; Facebook gets the PNG |
+| The approval script | `facebook/Code.gs`, pasted into a Google Apps Script under the cafe's Google account | Checks the website every 10 minutes, sends the email, shows the page, posts to Facebook and Instagram |
+| Fix something | `.github/workflows/specials-fix.yml` → `scripts/specials-from-board.js --fix` | Puts the corrected days into `specials.json` on `main` and deploys. The fix reaches the kitchen board too (it keeps each day's `boardSavedAt`) |
+
+The script's settings and keys live in its **Script properties**, never in
+this repo. The owners' email addresses go there too.
+
+## The timeline on a Friday
+
+- **2:30pm** (`ASK_DAY`, `ASK_TIME`): once next week is on the website, the
+  email goes out. Specials saved on the board after that reach the website at
+  the board Action's end-of-day run (about 6pm), and the email follows then.
+- **Any change** to next week after the email (a board save, a fix) sends a new
+  email and cancels an approval that hasn't posted yet. Old links stop working.
+- **6:30pm** (`LATE_TIME`): nothing for next week on the website yet means one
+  email saying so.
+- **Post it**: up straight away, or at `POST_DAY` / `POST_TIME` if set.
+- Everyone gets an email when it's approved, skipped, fixed or posted, saying who.
+
+---
+
+## Setting it up (once, about an hour)
+
+Do the steps in order. The Meta screens move around from year to year; what
+matters is what each step ends with.
+
+### 1. The cafe's Meta business account
+
+At **business.facebook.com**, signed in as someone who is an admin of the Page:
+
+1. Make (or pick) the business portfolio for The Café. The cafe should own it,
+   not a person: add Terry and Dalton as admins (**Settings > People**).
+2. **Settings > Accounts > Pages**: add the cafe's Facebook Page.
+3. **Settings > Accounts > Instagram accounts**: add the cafe's Instagram.
+   It must be a **professional (Business)** account and **linked to the Page**
+   (in the Instagram app: Settings > Account type and tools > Switch to
+   professional account; then link it to the Page when asked). Skip this to
+   post on Facebook only (set `IG_USER_ID` to `none` in step 4).
+
+Ends with: the Page and the Instagram account listed in the portfolio.
+
+### 2. A Meta app to post with
+
+At **developers.facebook.com** > My Apps > **Create app**:
+
+1. Name it "The Cafe weekly post". Pick the use cases for **managing a Page**
+   and **Instagram (content publishing)**, or "Other" then app type
+   **Business**. Connect it to the cafe's business portfolio.
+2. Make sure these permissions are on the app (its use cases / Permissions
+   list): `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`,
+   `business_management`, `instagram_basic`, `instagram_content_publish`.
+   Posting to the cafe's own Page and Instagram shouldn't need Meta's App
+   Review; if a screen insists on it, stop and tell Mitch.
+3. **App settings > Basic**: Privacy policy URL `https://lvcafetogo.com/privacy`,
+   a category and an icon (the cafe's logo). Then switch the app from
+   **Development** to **Live** at the top of the dashboard. **Don't skip this:**
+   posts made by an app still in Development can be hidden from the public.
+
+Ends with: a Live app in the cafe's portfolio.
+
+### 3. The robot that posts (a System User) and its key
+
+Back at **business.facebook.com > Settings > Users > System users**:
+
+1. **Add**: name "Weekly post", role **Employee** (Admin works too).
+2. **Assign assets**: the Page (allow **Create content**, or full control),
+   the Instagram account (content), and the app from step 2.
+3. **Generate new token**: pick the app, expiry **Never**, tick the six
+   permissions from step 2, generate. **Copy it now**; it is shown once. This is
+   `META_TOKEN`. Keep it only in the script's properties (step 4).
+4. The **Page ID**: Settings > Accounts > Pages > the Page (the number under
+   its name), or the Page's About > Page transparency. This is `PAGE_ID`.
+
+The key keeps working until someone removes the System User's access or
+deletes it. It doesn't depend on anyone's own Facebook login or password.
+
+### 4. The Google script
+
+Signed in to **the cafe's Google account** (the one with the reservations
+script), at **script.google.com**:
+
+1. **New project**, named "Cafe weekly post". Delete what's in `Code.gs` and
+   paste all of `facebook/Code.gs`. Save.
+2. **Project Settings** (the gear): Time zone **(GMT-06:00) Central Time -
+   Chicago**. Then **Script properties > Add script property**, one row each:
+
+   | Property | Value |
+   |---|---|
+   | `APPROVERS` | Who gets the email and can approve: `Mitch <mitch@…>, Terry <terry@…>, Dalton <dalton@…>` |
+   | `ADMIN_EMAIL` | Who hears about problems (default: the first approver) |
+   | `META_TOKEN` | The System User's key from step 3 |
+   | `PAGE_ID` | The Page ID from step 3 |
+   | `IG_USER_ID` | Leave blank to find it from the Page; `none` for Facebook only |
+   | `GITHUB_TOKEN` | Step 5 (Fix something works without AI only with this) |
+   | `WEB_APP_URL` | Step 4.3 |
+
+   Optional, with their defaults:
+
+   | Property | Default | |
+   |---|---|---|
+   | `ASK_DAY`, `ASK_TIME` | `Friday`, `14:30` | When the email goes out (24-hour time) |
+   | `LATE_TIME` | `18:30` | When to say next week isn't on the website yet |
+   | `POST_DAY`, `POST_TIME` | blank | Blank: posts when approved. Or e.g. `Sunday`, `14:00`: approved posts wait until then |
+   | `TEST_MODE` | `no` | `yes`: every email says TEST, Facebook gets a hidden post, Instagram is skipped |
+   | `TEST_APPROVERS` | blank | Who gets TEST emails, if not `APPROVERS` |
+   | `FEED_URL` | `https://lvcafetogo.com/studio/fb-weekly.json` | |
+   | `GITHUB_REPO` | `MitchDizzle/TheCafeSite` | |
+   | `GRAPH_VERSION` | `v23.0` | Meta's API version. Meta retires each one after about two years; if the script starts saying the version is too old, set the newest from developers.facebook.com/docs/graph-api/changelog |
+
+   `STATE` appears by itself: it's the script's memory of the week. Leave it.
+3. **Deploy > New deployment** > type **Web app**: Execute as **Me**, Who has
+   access **Anyone**. Deploy. Google asks to authorize: Review permissions >
+   the cafe account > Advanced > Go to Cafe weekly post > Allow (it's the
+   cafe's own script, so Google calls it unverified). Copy the **Web app URL**
+   into the `WEB_APP_URL` property.
+4. At the top of the editor, pick **`setup`** and press **Run**. It starts the
+   10-minute clock and emails `ADMIN_EMAIL` a setup check. Every line should
+   start with **OK**; a PROBLEM line says what's missing.
+
+**After changing `Code.gs` later:** paste it again, Save, then **Deploy >
+Manage deployments > ✎ Edit > Version: New version > Deploy**. The web
+address stays the same. Without a new version the page keeps the old code.
+
+### 5. The GitHub key for Fix something
+
+On github.com, as Mitch: **Settings > Developer settings > Personal access
+tokens > Fine-grained tokens > Generate new token**.
+
+- Name "Cafe weekly post fixes", expiry **1 year** (put a reminder in the
+  calendar to make a new one).
+- Repository access: **Only select repositories > TheCafeSite**.
+- Permissions: **Contents: Read and write** (nothing else).
+
+Copy it into the script's `GITHUB_TOKEN` property and run `checkSetup`. When it
+runs out, Fix something says to ask Mitch, and everything else keeps working.
+
+### 6. Try it
+
+Run **`testNow`** in the editor (any day). Everyone in `APPROVERS` (or
+`TEST_APPROVERS`) gets a **[TEST]** email with the post that's on the website
+now. On a phone: open it, press **Post it**. Facebook gets a **hidden** post
+(the email links to it; only Page managers see it), Instagram is skipped, and
+last week's post is left alone. Delete the hidden post afterwards from Meta
+Business Suite. To try **Fix something** for real, use it on a day that isn't
+served yet: it changes the website and the kitchen board.
+
+The real Friday email still goes out as usual after a test.
+
+---
+
+## When something goes wrong
+
+| What you see | What to do |
+|---|---|
+| No email on Friday | Next week isn't on the website yet (a 6:30pm email says so). Save the days on the board, or run the "Specials from the kitchen board" Action (GitHub > Actions > Run workflow). The email follows within the hour |
+| "This link is out of date" | A newer email went out (the specials changed or someone fixed them). Use the newest one |
+| "The specials post didn't go up" | The email says why. Fix the setting (often the Meta key), then run `retryPost` in the editor. Or post by hand from `/studio/downloads/` |
+| "Instagram didn't work" | Facebook is up; post on Instagram by hand from the same pictures |
+| "Last week's post couldn't be changed" | Edit it by hand to start "Outdated. Thank You". (The first week always: last week's was posted by hand) |
+| "The specials changed after the post went out" | Goes to `ADMIN_EMAIL` only. Fix the post by hand if it matters |
+| Fix something: "isn't set up" / GitHub error | `GITHUB_TOKEN` is missing or expired (step 5) |
+| Want to start the week over | Run `resetWeek`: the next tick asks again, if it's past `ASK_TIME` |
+| Stop it for a while | Triggers (the clock icon) > delete the `tick` trigger. Run `setup` to start it again |
+
+The script's **Executions** list (left side of the editor) shows every run and
+any error in full.

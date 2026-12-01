@@ -23,6 +23,7 @@ on:
       - '!personal/**'
       - '!social/**'
       - '!square/**'
+      - '!facebook/**'
       - '!game/**'
       - 'game/js/**'
       - 'game/css/**'

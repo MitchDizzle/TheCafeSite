@@ -33,7 +33,9 @@ module.exports = {
       const sides = (data.menu.categories.find((c) => c.id === "sides") || { items: [] })
         .items.find((i) => i.choices);
       const choiceLine = sides
-        ? `Sides (pick one on a choice-of-side day, or swap for the sides on any special): ${sides.choices.join(", ")}${data.specials.soupSide ? ", or a cup of the day's soup" : ""}` : null;
+        // Without the row's notOnSpecials (Deli Salad of the Day, Mitch
+        // 2026-11-30), as the specialSwaps filter gives the picture and signs.
+        ? `Sides (pick one on a choice-of-side day, or swap for the sides on any special): ${sides.choices.filter((c) => !(sides.notOnSpecials || []).some((n) => String(n).toLowerCase() === String(c).toLowerCase())).join(", ")}${data.specials.soupSide ? ", or a cup of the day's soup" : ""}` : null;
 
       return [
         // The town up front: Facebook shows the post well beyond Leavenworth.

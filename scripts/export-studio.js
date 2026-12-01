@@ -289,6 +289,19 @@ function printPdf(browser, url, outFile) {
     const px = `${piece.w * piece.scale}x${piece.h * piece.scale}`;
     console.log(`  ${piece.slug.padEnd(26)} ${px.padEnd(12)} ${path.relative(REPO, image)}`);
 
+    // A JPEG copy as well, for a piece that asks (studioJpeg): Instagram
+    // takes JPEG only, and the weekly post goes there by itself
+    // (facebook/README.md). Facebook still gets the PNG (STYLE.md).
+    if (piece.jpeg) {
+      const jpg = path.join(DOWNLOADS, `${piece.slug}.jpg`);
+      if (await shoot(browser, url, jpg, piece.w, piece.h, piece.scale, false)) {
+        console.log(`  ${"".padEnd(26)} ${"jpg".padEnd(12)} ${path.relative(REPO, jpg)}`);
+      } else {
+        failed++;
+        console.error(`  FAILED  ${piece.slug} (jpg)`);
+      }
+    }
+
     // Anything with a pageSize is meant for paper, so it also gets a vector
     // PDF at that sheet size — one page per artboard, print styles applied.
     if (piece.print) {

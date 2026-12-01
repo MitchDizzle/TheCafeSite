@@ -255,8 +255,11 @@ dessert bars and the drinks. Use those for those jobs.
   ("Monday: French Dip with choice of side · Soup: Chicken Noodle": one list
   of days, never a second list of soups, client 2026-11-07); the sides line;
   then address · hours · phone · "Order online through our website".
-- **Routine:** add next week to `specials.json`, run `npm run build`, upload,
-  then post the PNG and copy the caption from `/studio/downloads/`.
+- **Routine:** next week goes into `specials.json` (from the kitchen board, or
+  by hand); on Friday afternoon the post is emailed out for approval and goes
+  up on Facebook and Instagram once someone presses Post it
+  (`facebook/README.md`). By hand: post the PNG and copy the caption from
+  `/studio/downloads/`.
 
 **A holiday closure** (`fb-closed`, door sign `sign-closed-bw`): the holiday is
 the biggest thing on it, never "We're closed" (client 2026-10-31: a quick look

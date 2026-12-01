@@ -27,11 +27,23 @@
 //     ("Happy Thanksgiving!") is written, or taken off when the board has none.
 //   - Only the days it changes are rewritten; the rest of the file keeps its
 //     own layout, so a commit shows just those days.
+//
+// With --fix, the days are a fix sent from the weekly post's approval page
+// (facebook/README.md, "Fix something"; the "Specials fixed from the
+// approval email" Action), not a board save: no savedAt is needed and none
+// is compared, a blank price means the usual price, and a day keeps the
+// `boardSavedAt` it had. That last part is what lets the fix reach the
+// kitchen board: the board takes the website's copy of a day it saved once
+// the website lists it with that same save (kitchen/lib/specials/plan.js,
+// pullSite), and a later run of the board's Action never writes the older
+// board save over the fix. A day saved on the board again still wins.
 const fs = require("fs");
 
-const [boardFile, siteFile = "src/_data/specials.json"] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const FIX = args.includes("--fix");
+const [boardFile, siteFile = "src/_data/specials.json"] = args.filter((a) => a !== "--fix");
 if (!boardFile) {
-  console.error("Usage: node scripts/specials-from-board.js <site-specials.json> [specials.json]");
+  console.error("Usage: node scripts/specials-from-board.js [--fix] <site-specials.json> [specials.json]");
   process.exit(2);
 }
 
@@ -94,28 +106,32 @@ function merged(have, b) {
   }
   if (typeof b.price === "number" && b.price > 0) {
     if (b.price === site.price) delete day.price; else day.price = b.price;
-  }
+  } else if (FIX) delete day.price;
   if (b.closed) {
     day.closed = b.closed === true ? true : clean(b.closed) || true;
     for (const k of ["soup", "special", "sides", "anySide", "defaultSide", "price", "note", "soupNote", "leaveOff", "modifiers", "extraSides", "counterOnly"]) delete day[k];
   } else delete day.closed;
   if (clean(b.message)) day.message = clean(b.message); else delete day.message;
-  day.boardSavedAt = b.savedAt;
+  if (FIX) { if (have && have.boardSavedAt) day.boardSavedAt = have.boardSavedAt; else delete day.boardSavedAt; }
+  else day.boardSavedAt = b.savedAt;
   // date, soup, special, sides first, as the file has them; the rest as they were.
   const out = {};
   for (const k of ORDER) if (k in day) out[k] = day[k];
   for (const [k, v] of Object.entries(day)) if (!(k in out) && k !== "boardSavedAt") out[k] = v;
-  out.boardSavedAt = day.boardSavedAt;
+  if (day.boardSavedAt) out.boardSavedAt = day.boardSavedAt;
   return out;
 }
 
 const wanted = [];
 for (const b of Array.isArray(board.days) ? board.days : []) {
   if (!b || !/^\d{4}-\d{2}-\d{2}$/.test(b.date) || b.date < today) continue;
-  if (!b.savedAt || !(clean(b.special) || clean(b.soup) || b.closed || clean(b.message))) continue;
+  if ((!FIX && !b.savedAt) || !(clean(b.special) || clean(b.soup) || b.closed || clean(b.message))) continue;
   const have = (site.days || []).find((d) => d.date === b.date);
-  if (have && have.boardSavedAt && have.boardSavedAt >= b.savedAt) continue;
-  wanted.push(merged(have, b));
+  if (!FIX && have && have.boardSavedAt && have.boardSavedAt >= b.savedAt) continue;
+  const day = merged(have, b);
+  // A fix that changes nothing on a day leaves the day alone.
+  if (FIX && have && JSON.stringify(day) === JSON.stringify(have)) continue;
+  wanted.push(day);
 }
 if (!wanted.length) process.exit(0);
 

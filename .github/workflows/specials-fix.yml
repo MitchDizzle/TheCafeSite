@@ -1,0 +1,62 @@
+name: Specials fixed from the approval email
+
+# "Fix something" on the weekly post's approval page (facebook/README.md):
+# the cafe's Google Apps Script sends next week's days as corrected on a
+# phone, this puts them into src/_data/specials.json on main
+# (scripts/specials-from-board.js --fix, which keeps each day's
+# boardSavedAt so the fix reaches the kitchen board too), commits, and
+# starts a deploy. The script sees the new post on the website a few
+# minutes later and emails it out for approval again.
+#
+# Started only by the script, with a GitHub key that can write this one
+# repo (facebook/README.md, step 5). Nothing changed, nothing happens.
+
+on:
+  repository_dispatch:
+    types: [specials-fix]
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: specials-from-board
+  cancel-in-progress: false
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Put the fix in specials.json
+        id: apply
+        env:
+          # Through the environment, never pasted into the script: the days
+          # are text typed on a phone.
+          DAYS: ${{ toJSON(github.event.client_payload.days) }}
+        run: |
+          printf '{"days": %s}\n' "$DAYS" > "$RUNNER_TEMP/fix.json"
+          days=$(node scripts/specials-from-board.js --fix "$RUNNER_TEMP/fix.json" src/_data/specials.json)
+          if [ -z "$days" ]; then
+            echo "The fix changes nothing."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/_data/specials.json
+          git commit -q -m "Specials fixed from the approval email: $days"
+          git push -q origin HEAD:main
+          echo "Fixed on the website: $days"
+          echo "days=$days" >> "$GITHUB_OUTPUT"
+
+      # A push made by this workflow doesn't start the deploy by itself
+      # (GitHub's rule for its own token), so it's started by name.
+      - name: Deploy
+        if: steps.apply.outputs.days != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main

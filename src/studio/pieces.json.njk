@@ -17,7 +17,8 @@ eleventyExcludeFromCollections: true
         scale: piece.data.studioExportScale or 1,
         format: piece.data.studioFormat or "png",
         print: true if piece.data.pageSize else false,
-        transparent: true if piece.data.studioTransparent else false
+        transparent: true if piece.data.studioTransparent else false,
+        jpeg: true if piece.data.studioJpeg else false
      }) %}
 {%- endfor %}
 {{ pieces | dump(2) | safe }}

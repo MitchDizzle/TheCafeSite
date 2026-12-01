@@ -121,7 +121,9 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter("plateRest", require("./src/_lib/specials-caption.js").plateRest);
 
   // The catering guide numbered and grouped: see _lib/catering.js.
-  eleventyConfig.addFilter("cateringGuide", require("./src/_lib/catering.js").cateringGuide);
+  // The weekly post as data for the Facebook approval script (src/fb-weekly-feed.njk).
+  eleventyConfig.addFilter("weeklyFeed", require("./src/_lib/weekly-feed.js").weeklyFeed);
+  eleventyConfig.addFilter("cateringGuide",require("./src/_lib/catering.js").cateringGuide);
 
   // Narrow a list to the items whose `key` equals `value`.
   //
