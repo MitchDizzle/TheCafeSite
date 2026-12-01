@@ -12,7 +12,8 @@ the words right, proof once, send the PDF.
 ## The everyday three are on the kitchen board
 
 Since 2026-11-11 the cafe prints the day's signs itself (since 2026-12-01
-the special, sides & soup on one colour sign, and the dessert fridge sign): the front page's **Manage → Signs**
+the special, sides & soup on one colour sign, the desserts in colour for
+the counter, and the dessert fridge sign): the front page's **Manage → Signs**
 (`kitchen/lib/signs.js`, kitchen/README.md "Signs"), from Specials and
 Square. Point Mitch there first. Make one here only when he asks for a PDF,
 or for something that screen can't do.
@@ -21,6 +22,7 @@ or for something that screen can't do.
 
 | Request | Piece | What to change |
 |---|---|---|
+| Desserts for the counter, in colour (no warning; the Frappuccino under Drinks) | `sign-desserts` | Run `npm run desserts` first. Its own front matter, as `sign-desserts-bw`'s, plus `drinks` (by name in Square) |
 | Today's desserts / dessert fridge | `sign-desserts-bw` | Run `npm run desserts` first (reads Square). Then front matter only: `skipDesserts`, `skipKinds` (in Square, not in the fridge), `inKinds` (in the fridge, Square says 0), `addDesserts` (not in Square yet, `priceOf` another item), `signNames`, `treats` |
 | The open fridge (not self serve) | `sign-desserts-open-fridge-bw` | Its `sign:` rows |
 | Today's special, sides & soup on one colour sign (the usual counter sign since 2026-12-01; the desserts get the other holder) | `sign-today` | `signDate` to the day; the day's data in `specials.json` as for the sides sign |

@@ -10,6 +10,8 @@
 //   2. Today's special & soup  (sign-day-letter, one page, without the
 //      desserts): the plate with its sides, the soup with Cup / Bowl.
 //   3. Dessert fridge          (sign-desserts-bw): what's in, with prices.
+//   3a. Desserts, colour counter sign (sign-desserts, Mitch 2026-12-01): the
+//      same rows from the same ticks, in colour, without the warning.
 // And, for this week or next (Mitch 2026-11-18, 11-20), from the plan's days:
 //   4. Week's specials, two to a page (sign-specials-half-bw): the handout.
 //   5. Week's specials, colour (sign-specials): the counter sign, one page.
@@ -81,7 +83,8 @@ const SIGNS_FILE = path.join(DATA, MOCK ? "signs-mock.json" : "signs.json");
 const OLD_SKIP = ["Cheesecake", "Cinnamon Roll", "Pecan Sticky Bun"];
 const FRIDGE_DEFAULTS = {
   skipItems: ["Cinnamon Roll", "Pecan Sticky Bun"],
-  treats: ["Cookies", "Dessert Bar"],
+  // "Homemade Cookies": the cookies' name in Square since 2026-11.
+  treats: ["Cookies", "Homemade Cookies", "Dessert Bar"],
   names: {
     "M&M Brown Butter Chocolate Chip (2)": "M&M Cookies (2)",
     "Triple Chocolate Chip (2)": "Triple Chocolate Cookies (2)",
@@ -101,7 +104,7 @@ function keptChoices() {
   let kept = {};
   try { kept = JSON.parse(fs.readFileSync(SIGNS_FILE, "utf8")); } catch {}
   if (Array.isArray(kept.skipItems) && kept.skipItems.join("|") === OLD_SKIP.join("|")) delete kept.skipItems;
-  if (JSON.stringify(kept.treats) === JSON.stringify(FRIDGE_DEFAULTS.treats)) delete kept.treats;
+  if (JSON.stringify(kept.treats) === JSON.stringify(FRIDGE_DEFAULTS.treats) || JSON.stringify(kept.treats) === JSON.stringify(["Cookies", "Dessert Bar"])) delete kept.treats;
   if (JSON.stringify(kept.names) === JSON.stringify(FRIDGE_DEFAULTS.names)) delete kept.names;
   return kept;
 }
@@ -647,21 +650,27 @@ async function postPicture(week = "next") {
 const TRIANGLE = '<svg class="dc-icon" viewBox="0 0 100 88" aria-hidden="true"><path d="M50 5 L95 83 H5 Z" fill="#fff" stroke="#000" stroke-width="8" stroke-linejoin="round"/><rect x="45" y="30" width="10" height="30" rx="4" fill="#000"/><circle cx="50" cy="71" r="6" fill="#000"/></svg>';
 
 // The dessert fridge: sign-desserts-bw.njk, with its small caution panel.
-function fridgePage(rows, o = fridgeSettings()) {
-  const caution = o.caution ? `<section class="dc-caution dc-caution--small"><div class="dc-caution-inner">${TRIANGLE}<div class="dc-words">
+// `colour` (Mitch 2026-12-01): the desserts' counter sign, sign-desserts.njk,
+// from the same ticks: in colour, no warning (it isn't on the fridge), the
+// drinks (the Starbucks Frappuccino) under Drinks as on the fridge's.
+function fridgePage(rows, o = fridgeSettings(), { colour = false } = {}) {
+  const caution = o.caution && !colour ? `<section class="dc-caution dc-caution--small"><div class="dc-caution-inner">${TRIANGLE}<div class="dc-words">
       <p class="p-display dc-title">${esc(o.caution)}</p>${o.cautionSub ? `<p class="dc-sub">${esc(o.cautionSub)}</p>` : ""}</div>${TRIANGLE}</div></section>` : "";
+  const name = colour ? "sign-row-name ink-teal" : "sign-row-name";
+  const price = colour ? "sign-row-price ink-accent" : "sign-row-price";
+  const group = (t) => `<li class="fd-group"><h3 class="p-display fd-group-title${colour ? " ink-accent" : ""}">${t}</h3></li>`;
   const row = (r) => `<li class="sign-row${r.name.length > 24 ? " fd-row--long" : ""}">
-      <div class="sign-row-head"><span class="sign-row-name">${esc(r.name)}</span><span class="sign-row-fill" aria-hidden="true"></span><span class="sign-row-price">${r.price == null ? "" : money(r.price)}</span></div>
+      <div class="sign-row-head"><span class="${name}">${esc(r.name)}</span><span class="sign-row-fill" aria-hidden="true"></span><span class="${price}">${r.price == null ? "" : money(r.price)}</span></div>
       ${r.lists.map((l) => `<p class="sign-row-sub">${esc(l.name)}: ${l.options.map(esc).join(" or ")}</p>`).join("")}</li>`;
   const on = rows.filter((r) => r.on);
   const treats = on.filter((r) => r.treat);
   const drinks = on.filter((r) => r.drink);
-  return `<div class="canvas sign sign--bw fd" data-page="fridge"><div class="fit">
-    <div class="sign-heading"><h2 class="p-display sign-heading-title">Desserts</h2></div>
+  return `<div class="canvas sign ${colour ? "fd fd--colour" : "sign--bw fd"}" data-page="${colour ? "desserts" : "fridge"}"><div class="fit">
+    <div class="sign-heading"><h2 class="p-display sign-heading-title${colour ? " ink-accent" : ""}">Desserts</h2></div>
     <ul class="sign-rows fd-rows">
       ${on.filter((r) => !r.treat && !r.drink).map(row).join("")}
-      ${treats.length ? `<li class="fd-group"><h3 class="p-display fd-group-title">Treats</h3></li>${treats.map(row).join("")}` : ""}
-      ${drinks.length ? `<li class="fd-group"><h3 class="p-display fd-group-title">Drinks</h3></li>${drinks.map(row).join("")}` : ""}
+      ${treats.length ? `${group("Treats")}${treats.map(row).join("")}` : ""}
+      ${drinks.length ? `${group("Drinks")}${drinks.map(row).join("")}` : ""}
     </ul>
     ${caution}
   </div></div>`;
@@ -701,7 +710,7 @@ html, body { margin: 0; }
 /* Everything on a sheet, so a sheet with too much on it can shrink as one
    (the script below). It stands in for .sign's own column. */
 .fit { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-html.no-today [data-page="today"], html.no-sides [data-page="sides"], html.no-day [data-page="day"], html.no-fridge [data-page="fridge"], html.no-week [data-page="week"],
+html.no-today [data-page="today"], html.no-sides [data-page="sides"], html.no-day [data-page="day"], html.no-fridge [data-page="fridge"], html.no-desserts [data-page="desserts"], html.no-week [data-page="week"],
 html.no-counter [data-page="counter"], html.no-post [data-page="post"] { display: none; }
 /* The Facebook post on a letter page: its 1080 x 1350 at about two thirds,
    in the middle, clear of the printer's edge. */
@@ -762,7 +771,7 @@ ${pages.join("\n")}
 
 // Everything Manage -> Signs shows for `date`: the pages, what couldn't be
 // made and why, and the fridge's rows to tick. `want` is which pages to make
-// ("today", "sides", "day", "fridge"; all four when not given): only what those need
+// ("today", "sides", "day", "fridge", "desserts"; all five when not given): only what those need
 // is read from Square, so an empty list just answers which days there are
 // (Mitch 2026-11-18: pick the signs before waiting for them).
 // "week" (the week's specials, two to a page, Mitch 2026-11-18), "counter"
@@ -770,7 +779,7 @@ ${pages.join("\n")}
 // 2026-11-20) are for the week `week` says, "this" or "next", and aren't
 // made unless asked for. Square is read once and kept (squareDaily and the
 // rest above); `fresh` reads it again (Refresh from Square).
-const ALL_PAGES = ["today", "sides", "day", "fridge"];
+const ALL_PAGES = ["today", "sides", "day", "fridge", "desserts"];
 const WEEK_PAGES = ["week", "counter", "post"];
 const PAGE_NAMES = [...ALL_PAGES, ...WEEK_PAGES];
 async function buildSigns(date, fridgeOn, want = ALL_PAGES, week = "next", fresh = false) {
@@ -786,7 +795,8 @@ async function buildSigns(date, fridgeOn, want = ALL_PAGES, week = "next", fresh
     }
   }
   let rows = null;
-  if (wants.has("fridge")) {
+  const sweets = wants.has("fridge") || wants.has("desserts");
+  if (sweets) {
     try {
       const items = await squareDesserts(fresh);
       // The drinks are extra: Square not answering for them leaves the
@@ -796,12 +806,12 @@ async function buildSigns(date, fridgeOn, want = ALL_PAGES, week = "next", fresh
       rows = fridgeRows(items, fridgeSettings(), drinks);
       if (fridgeOn) { saveFridge(fridgeOn, rows); rows = fridgeRows(items, fridgeSettings(), drinks); }
     } catch (err) {
-      notes.push(`The desserts couldn't be read from Square (${err.message}), so there's no fridge sign.`);
+      notes.push(`The desserts couldn't be read from Square (${err.message}), so there's no dessert sign.`);
     }
   }
   const d = signDay(date, daily, today);
   const pages = [];
-  const has = { today: false, sides: false, day: false, fridge: false, week: false, counter: false, post: false };
+  const has = { today: false, sides: false, day: false, fridge: false, desserts: false, week: false, counter: false, post: false };
   let postWords = "";
   const when = date === today ? "today" : "that day";
   if (daySign && d.closed) {
@@ -826,8 +836,10 @@ async function buildSigns(date, fridgeOn, want = ALL_PAGES, week = "next", fresh
       if (wants.has("post")) { pages.push(postPage(days, opts)); has.post = true; postWords = postCaption(days, opts); }
     }
   }
-  if (rows && rows.some((r) => r.on)) { pages.push(fridgePage(rows)); has.fridge = true; }
-  else if (rows) notes.push("Nothing is ticked, so there's no fridge sign.");
+  if (rows && rows.some((r) => r.on)) {
+    if (wants.has("desserts")) { pages.push(fridgePage(rows, fridgeSettings(), { colour: true })); has.desserts = true; }
+    if (wants.has("fridge")) { pages.push(fridgePage(rows)); has.fridge = true; }
+  } else if (rows) notes.push("Nothing is ticked, so there's no dessert sign.");
   // The days to pick from: today and the next two with something planned.
   const days = [today, ...Object.keys(plan.days).filter((x) => x > today).sort().slice(0, 2)];
   return {

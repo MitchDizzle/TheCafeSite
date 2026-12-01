@@ -1,7 +1,7 @@
 // Manage -> Signs: the day's counter signs as letter pages, shown as they
 // print (lib/signs.js): today's special, sides & soup on one sign (Mitch
 // 2026-12-01), today's special sides, the special & soup, and the
-// dessert fridge; and for this week or next, the week's specials handout,
+// dessert fridge and its colour counter sign (Mitch 2026-12-01); and for this week or next, the week's specials handout,
 // the colour counter sign and the Facebook post, which Picture for Facebook
 // also makes as its picture to save and post, with its caption to copy
 // (Mitch 2026-11-20). Nothing is typed here: the plate, sides and soup are the
@@ -16,7 +16,7 @@
 (() => {
   const { esc, postJson, screen, busy, result } = Front;
   const short = (date) => new Date(`${date}T12:00:00`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
-  const PAGES = [["today", "Special, sides & soup (one sign)"], ["sides", "Special sides"], ["day", "Special & soup"], ["fridge", "Dessert fridge"],
+  const PAGES = [["today", "Special, sides & soup (one sign)"], ["sides", "Special sides"], ["day", "Special & soup"], ["fridge", "Dessert fridge"], ["desserts", "Desserts, colour counter sign"],
     ["week", "Week's specials, two to a page"], ["counter", "Week's specials, colour counter sign"], ["post", "Facebook post"]];
   // The pages made for a week rather than a day.
   const WEEKLY = ["week", "counter", "post"];
@@ -30,12 +30,14 @@
   // three for "this" or "next" week.
   // today: the special, sides & soup on one colour sign (Mitch 2026-12-01),
   // in place of the sides and special & soup signs, which stay to tick.
-  let prefs = { today: true, sides: false, day: false, fridge: true, week: false, counter: false, post: false, whichWeek: "next", bw: false };
+  let prefs = { today: true, sides: false, day: false, fridge: true, desserts: true, week: false, counter: false, post: false, whichWeek: "next", bw: false };
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
     // A device from before the one sign: the one sign instead of the two,
     // once; after that its ticks are kept.
     if (!("today" in saved) && (saved.sides || saved.day)) Object.assign(saved, { today: true, sides: false, day: false });
+    // The desserts' colour counter sign (Mitch 2026-12-01): on, once.
+    if (!("desserts" in saved)) saved.desserts = true;
     prefs = { ...prefs, ...saved };
   } catch {}
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch {} };
@@ -109,10 +111,10 @@
     shown = r;
     const made = PAGES.filter(([page]) => r.made.includes(page));
     const which = made.map(([page, name]) => `<label class="check"><input type="checkbox" data-page="${page}"${prefs[page] && r.has[page] ? " checked" : ""}${r.has[page] ? "" : " disabled"}><span>${name}</span></label>`).join("");
-    const fridge = r.fridge.length ? `<details class="m-how sg-fridge" id="sg-fridge"><summary>What's in the dessert fridge (${r.fridge.filter((f) => f.on).length} on the sign)</summary>
+    const fridge = r.fridge.length ? `<details class="m-how sg-fridge" id="sg-fridge"><summary>What's in the dessert fridge (${r.fridge.filter((f) => f.on).length} on the signs)</summary>
         <p class="m-note">Tick what's in the fridge. Square's count decides; a tick or untick here is for today only, and tomorrow the sign follows Square again. To change it for good, set the count in Desserts.</p>
         <div class="sg-fridge-rows">${r.fridge.filter((f) => !f.drink).map(tick).join("")}</div>
-        ${r.fridge.some((f) => f.drink) ? `<p class="m-note"><b>Drinks</b> go under Drinks at the foot of the sign, at Square's price. A drink stays ticked until you untick it.</p>
+        ${r.fridge.some((f) => f.drink) ? `<p class="m-note"><b>Drinks</b> go under Drinks at the foot of the dessert signs, at Square's price. A drink stays ticked until you untick it.</p>
         <div class="sg-fridge-rows">${r.fridge.filter((f) => f.drink).map(tick).join("")}</div>` : ""}
       </details>` : "";
     // The Facebook post's caption to copy, and its picture to save.
@@ -152,7 +154,7 @@
       // The ticks never lock (Mitch 2026-11-23: one at a time was slow):
       // tick as many as you like, and a moment after the last the kitchen
       // PC keeps them and remakes the pages, from what it read from Square.
-      box.querySelector("summary").textContent = `What's in the dessert fridge (${box.querySelectorAll("[data-key]:checked").length} on the sign)`;
+      box.querySelector("summary").textContent = `What's in the dessert fridge (${box.querySelectorAll("[data-key]:checked").length} on the signs)`;
       clearTimeout(fridgeTimer);
       fridgeTimer = setTimeout(sendFridge, 600);
     });
@@ -177,7 +179,7 @@
     if (fridgeAgain) { fridgeAgain = false; return sendFridge(); }
     if (!next.ok) return result("Signs", next);
     const frame = document.getElementById("sg-frame");
-    if (frame && next.html && next.has.fridge === r.has.fridge) {
+    if (frame && next.html && next.has.fridge === r.has.fridge && next.has.desserts === r.has.desserts) {
       shown = next;
       frame.srcdoc = next.html;
       return;

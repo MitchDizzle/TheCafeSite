@@ -2,7 +2,7 @@
    Counter signs, 8.5 × 11 in portrait, for letter stand-up sign holders.
    Pieces: sign-drinks(-bw).njk, sign-specials(-bw).njk, sign-specials-half-bw.njk,
    sign-todays-sides-bw.njk, sign-today.njk,
-   sign-desserts-bw.njk, sign-desserts-open-fridge-bw.njk, sign-dessert-bars-bw.njk,
+   sign-desserts-bw.njk, sign-desserts.njk, sign-desserts-open-fridge-bw.njk, sign-dessert-bars-bw.njk,
    sign-macho-nachos-bw.njk, sign-day-letter.njk
    (and the door signs, in their own section below)
    Partials: partials/studio/sign-drinks.njk, partials/studio/sign-specials.njk
@@ -764,6 +764,24 @@
 .fd-rows .sign-row-sub {
     font-size: 0.3in;
     font-style: italic;
+}
+
+/* The desserts' colour counter sign (sign-desserts.njk, Mitch 2026-12-01):
+   the fridge sign's rows in colour, without its warning. Names teal,
+   prices red, the dotted leaders and the groups' rules teal: coloured type
+   and thin rules only, light on ink. */
+.fd--colour .sign-row-fill {
+    border-bottom-color: var(--teal);
+    opacity: 0.6;
+}
+
+.fd--colour .fd-group {
+    border-top-color: var(--teal);
+    border-top-width: 0.02in;
+}
+
+.fd--colour .sign-row-sub {
+    color: var(--text-dark);
 }
 
 .fd-items {

@@ -1,31 +1,19 @@
 {
-  "_note": "Made by scripts/desserts.js (npm run desserts, and the start of npm run build) from Square's desserts, as the kitchen board's Manage -> Desserts has them. Don't edit it: change the desserts there, then run it again and commit this file. `out` is a kind Square counts at 0. Read by studio/sign-desserts-bw.njk and sign-dessert-bars-bw.njk.",
-  "updated": "2026-11-16",
+  "_note": "Made by scripts/desserts.js (npm run desserts, and the start of npm run build) from Square's desserts, as the kitchen board's Manage -> Desserts has them. Don't edit it: change the desserts there, then run it again and commit this file. `out` is a kind Square counts at 0. Read by studio/sign-desserts-bw.njk, sign-desserts.njk and sign-dessert-bars-bw.njk. `drinks`: the fridge's drinks (the kitchen board's drinkItems), for sign-desserts.njk.",
+  "updated": "2026-12-01",
   "items": [
-    {
-      "name": "Cheesecake",
-      "price": null,
-      "kinds": [
-        {
-          "name": "Cheesecake"
-        },
-        {
-          "name": "Pumpkin Cheesecake"
-        }
-      ],
-      "lists": []
-    },
     {
       "name": "Dessert Bar",
       "price": 1.5,
       "kinds": [
         {
-          "name": "Magic Bar",
-          "out": true
+          "name": "Magic Bar"
         },
         {
-          "name": "M&M Rice Crispy Treat",
-          "out": true
+          "name": "M&M Rice Crispy Treat"
+        },
+        {
+          "name": "Chocolate Rice Crispy Treat"
         }
       ],
       "lists": []
@@ -35,41 +23,7 @@
       "price": 3.5,
       "kinds": [
         {
-          "name": "Banana Pudding",
-          "out": true
-        }
-      ],
-      "lists": []
-    },
-    {
-      "name": "Bread Pudding",
-      "price": 3.5,
-      "kinds": [
-        {
-          "name": "Bread Pudding",
-          "out": true
-        }
-      ],
-      "lists": []
-    },
-    {
-      "name": "Brownie Delight",
-      "price": 3.5,
-      "kinds": [
-        {
-          "name": "Brownie Delight",
-          "out": true
-        }
-      ],
-      "lists": []
-    },
-    {
-      "name": "Butterfinger Pie",
-      "price": 3.5,
-      "kinds": [
-        {
-          "name": "Butterfinger Pie",
-          "out": true
+          "name": "Banana Pudding"
         }
       ],
       "lists": []
@@ -89,21 +43,7 @@
       "price": 2.5,
       "kinds": [
         {
-          "name": "Cinnamon Roll",
-          "out": true
-        }
-      ],
-      "lists": []
-    },
-    {
-      "name": "Cookies",
-      "price": 1.75,
-      "kinds": [
-        {
-          "name": "Triple Chocolate Chip (2)"
-        },
-        {
-          "name": "M&M Brown Butter Chocolate Chip (2)"
+          "name": "Cinnamon Roll"
         }
       ],
       "lists": []
@@ -113,59 +53,56 @@
       "price": 3.5,
       "kinds": [
         {
-          "name": "Cream Puff",
+          "name": "Cream Puff"
+        },
+        {
+          "name": "Chocolate Cream Puff"
+        }
+      ],
+      "lists": []
+    },
+    {
+      "name": "Homemade Cookies",
+      "price": 1.75,
+      "kinds": [
+        {
+          "name": "Triple Chocolate Chip (2)",
           "out": true
         },
         {
-          "name": "Chocolate Cream Puff",
+          "name": "M&M Brown Butter Chocolate Chip (2)",
           "out": true
         }
       ],
       "lists": []
     },
     {
-      "name": "Lemon Layered Dessert",
+      "name": "Pie",
       "price": 3.5,
       "kinds": [
         {
-          "name": "Lemon Layered Dessert",
+          "name": "Coconut Pie",
           "out": true
+        },
+        {
+          "name": "Banana Pie",
+          "out": true
+        },
+        {
+          "name": "Chocolate Pie"
         }
       ],
       "lists": []
+    }
+  ],
+  "drinks": [
+    {
+      "name": "Starbucks Frappuccino (Vanilla)",
+      "price": 3
     },
     {
-      "name": "Meringue Chocolate Pie",
-      "price": 3.5,
-      "kinds": [
-        {
-          "name": "Meringue Chocolate Pie",
-          "out": true
-        }
-      ],
-      "lists": []
-    },
-    {
-      "name": "Pecan Sticky Bun",
-      "price": 2.5,
-      "kinds": [
-        {
-          "name": "Pecan Sticky Bun",
-          "out": true
-        }
-      ],
-      "lists": []
-    },
-    {
-      "name": "Strawberry Trifle",
-      "price": 3.5,
-      "kinds": [
-        {
-          "name": "Strawberry Trifle",
-          "out": true
-        }
-      ],
-      "lists": []
+      "name": "Bottle Juice",
+      "price": 3
     }
   ]
 }

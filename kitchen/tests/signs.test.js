@@ -11,14 +11,14 @@ const signs = require("../lib/signs");
 const today = localDate();
 const day = (special, soup, more = {}) => ({ from: "site", items: { "Lunch Special": { today: special, prices: {} }, "Soup of the Day": { today: soup, prices: {} } }, ...more });
 
-test("signs: four pages from the day's plan and Square's desserts", async () => {
+test("signs: five pages from the day's plan and Square's desserts", async () => {
   plan.swapSides = ["Potato Salad", "Coleslaw"];
   plan.soupSide = true;
   plan.includesDrink = true;
   plan.days[today] = day("Meatloaf", "Potato Cheese", { sides: ["Mashed Potatoes", "Corn"] });
   plan.extraSides[today] = ["Corn", "Twice Baked Potato Salad"];
   const r = await signs.buildSigns(today);
-  assert.deepEqual(r.has, { today: true, sides: true, day: true, fridge: true, week: false, counter: false, post: false });
+  assert.deepEqual(r.has, { today: true, sides: true, day: true, fridge: true, desserts: true, week: false, counter: false, post: false });
   assert.match(r.html, /comes with <strong>both<\/strong> sides/);
   assert.match(r.html, /Twice Baked Potato Salad <small class="ts-today">today only/);
   assert.doesNotMatch(r.html, /<li>Corn <small/, "the plate's own side isn't a today-only extra");
@@ -28,7 +28,7 @@ test("signs: four pages from the day's plan and Square's desserts", async () => 
   const priced = await signs.buildSigns(today);
   assert.equal((priced.html.match(/\$10\.00/g) || []).length, 3, "the plate's price on the one sign, the sides sign and the special & soup sign");
   assert.match(priced.html, /class="ts-price">\$10\.00/);
-  assert.equal((r.html.match(/data-page="/g) || []).length - 7, 4, "four pages (and the seven rules that hide one)");
+  assert.equal((r.html.match(/data-page="/g) || []).length - 8, 5, "five pages (and the eight rules that hide one)");
 });
 
 test("signs: the special, sides & soup on one sign", async () => {
@@ -140,6 +140,13 @@ test("signs: the fridge's drinks are off until ticked, and a tick stays", async 
   rows = signs.fridgeRows(items, tomorrow, drinks);
   assert.deepEqual(rows.filter((r) => r.on).map((r) => r.key), ["Carrot Cake", "Starbucks Frappuccino (Vanilla)"]);
   assert.match(signs.fridgePage(rows, tomorrow), /fd-group-title">Drinks<\/h3>[\s\S]*Starbucks Frappuccino<[\s\S]*\$3\.00/, "under Drinks, by its short name, with Square's price");
+  // The colour counter sign (Mitch 2026-12-01): the same rows, in colour,
+  // no warning, the Frappuccino under Drinks.
+  const colour = signs.fridgePage(rows, tomorrow, { colour: true });
+  assert.match(colour, /class="canvas sign fd fd--colour" data-page="desserts"/);
+  assert.match(colour, /fd-group-title ink-accent">Drinks<\/h3>[\s\S]*Starbucks Frappuccino<[\s\S]*ink-accent">\$3\.00/);
+  assert.doesNotMatch(colour, /dc-caution|Not self serve/);
+  assert.match(signs.fridgePage(rows, tomorrow), /Not self serve/, "the fridge's own keeps its warning");
   signs.saveFridge(["Carrot Cake"], rows);
   assert.deepEqual(signs.fridgeSettings().drinks, [], "unticked, it's off");
   assert.doesNotMatch(signs.fridgePage(signs.fridgeRows(items, signs.fridgeSettings(), drinks)), /Drinks/, "no drinks, no heading");
@@ -170,14 +177,14 @@ test("signs: Square is read once and kept, until Refresh, the next day or the bo
 test("signs: only the pages asked for, and none just answers the days", async () => {
   plan.days[today] = day("Meatloaf", "Potato Cheese", { sides: ["Mashed Potatoes", "Corn"] });
   const none = await signs.buildSigns(today, null, []);
-  assert.deepEqual(none.has, { today: false, sides: false, day: false, fridge: false, week: false, counter: false, post: false });
+  assert.deepEqual(none.has, { today: false, sides: false, day: false, fridge: false, desserts: false, week: false, counter: false, post: false });
   assert.equal(none.html, "");
   assert.deepEqual(none.notes, []);
   assert.ok(none.days.includes(today));
   const one = await signs.buildSigns(today, null, ["day"]);
-  assert.deepEqual(one.has, { today: false, sides: false, day: true, fridge: false, week: false, counter: false, post: false });
+  assert.deepEqual(one.has, { today: false, sides: false, day: true, fridge: false, desserts: false, week: false, counter: false, post: false });
   assert.deepEqual(one.made, ["day"]);
-  assert.equal((one.html.match(/data-page="/g) || []).length - 7, 1, "one page (and the seven rules that hide one)");
+  assert.equal((one.html.match(/data-page="/g) || []).length - 8, 1, "one page (and the eight rules that hide one)");
 });
 
 test("signs: a closed day makes no special signs, and the week's handout shows it", async () => {
@@ -188,7 +195,7 @@ test("signs: a closed day makes no special signs, and the week's handout shows i
   plan.days[mon] = day("Meatloaf", "Potato Cheese", { sides: ["Mashed Potatoes"], message: "Back after the holiday" });
   plan.days[thu] = { from: "front", items: {}, closed: "Thanksgiving", message: "Happy Thanksgiving!" };
   const shut = await signs.buildSigns(thu, null, ["sides", "day"]);
-  assert.deepEqual(shut.has, { today: false, sides: false, day: false, fridge: false, week: false, counter: false, post: false });
+  assert.deepEqual(shut.has, { today: false, sides: false, day: false, fridge: false, desserts: false, week: false, counter: false, post: false });
   assert.match(shut.notes.join(" "), /Closed for Thanksgiving/);
   const r = await signs.buildSigns(today, null, ["week"], "next");
   assert.equal(r.has.week, true);
@@ -224,7 +231,7 @@ test("signs: the week's colour counter sign and the Facebook post, with its capt
   plan.days[tue] = day("BBQ Ribs", "Chili", { sides: ["Mac & Cheese"] });
   plan.days[tue].items["Lunch Special"].prices = { "": "12.00" };
   const r = await signs.buildSigns(today, null, ["counter", "post"], "next");
-  assert.deepEqual(r.has, { today: false, sides: false, day: false, fridge: false, week: false, counter: true, post: true });
+  assert.deepEqual(r.has, { today: false, sides: false, day: false, fridge: false, desserts: false, week: false, counter: true, post: true });
   const body = r.html.slice(r.html.indexOf("<body"));
   const counter = body.slice(body.indexOf('data-page="counter"') - 40, body.indexOf('data-page="post"'));
   assert.match(counter, /class="canvas sign" data-page="counter"/, "one whole page, in colour");

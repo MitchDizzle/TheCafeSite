@@ -48,15 +48,24 @@ async function main() {
         .filter((l) => l.options.length),
     }));
 
+  // The fridge's drinks the board's dessert signs can carry (Mitch
+  // 2026-11-23: the Starbucks Frappuccino and the juice), at Square's price,
+  // for the colour counter sign (studio/sign-desserts.njk, Mitch 2026-12-01).
+  let drinks = [];
+  try { drinks = await require("../kitchen/lib/signs").fridgeDrinks(); } catch (err) {
+    console.error(`Desserts: the fridge's drinks couldn't be read (${err.message}).`);
+  }
+
   const before = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, "utf8")) : {};
   const data = {
-    _note: "Made by scripts/desserts.js (npm run desserts, and the start of npm run build) from Square's desserts, as the kitchen board's Manage -> Desserts has them. Don't edit it: change the desserts there, then run it again and commit this file. `out` is a kind Square counts at 0. Read by studio/sign-desserts-bw.njk and sign-dessert-bars-bw.njk.",
+    _note: "Made by scripts/desserts.js (npm run desserts, and the start of npm run build) from Square's desserts, as the kitchen board's Manage -> Desserts has them. Don't edit it: change the desserts there, then run it again and commit this file. `out` is a kind Square counts at 0. Read by studio/sign-desserts-bw.njk, sign-desserts.njk and sign-dessert-bars-bw.njk. `drinks`: the fridge's drinks (the kitchen board's drinkItems), for sign-desserts.njk.",
     updated: before.updated,
     items,
+    drinks,
   };
   // The date moves only when the desserts do, so a build that finds nothing
   // new leaves the file (and git) alone.
-  if (JSON.stringify(before.items) !== JSON.stringify(items)) {
+  if (JSON.stringify(before.items) !== JSON.stringify(items) || JSON.stringify(before.drinks || []) !== JSON.stringify(drinks)) {
     data.updated = new Date().toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
     fs.writeFileSync(OUT, JSON.stringify(data, null, 2) + "\n");
     console.log(`Desserts: src/_data/desserts.json updated from Square (${items.length} items). Commit it.`);

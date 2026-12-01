@@ -1,0 +1,77 @@
+---
+layout: layouts/piece.njk
+title: "The Café — Desserts counter sign"
+canvasW: "8.5in"
+canvasH: "11in"
+pageSize: "8.5in 11in"
+pageCss: "/assets/css/studio/sign.css"
+# As sign-desserts-bw.njk's (its comment says what each does), but the
+# Cinnamon Roll is on: this sign is printed for the day, not taped up.
+skipDesserts: ["Cheesecake", "Pecan Sticky Bun"]
+treats: ["Cookies", "Homemade Cookies", "Dessert Bar"]
+skipKinds: []
+inKinds: []
+addDesserts: []
+signNames:
+  "M&M Brown Butter Chocolate Chip (2)": "M&M Cookies (2)"
+  "Triple Chocolate Chip (2)": "Triple Chocolate Cookies (2)"
+  "Starbucks Frappuccino (Vanilla)": "Starbucks Frappuccino"
+# The fridge's drinks to list under Drinks, by their name in Square
+# (desserts.json's `drinks`, at Square's price).
+drinks: ["Starbucks Frappuccino (Vanilla)"]
+tags: studio
+studioWeekly: true
+studioData: ["desserts.json"]
+studioTitle: "Desserts counter sign — colour"
+studioCategory: "Signs"
+studioSize: "8.5 × 11 in portrait · letter stand-up sign holder"
+studioNote: "The desserts for the counter's second holder (Mitch 2026-12-01), in colour, no warning: what's in with its price, read from Square, the cookies and bars under Treats, the Starbucks Frappuccino under Drinks. The kitchen board's Manage → Signs makes it every day from the fridge's ticks."
+studioW: 816
+studioH: 1056
+studioOrder: 32
+---
+{#- The dessert fridge sign (sign-desserts-bw.njk) in colour for the
+    counter, without its warning (Mitch 2026-12-01: the special, sides &
+    soup went onto one sign, sign-today.njk, so the desserts have the other
+    holder), with the fridge's drinks (the Starbucks Frappuccino) at the
+    foot. The rows are the fridge sign's (partials/studio/dessert-rows.njk);
+    the kitchen board's copy is fridgePage(rows, o, { colour: true }) in
+    kitchen/lib/signs.js: a markup change here wants it there. -#}
+{%- from "partials/studio/dessert-rows.njk" import collect %}
+{%- set rows = [] %}
+{{- collect(desserts, { skipDesserts: skipDesserts, skipKinds: skipKinds, inKinds: inKinds, addDesserts: addDesserts, signNames: signNames, treats: treats }, rows) }}
+{%- set treatRows = rows | selectattr("treat") %}
+{%- set drinkRows = [] %}
+{%- for d in desserts.drinks or [] %}
+{%- if d.name in drinks %}
+{%- set _ = drinkRows.push({ name: signNames[d.name] or d.name, price: d.price }) %}
+{%- endif %}
+{%- endfor %}
+{%- macro row(r) %}
+        <li class="sign-row{% if r.name.length > 24 %} fd-row--long{% endif %}">
+            <div class="sign-row-head">
+                <span class="sign-row-name ink-teal">{{ r.name }}</span>
+                <span class="sign-row-fill" aria-hidden="true"></span>
+                <span class="sign-row-price ink-accent">{% if r.price != null %}{{ r.price | money }}{% endif %}</span>
+            </div>
+            {%- for l in r.lists or [] %}
+            <p class="sign-row-sub">{{ l.name }}: {{ l.options | join(" or ") }}</p>
+            {%- endfor %}
+        </li>
+{%- endmacro %}
+<div class="canvas sign fd fd--colour">
+    <div class="sign-heading">
+        <h2 class="p-display sign-heading-title ink-accent">Desserts</h2>
+    </div>
+    <ul class="sign-rows fd-rows">
+        {%- for r in rows | rejectattr("treat") %}{{ row(r) }}{% endfor %}
+        {%- if treatRows.length %}
+        <li class="fd-group"><h3 class="p-display fd-group-title ink-accent">Treats</h3></li>
+        {%- for r in treatRows %}{{ row(r) }}{% endfor %}
+        {%- endif %}
+        {%- if drinkRows.length %}
+        <li class="fd-group"><h3 class="p-display fd-group-title ink-accent">Drinks</h3></li>
+        {%- for r in drinkRows %}{{ row(r) }}{% endfor %}
+        {%- endif %}
+    </ul>
+</div>
