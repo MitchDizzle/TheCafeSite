@@ -45,15 +45,22 @@ private CafeWork repo (see `CLAUDE.md`).
 - **Never promise what we can't stand behind:**
   - Nothing is deep-fried, because there is no fryer. Fried Potatoes are
     pan-fried on the flat-top.
-  - No GF or V marks, and no "gluten-free" or "vegetarian" claims, until the
-    client confirms them (`menu.json` → `dietsConfirmed`).
-  - Something baked with no wheat (the costume cookies, 2026-10-30) may be
-    called "gluten-free" only when it is mixed and baked apart from the
-    regular cooking (after close, nothing else cooking, cleaned equipment),
-    and always with a line saying the kitchen also uses wheat. Made
-    alongside the day's cooking, it is "made with gluten-free ingredients"
-    instead: the FDA says a restaurant that can't keep a food under 20 ppm
-    gluten shouldn't call it gluten-free.
+  - **We say "Gluten Friendly", never "gluten free"** (Mitch 2026-12-01).
+    "Gluten free" is a regulated claim (the FDA's under-20-ppm rule, which
+    a shared kitchen that uses wheat can't promise), so nothing we write,
+    print or post calls a food of ours gluten free: not a menu, a sign, a
+    label, a post or a caption, and not "GF" spelled out as gluten free.
+    Something made with no wheat is "Gluten Friendly", with a line saying
+    the kitchen also uses wheat. Two things are not our claim and stay as
+    written: an ingredient's own name in an ingredient list ("Gluten-Free
+    Flour (Rice Flour, ...)"), and saying what we are NOT ("not a certified
+    gluten-free facility").
+  - No GF or V marks, and no "Gluten Friendly" or "vegetarian" claims on the
+    menu, until the client confirms them (`menu.json` → `dietsConfirmed`).
+  - Something Gluten Friendly that is baked (the costume cookies,
+    2026-10-30) is mixed and baked apart from the regular cooking (after
+    close, nothing else cooking, cleaned equipment) where we can, and the
+    line about wheat goes on it either way.
   - The soup is sold separately. Say so wherever the specials are listed.
   - Don't list flavours or desserts that change with each batch. Customers
     ask at the counter.
