@@ -485,8 +485,19 @@ function postNow(st) {
   try {
     const pageToken = getPageToken();
     st.fb = postFacebook(st.feed, pageToken, st.test);
-    if (st.test) notes.push("TEST: Facebook has a hidden post (only people with the link who manage the Page can see it). Instagram was skipped.");
-    else {
+    if (st.test) {
+      // A full rehearsal that nobody outside sees: the hidden post, then each
+      // step a real Friday takes, short of publishing on Instagram.
+      notes.push("TEST: Facebook has a hidden post (only people with the link who manage the Page can see it).");
+      try { markOutdated(st.fb.id, pageToken); notes.push(`TEST: marking a post "Outdated. Thank You" works (the hidden post now starts with it).`); }
+      catch (e) { notes.push(`TEST PROBLEM: editing a post didn't work (${e.message}), so last week's post won't be marked.`); }
+      const ig = igUser();
+      if (!ig) notes.push("TEST: no Instagram account linked, so Instagram was skipped.");
+      else {
+        try { postInstagram(st.feed, ig, true); notes.push("TEST: Instagram took the pictures and caption and was ready to publish; it stopped there, so nothing went on Instagram."); }
+        catch (e) { notes.push(`TEST PROBLEM: Instagram didn't work: ${e.message}`); }
+      }
+    } else {
       const ig = igUser();
       if (ig) {
         try { st.ig = postInstagram(st.feed, ig); }
@@ -534,10 +545,25 @@ function graph(method, path, params, token) {
   return json;
 }
 
+/**
+ * The Page's ID: PAGE_ID if it's set, otherwise looked up from the key (the
+ * Pages the System User was given) and saved, so nobody has to find it.
+ */
+function pageId() {
+  const s = settings();
+  if (s.pageId) return s.pageId;
+  if (!s.metaToken) throw new Error("META_TOKEN isn't set in Script properties.");
+  const pages = graph("get", "me/accounts", { fields: "id,name" }, s.metaToken).data || [];
+  if (!pages.length) throw new Error("The key can't see any Page. In Business Settings, give the System User the Page (README step 3), or set PAGE_ID.");
+  if (pages.length > 1) throw new Error(`The key can see more than one Page (${pages.map((p) => `${p.name}: ${p.id}`).join(", ")}). Put the cafe's number in PAGE_ID.`);
+  PROPS.setProperty("PAGE_ID", pages[0].id);
+  return pages[0].id;
+}
+
 function getPageToken() {
   const s = settings();
-  if (!s.metaToken || !s.pageId) throw new Error("META_TOKEN and PAGE_ID aren't set in Script properties.");
-  const page = graph("get", s.pageId, { fields: "access_token" }, s.metaToken);
+  if (!s.metaToken) throw new Error("META_TOKEN isn't set in Script properties.");
+  const page = graph("get", pageId(), { fields: "access_token" }, s.metaToken);
   if (!page.access_token) throw new Error("The System User can't post to the Page. In Business Settings, give it the Page with Create content.");
   return page.access_token;
 }
@@ -546,23 +572,24 @@ function igUser() {
   const s = settings();
   if (s.igUserId === "none") return null;
   if (s.igUserId) return s.igUserId;
-  const page = graph("get", s.pageId, { fields: "instagram_business_account" }, s.metaToken);
+  const page = graph("get", pageId(), { fields: "instagram_business_account" }, s.metaToken);
   return page.instagram_business_account ? page.instagram_business_account.id : null;
 }
 
 function postFacebook(feed, pageToken, test) {
   const s = settings();
   // Each picture uploaded unpublished, then one post with them all.
-  const ids = feed.images.map((img) => graph("post", `${s.pageId}/photos`, { url: img.png, published: "false" }, pageToken).id);
+  const ids = feed.images.map((img) => graph("post", `${pageId()}/photos`, { url: img.png, published: "false" }, pageToken).id);
   const params = { message: feed.caption, published: test ? "false" : "true" };
   ids.forEach((id, i) => { params[`attached_media[${i}]`] = JSON.stringify({ media_fbid: id }); });
-  const post = graph("post", `${s.pageId}/feed`, params, pageToken);
+  const post = graph("post", `${pageId()}/feed`, params, pageToken);
   let link = "";
   try { link = graph("get", post.id, { fields: "permalink_url" }, pageToken).permalink_url || ""; } catch (e) { /* the post is up either way */ }
   return { id: post.id, link };
 }
 
-function postInstagram(feed, ig) {
+/** With dryRun, does everything but the last step (publish): Instagram has no hidden posts. */
+function postInstagram(feed, ig, dryRun) {
   const s = settings();
   const tok = s.metaToken;
   let container;
@@ -574,6 +601,7 @@ function postInstagram(feed, ig) {
     container = graph("post", `${ig}/media`, { media_type: "CAROUSEL", children: children.join(","), caption: feed.caption }, tok).id;
   }
   waitReady(container, tok);
+  if (dryRun) return { id: "", link: "" };
   const media = graph("post", `${ig}/media_publish`, { creation_id: container }, tok);
   let link = "";
   try { link = graph("get", media.id, { fields: "permalink" }, tok).permalink || ""; } catch (e) { /* posted either way */ }
@@ -620,9 +648,14 @@ function checkSetup() {
   ok(!!s.webAppUrl, `Approval page: ${s.webAppUrl || "not deployed yet (Deploy > New deployment > Web app)"}`);
   ok(true, `Asks on ${s.askDay} from ${s.askTime}; posts ${s.postDay && s.postTime ? `on ${s.postDay} at ${s.postTime}` : "as soon as it's approved"}; TEST_MODE ${s.test ? "on" : "off"}`);
   try {
+    // The key's permissions, so a missing tick shows now rather than on Friday.
+    const granted = (graph("get", "me/permissions", {}, s.metaToken).data || []).filter((p) => p.status === "granted").map((p) => p.permission);
+    const needed = ["pages_show_list", "pages_read_engagement", "pages_manage_posts", "instagram_basic", "instagram_content_publish"];
+    const missing = needed.filter((p) => granted.indexOf(p) < 0);
+    ok(!missing.length, missing.length ? `Meta key: missing ${missing.join(", ")} (make a new key with them ticked, README step 3)` : "Meta key: has every permission it needs");
     const pt = getPageToken();
-    const page = graph("get", s.pageId, { fields: "name" }, pt);
-    ok(true, `Facebook Page: ${page.name}`);
+    const page = graph("get", pageId(), { fields: "name" }, pt);
+    ok(true, `Facebook Page: ${page.name} (ID ${page.id || pageId()})`);
     try {
       const ig = igUser();
       if (!ig) ok(s.igUserId === "none", s.igUserId === "none" ? "Instagram: off (IG_USER_ID is none)" : "Instagram: no account linked to the Page");

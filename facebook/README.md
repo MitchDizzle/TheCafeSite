@@ -88,8 +88,12 @@ Back at **business.facebook.com > Settings > Users > System users**:
 3. **Generate new token**: pick the app, expiry **Never**, tick the six
    permissions from step 2, generate. **Copy it now**; it is shown once. This is
    `META_TOKEN`. Keep it only in the script's properties (step 4).
-4. The **Page ID**: Settings > Accounts > Pages > the Page (the number under
-   its name), or the Page's About > Page transparency. This is `PAGE_ID`.
+4. The **Page ID** (`PAGE_ID`): **you can skip this.** Leave `PAGE_ID` blank
+   and the script finds it from the key and fills it in the first time it
+   runs (the setup check shows it). Only if the key can see more than one Page
+   does it ask for the number; then it's on the Page's Facebook profile >
+   About > Page transparency, or business.facebook.com > Settings > Accounts >
+   Pages > the Page.
 
 The key keeps working until someone removes the System User's access or
 deletes it. It doesn't depend on anyone's own Facebook login or password.
@@ -114,7 +118,7 @@ script), at **script.google.com**:
    | `APPROVERS` | Who gets the email and can approve: `Mitch <mitch@…>, Terry <terry@…>, Dalton <dalton@…>` |
    | `ADMIN_EMAIL` | Who hears about problems (default: the first approver) |
    | `META_TOKEN` | The System User's key from step 3 |
-   | `PAGE_ID` | The Page ID from step 3 |
+   | `PAGE_ID` | Leave blank: the script finds it (step 3.4) |
    | `IG_USER_ID` | Leave blank to find it from the Page; `none` for Facebook only |
    | `GITHUB_TOKEN` | Step 5 (Fix something works without AI only with this) |
    | `WEB_APP_URL` | Step 4.3 |
@@ -161,11 +165,23 @@ runs out, Fix something says to ask Mitch, and everything else keeps working.
 
 ### 6. Try it
 
-Run **`testNow`** in the editor (any day). Everyone in `APPROVERS` (or
-`TEST_APPROVERS`) gets a **[TEST]** email with the post that's on the website
-now. On a phone: open it, press **Post it**. Facebook gets a **hidden** post
-(the email links to it; only Page managers see it), Instagram is skipped, and
-last week's post is left alone. Delete the hidden post afterwards from Meta
+First **`checkSetup`**: every line should start with OK. It reads the
+website, the Page and Instagram, and checks the Meta key has every permission
+(a missing one is named, so you can make a new key with it ticked).
+
+Then **`testNow`** in the editor (any day), a full rehearsal nobody outside
+sees. Everyone in `APPROVERS` (or `TEST_APPROVERS`) gets a **[TEST]** email
+with the post that's on the website now. On a phone: open it, press **Post
+it**. Then the script:
+- makes a **hidden** Facebook post (the email links to it; only Page managers
+  see it), with the real pictures and caption;
+- marks that hidden post "Outdated. Thank You", to prove editing works (last
+  week's real post is left alone);
+- hands Instagram the pictures and caption and waits until it's ready to
+  publish, then stops: Instagram has no hidden posts, so nothing goes up.
+
+The "It's up" email lists each step, and any that failed starts **TEST
+PROBLEM** with the reason. Delete the hidden post afterwards from Meta
 Business Suite. To try **Fix something** for real, use it on a day that isn't
 served yet: it changes the website and the kitchen board.
 
