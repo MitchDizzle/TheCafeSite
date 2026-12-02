@@ -101,6 +101,11 @@ script), at **script.google.com**:
 
 1. **New project**, named "Cafe weekly post". Delete what's in `Code.gs` and
    paste all of `facebook/Code.gs`. Save.
+   **Its own project, never pasted into another one.** The cafe's account
+   has other scripts (reservations, the game's results, the catering
+   reminders), each in a project of its own. Two scripts in one project
+   clash: they share one set of Script properties and the same function
+   names (`setup`, `doGet`), so one breaks the other.
 2. **Project Settings** (the gear): Time zone **(GMT-06:00) Central Time -
    Chicago**. Then **Script properties > Add script property**, one row each:
 
