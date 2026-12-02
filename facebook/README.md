@@ -34,6 +34,13 @@ this repo. The owners' email addresses go there too.
   email and cancels an approval that hasn't posted yet. Old links stop working.
 - **6:30pm** (`LATE_TIME`): nothing for next week on the website yet means one
   email saying so.
+- **A week that looks unfinished** (a weekday not filled in, not even as
+  closed; a day with no plate or no soup) waits until `LATE_TIME` in case the
+  rest arrives, then goes out anyway with a **Check before posting** box
+  listing what's missing, on the email and the page. Post it then asks "Post it
+  anyway?", and Fix something shows the missing days, blank, to fill in. A day
+  the cafe is closed: write the reason in its Closed box. (The website works
+  this out: `problems` in `/studio/fb-weekly.json`, `src/_lib/weekly-feed.js`.)
 - **Post it**: up straight away, or at `POST_DAY` / `POST_TIME` if set.
 - Everyone gets an email when it's approved, skipped, fixed or posted, saying who.
 - **One conversation a week:** every email about a week has the same subject,

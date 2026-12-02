@@ -11,12 +11,18 @@
 // a fuller week, the specials picture and, when any of the week's plates has
 // a photo, the photos picture beside it.
 //
+// `problems` lists what looks unfinished (a weekday not filled in, a day with
+// no plate or no soup, a post with no picture or caption), in plain words, so
+// the approval email can say "Check before posting" rather than post a short
+// week by mistake (Mitch 2026-12-02). A weekday missing from the file gets an
+// empty day in `days`, so Fix something can fill it in.
+//
 // `hash` changes whenever anything the post shows changes (a plate, a soup, a
 // side, the caption, which pictures), so the script can tell an approved post
 // from one that has changed since, and ask again.
 
 const crypto = require("crypto");
-const { latestWeek, withClosed } = require("./specials-caption.js");
+const { latestWeek, withClosed, workWeek } = require("./specials-caption.js");
 
 // The fields of a day that the approval page's Fix something form shows and
 // sends back (scripts/specials-from-board.js --fix puts them in the file).
@@ -38,11 +44,27 @@ function weeklyFeed(studio, specials, site) {
   const pieces = slugs.map(piece).filter(Boolean);
   const caption = ((pieces[0] && pieces[0].data.caption) || []).join("\n\n");
 
-  const days = week.map((d) => {
+  const shown = withClosed(week, site.closedDays);
+  const have = new Set(shown.map((d) => d.date));
+  const missing = workWeek(week[0].date).filter((date) => !have.has(date));
+  const days = [...week.map((d) => {
     const out = {};
     for (const k of FIELDS) if (d[k] !== undefined) out[k] = d[k];
     return out;
-  });
+  }), ...missing.map((date) => ({ date, missing: true }))].sort((a, b) => a.date.localeCompare(b.date));
+
+  const dayName = (date) => new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
+  const problems = [];
+  for (const date of missing) problems.push(`${dayName(date)} isn't filled in (not even as closed).`);
+  for (const d of week) {
+    if (d.closed) continue;
+    const blank = (v) => !String(v || "").trim();
+    if (blank(d.special) && blank(d.soup)) problems.push(`${dayName(d.date)} has no plate and no soup.`);
+    else if (blank(d.special)) problems.push(`${dayName(d.date)} has no plate.`);
+    else if (blank(d.soup)) problems.push(`${dayName(d.date)} has no soup.`);
+  }
+  if (!pieces.length) problems.push("The post's picture didn't build.");
+  if (!caption.trim()) problems.push("The post's caption is empty.");
 
   const hash = crypto.createHash("sha1")
     .update(JSON.stringify({ slugs, caption, days }))
@@ -63,6 +85,7 @@ function weeklyFeed(studio, specials, site) {
     images,
     caption,
     days,
+    problems,
     hash,
   };
 }

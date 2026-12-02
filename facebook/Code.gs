@@ -166,7 +166,10 @@ function tickInner() {
   // A test run (testNow) after this week's real post: nothing more to ask.
   if (fresh && st.test && st.prev && st.prev.week === feed.weekStart) return;
   if (fresh) {
-    if (now >= at(dayBefore(monday, s.askDay), s.askTime)) ask(feed, st, false);
+    // A week that looks unfinished waits until LATE_TIME for the rest (the
+    // board's end-of-day run), then is sent anyway with "Check before posting".
+    const from = (feed.problems || []).length && !st.test ? s.lateTime : s.askTime;
+    if (now >= at(dayBefore(monday, s.askDay), from)) ask(feed, st, false);
     return;
   }
   if (feed.hash === st.hash) return;
@@ -224,7 +227,7 @@ function ask(feed, st, changed) {
   const next = {
     week: feed.weekStart,
     hash: feed.hash,
-    feed: { weekStart: feed.weekStart, weekEnd: feed.weekEnd, images: feed.images, caption: feed.caption, days: feed.days, usualPrice: feed.usualPrice },
+    feed: { weekStart: feed.weekStart, weekEnd: feed.weekEnd, images: feed.images, caption: feed.caption, days: feed.days, usualPrice: feed.usualPrice, problems: feed.problems || [] },
     status: "asked",
     tokens,
     askedAt: new Date().toISOString(),
@@ -245,6 +248,7 @@ function ask(feed, st, changed) {
       htmlBody: emailHtml([
         `<p style="font-size:17px"><strong>${changed ? "Changed: please approve again" : "Please approve"}</strong></p>`,
         changed ? `<p><strong>The specials changed</strong>, so here is the post again. Any earlier approval is cancelled.</p>` : "",
+        checkBox(feed.problems),
         `<p>Here is next week's lunch specials post. It goes on Facebook${s.igUserId === "none" ? "" : " and Instagram"} ${esc(when)}. Nothing is posted until one of you approves it.</p>`,
         button(link, "Open it to post, fix or skip"),
         images.html,
@@ -328,7 +332,7 @@ function doGet(e) {
 
   const days = f.days.map((d, i) => `
     <fieldset>
-      <legend>${esc(words(d.date, "EEEE, MMMM d"))}</legend>
+      <legend>${esc(words(d.date, "EEEE, MMMM d"))}${d.missing ? " (not filled in yet)" : ""}</legend>
       <label>Plate <input name="special" data-i="${i}" value="${esc(d.special || "")}"></label>
       <label class="tick"><input type="checkbox" name="anySide" data-i="${i}"${d.anySide ? " checked" : ""}> Choice of side</label>
       <label>Sides, with commas between <input name="sides" data-i="${i}" value="${esc((d.sides || []).join(", "))}"></label>
@@ -342,6 +346,7 @@ function doGet(e) {
   return page(`
     <h1>Lunch specials post, ${esc(weekWords(f))}${st.test ? " (TEST)" : ""}</h1>
     <p class="status">${status}</p>
+    ${open ? checkBox(f.problems) : ""}
     ${open ? `<div class="actions">
       <button class="go" onclick="act('approve')">Post it</button>
       <button onclick="act('reject')">Don't post</button>
@@ -359,6 +364,7 @@ function doGet(e) {
     <script>
       const T = ${JSON.stringify(t)};
       const days = ${JSON.stringify(f.days)};
+      const PROBLEMS = ${JSON.stringify(f.problems || [])};
 
       function busy(on, text) {
         document.querySelectorAll('button').forEach((b) => b.disabled = on);
@@ -367,6 +373,10 @@ function doGet(e) {
       function done(text) { busy(false, text); document.querySelectorAll('.actions, #fix').forEach((x) => x.hidden = true); }
       function act(what) {
         if (what === 'reject' && !confirm("Don't post this week's specials?")) return;
+        if (what === 'approve' && PROBLEMS.length && !confirm(PROBLEMS.join("
+") + "
+
+Post it anyway?")) return;
         busy(true, what === 'approve' ? 'Posting…' : 'Saving…');
         google.script.run.withSuccessHandler(done).withFailureHandler((e) => busy(false, e.message))[what](T);
       }
@@ -382,6 +392,16 @@ function doGet(e) {
         google.script.run.withSuccessHandler(done).withFailureHandler((e) => busy(false, e.message)).fix(T, out);
       }
     </script>`);
+}
+
+/** "Check before posting" with what looks unfinished, or nothing. */
+function checkBox(problems) {
+  if (!problems || !problems.length) return "";
+  return `<div style="background:#FFF4CC;border:2px solid #C0392F;border-radius:8px;padding:10px 14px;margin:10px 0">
+    <p style="margin:4px 0"><strong>Check before posting:</strong></p>
+    <ul style="margin:4px 0;padding-left:20px">${problems.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
+    <p style="margin:4px 0">Fix something fills in what's missing. A day the cafe is closed: write the reason in its Closed box.</p>
+  </div>`;
 }
 
 function pageHtml(body) {
@@ -702,6 +722,7 @@ function checkSetup() {
   try {
     const feed = fetchFeed();
     ok(!!feed, feed ? `Website: the post for ${weekWords(feed)} with ${feed.images.length} picture(s)` : `Website: can't read ${s.feedUrl}`);
+    if (feed && (feed.problems || []).length) ok(true, `Website: that week isn't finished (the email will say so): ${feed.problems.join(" ")}`);
   } catch (e) { ok(false, `Website: ${e.message}`); }
   const list = approvers();
   ok(list.length > 0, `Approvers: ${list.map((p) => `${p.name} <${p.email}>`).join(", ") || "none (set APPROVERS)"}`);
