@@ -40,8 +40,8 @@ this repo. The owners' email addresses go there too.
   "Lunch specials post for December 7–11", with what happened in bold at the
   top, so Gmail keeps them together (one to delete, not five).
 - **One email per inbox:** people who share an address (all three use the
-  cafe's Gmail) get one approval email, and the page asks "Who's this?" before
-  Post it, Don't post or Fix something. The phone remembers the answer.
+  cafe's Gmail) get one approval email, and the emails say "Someone at the
+  cafe" approved it rather than a name.
 - **It cleans up after itself:** a week after they're sent, the script moves
   that week's emails to the Trash in the cafe's Gmail (sent and inbox; the
   Trash keeps them 30 days). It can't reach anyone else's inbox, so a copy sent
@@ -125,7 +125,7 @@ script), at **script.google.com**:
 
    | Property | Value |
    |---|---|
-   | `APPROVERS` | Who can approve, each with the address the email goes to: `Mitch <theabcafe@gmail.com>, Terry <theabcafe@gmail.com>, Dalton <theabcafe@gmail.com>`. The same address more than once is fine: it gets one email and the page asks who's approving |
+   | `APPROVERS` | Who can approve, each with the address the email goes to: `The Café <theabcafe@gmail.com>`, and a personal address too if wanted (`The Café <theabcafe@gmail.com>, Mitch <…>`). One email per address; names sharing an address sign as "Someone at the cafe" |
    | `ADMIN_EMAIL` | Who hears about problems (default: the first approver) |
    | `META_TOKEN` | The System User's key from step 3 |
    | `PAGE_ID` | Leave blank: the script finds it (step 3.4) |

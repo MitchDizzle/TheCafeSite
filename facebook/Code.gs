@@ -206,8 +206,8 @@ function ask(feed, st, changed) {
 
   // The last real post, for "Outdated. Thank You".
   const prev = st.status === "posted" && !st.test && st.fb ? { week: st.week, fbId: st.fb.id } : st.prev || null;
-  // One email per address: people who share an inbox share a link, and the
-  // page asks which of them is approving. A token's value is "Terry|Dalton".
+  // One email per address. People who share an inbox share a link, which
+  // signs as "Someone at the cafe" (who exactly doesn't matter, Mitch 2026-12-02).
   const groups = {};
   list.forEach((p) => {
     const k = p.email.toLowerCase();
@@ -217,7 +217,7 @@ function ask(feed, st, changed) {
   const sendTo = {};
   Object.keys(groups).forEach((k) => {
     const t = Utilities.getUuid();
-    tokens[t] = groups[k].names.join("|");
+    tokens[t] = groups[k].names.length > 1 ? "Someone at the cafe" : groups[k].names[0];
     sendTo[t] = groups[k];
   });
 
@@ -237,7 +237,6 @@ function ask(feed, st, changed) {
   const when = s.postDay && s.postTime ? `on ${s.postDay} at ${s.postTime.replace(/^0/, "")}` : "as soon as someone approves it";
   Object.keys(tokens).forEach((t) => {
     const person = sendTo[t];
-    const shared = person.names.length > 1;
     const link = `${s.webAppUrl}?t=${encodeURIComponent(t)}`;
     MailApp.sendEmail({
       to: person.email,
@@ -251,7 +250,7 @@ function ask(feed, st, changed) {
         images.html,
         `<p style="white-space:pre-wrap;font-size:15px;line-height:1.45;background:#FAF7F2;padding:14px;border-radius:8px">${esc(feed.caption)}</p>`,
         button(link, "Open it to post, fix or skip"),
-        `<p style="color:#666;font-size:13px">${shared ? "The page asks who you are, so everyone knows who approved." : "This link is yours (it says who approved)."} A newer email replaces this one.${s.test ? " TEST: Facebook gets a hidden post only you can see by its link, and Instagram is skipped." : ""}</p>`,
+        `<p style="color:#666;font-size:13px">A newer email replaces this one.${s.test ? " TEST: Facebook gets a hidden post only you can see by its link, and Instagram is skipped." : ""}</p>`,
       ]),
       inlineImages: images.blobs,
     });
@@ -310,11 +309,11 @@ function esc(s) {
 function doGet(e) {
   const t = (e && e.parameter && e.parameter.t) || "";
   const st = loadState();
-  const names = namesFor(st, t);
+  const name = st.tokens && st.tokens[t];
   const page = (body) => HtmlService.createHtmlOutput(pageHtml(body))
     .setTitle("The Café weekly post")
     .addMetaTag("viewport", "width=device-width, initial-scale=1");
-  if (!names) return page(`<h1>This link is out of date</h1><p>A newer email about the weekly post has gone out. Use the link in that one.</p>`);
+  if (!name) return page(`<h1>This link is out of date</h1><p>A newer email about the weekly post has gone out. Use the link in that one.</p>`);
 
   const f = st.feed;
   const s = settings();
@@ -343,10 +342,6 @@ function doGet(e) {
   return page(`
     <h1>Lunch specials post, ${esc(weekWords(f))}${st.test ? " (TEST)" : ""}</h1>
     <p class="status">${status}</p>
-    ${open && names.length > 1 ? `<p class="who"><label>Who's this? <select id="who">
-      <option value="">Pick your name</option>
-      ${names.map((n) => `<option>${esc(n)}</option>`).join("")}
-    </select></label></p>` : ""}
     ${open ? `<div class="actions">
       <button class="go" onclick="act('approve')">Post it</button>
       <button onclick="act('reject')">Don't post</button>
@@ -364,37 +359,19 @@ function doGet(e) {
     <script>
       const T = ${JSON.stringify(t)};
       const days = ${JSON.stringify(f.days)};
-      const NAMES = ${JSON.stringify(names)};
-      const pick = document.getElementById('who');
-      if (pick) {
-        const was = localStorage.getItem('cafeWho');
-        if (was && NAMES.includes(was)) pick.value = was;
-        pick.onchange = () => localStorage.setItem('cafeWho', pick.value);
-      }
-      // The name to sign with, or null after asking for it.
-      function who() {
-        if (NAMES.length === 1) return NAMES[0];
-        if (pick && pick.value) return pick.value;
-        document.getElementById('msg').textContent = 'Pick your name first, at the top.';
-        if (pick) pick.focus();
-        return null;
-      }
+
       function busy(on, text) {
         document.querySelectorAll('button').forEach((b) => b.disabled = on);
         document.getElementById('msg').textContent = text || '';
       }
       function done(text) { busy(false, text); document.querySelectorAll('.actions, #fix').forEach((x) => x.hidden = true); }
       function act(what) {
-        const me = who();
-        if (!me) return;
         if (what === 'reject' && !confirm("Don't post this week's specials?")) return;
         busy(true, what === 'approve' ? 'Posting…' : 'Saving…');
-        google.script.run.withSuccessHandler(done).withFailureHandler((e) => busy(false, e.message))[what](T, me);
+        google.script.run.withSuccessHandler(done).withFailureHandler((e) => busy(false, e.message))[what](T);
       }
       function sendFix(ev) {
         ev.preventDefault();
-        const me = who();
-        if (!me) return;
         const out = days.map((d) => ({ date: d.date }));
         document.querySelectorAll('#fix input').forEach((el) => {
           const d = out[+el.dataset.i];
@@ -402,7 +379,7 @@ function doGet(e) {
           else d[el.name] = el.value;
         });
         busy(true, 'Sending the fix…');
-        google.script.run.withSuccessHandler(done).withFailureHandler((e) => busy(false, e.message)).fix(T, out, me);
+        google.script.run.withSuccessHandler(done).withFailureHandler((e) => busy(false, e.message)).fix(T, out);
       }
     </script>`);
 }
@@ -428,28 +405,21 @@ function pageHtml(body) {
 
 // ------------------------------------------------ the page's three buttons ---
 
-/** The names a link speaks for (more than one when they share an inbox), or null. */
-function namesFor(st, t) {
-  return st.tokens && st.tokens[t] ? String(st.tokens[t]).split("|") : null;
-}
-
-function withToken(t, allowed, who) {
+function withToken(t, allowed) {
   const st = loadState();
-  const names = namesFor(st, t);
-  if (!names) throw new Error("This link is out of date. Use the newest email.");
-  const name = names.length === 1 ? names[0] : names.find((n) => n === who);
-  if (!name) throw new Error("Pick your name first, at the top.");
+  const name = st.tokens && st.tokens[t];
+  if (!name) throw new Error("This link is out of date. Use the newest email.");
   if (allowed && !allowed.includes(st.status)) {
     throw new Error({ approved: `Already approved by ${st.approvedBy}.`, posted: "Already posted.", fixing: `${st.fixedBy} already sent a fix; a new email is on its way.` }[st.status] || "This can't be done now.");
   }
   return { st, name };
 }
 
-function approve(t, who) {
+function approve(t) {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
-    const { st, name } = withToken(t, ["asked", "rejected"], who);
+    const { st, name } = withToken(t, ["asked", "rejected"]);
     // What they saw must still be what the website has.
     const feed = fetchFeed();
     if (feed && feed.weekStart === st.week && feed.hash !== st.hash) {
@@ -477,11 +447,11 @@ function approve(t, who) {
   }
 }
 
-function reject(t, who) {
+function reject(t) {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
-    const { st, name } = withToken(t, ["asked"], who);
+    const { st, name } = withToken(t, ["asked"]);
     st.status = "rejected";
     st.rejectedBy = name;
     saveState(st);
@@ -495,11 +465,11 @@ function reject(t, who) {
   }
 }
 
-function fix(t, days, who) {
+function fix(t, days) {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
-    const { st, name } = withToken(t, ["asked", "rejected"], who);
+    const { st, name } = withToken(t, ["asked", "rejected"]);
     const s = settings();
     if (!s.githubToken) throw new Error("Fixing from here isn't set up yet (GITHUB_TOKEN). Ask Mitch.");
     const known = new Set(st.feed.days.map((d) => d.date));
