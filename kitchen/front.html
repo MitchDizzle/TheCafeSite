@@ -392,6 +392,11 @@
   .taxfree { padding: 0.5rem 1.2rem; background: #FFF7E6; border-bottom: 1px solid var(--line); }
   .taxfree[hidden] { display: none; }
   .taxfree button { font: inherit; font-weight: 800; padding: 0.3rem 0.8rem; border: 2px solid var(--action); border-radius: 0.4rem; background: var(--paper); color: var(--text); cursor: pointer; text-align: left; }
+  /* Manage -> Counts: what's left today. */
+  .counts-line { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0.4rem 1.2rem; background: #EAF4F3; border-bottom: 1px solid var(--line); }
+  .counts-line[hidden] { display: none; }
+  .counts-line button { font: inherit; font-weight: 800; padding: 0.25rem 0.7rem; border: 2px solid var(--teal); border-radius: 0.4rem; background: var(--paper); color: var(--text); cursor: pointer; }
+  .counts-line button.over { border-color: var(--red); color: var(--red-dark); }
   .test-tag { display: inline-block; padding: 0 0.4rem; margin-right: 0.4rem; border-radius: 0.25rem; background: #DDE3E6; color: var(--text); font-weight: 900; }
 </style>
 </head>
@@ -421,6 +426,7 @@
   <div class="alert" id="alert" hidden></div>
   <section class="resv" id="resv" aria-label="Reservations today" hidden></section>
   <section class="taxfree" id="taxfree" aria-label="Tax-free sales" hidden></section>
+  <section class="counts-line" id="counts-line" aria-label="Counts" hidden></section>
   <main>
     <h2>Ready <span class="h-note" id="auto-note"></span></h2>
     <div class="list" id="ready"></div>
@@ -825,6 +831,7 @@
     renderStats(data.stats);
     renderResv(data.reservations);
     renderTaxFree(data.taxFree);
+    renderCounts(data.counts);
 
     const json = JSON.stringify(data.orders);
     if (json === lastJson) return;
@@ -1062,6 +1069,16 @@
   }
   taxEl.addEventListener("click", (e) => { if (e.target.closest("[data-taxfree]")) openManage("tax-exempt"); });
 
+  // ---- Manage -> Counts: what's left, one line each that's counted today.
+  const countsEl = document.getElementById("counts-line");
+  let countsHtml = "";
+  function renderCounts(lines) {
+    const html = (lines || []).map((l) => `<button type="button" data-counts class="${/more sold than counted/.test(l) ? "over" : ""}">${esc(l)}</button>`).join("");
+    countsEl.hidden = !html;
+    if (html !== countsHtml) countsEl.innerHTML = countsHtml = html;
+  }
+  countsEl.addEventListener("click", (e) => { if (e.target.closest("[data-counts]")) openManage("counts"); });
+
   // ---- today's numbers (breakfast / lunch split at 10:30am)
   function renderStats(st) {
     const el = document.getElementById("today");
@@ -1257,6 +1274,7 @@
     plan: '<path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/>',
     reservations: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     desserts: '<path d="M5 11h14l-1.5 9h-11z"/><path d="M7 11a5 5 0 0 1 10 0"/><path d="M12 6V4"/>',
+    counts: '<path d="M4 7h16M4 12h16M4 17h10"/><path d="M18 15v6M15 18h6"/>',
     photo: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
     "tax-exempt": '<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 9l6 6M9.5 15h0M14.5 9h0"/>',
     "cash-tips": '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9.5v5M18 9.5v5"/>',
@@ -1281,6 +1299,7 @@
           ${tile("plan", "Specials", "Today and the days ahead")}
           ${tile("reservations", "Reservations", requests ? `${requests} request${requests === 1 ? "" : "s"} to answer` : "Book a table, answer requests", requests)}
           ${tile("desserts", "Desserts", "What's in, how many left")}
+          ${tile("counts", "Counts", "Biscuits & gravy and soup, every size from one count")}
           ${tile("photo", "Photo post", "A dish's Facebook picture")}
           ${tile("signs", "Signs", "Today's signs, the week's specials, the Facebook post")}
           ${tile("cash-tips", "Cash tips", "The tip jar's count for the day")}
@@ -1348,6 +1367,7 @@
 <script src="/front/reports.js"></script>
 <script src="/front/survey.js"></script>
 <script src="/front/desserts.js"></script>
+<script src="/front/counts.js"></script>
 <script src="/front/leave-off.js"></script>
 <script src="/front/saved-photos.js"></script>
 <script src="/front/print-report.js"></script>

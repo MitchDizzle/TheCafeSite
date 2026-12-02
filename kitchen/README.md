@@ -567,6 +567,17 @@ The customer survey's answers, from the paper cards and the website's `/survey`,
 - **The report:** surveys in the range (cards and website), each rating as Great / Good / Okay / Poor with its share, how people heard of the cafe, and every comment, newest first, marked where the customer said it may be shared. The last imports are listed under it, each with **Take out** for a sheet read wrongly.
 - **For the website** saves `feedbackStats.json`: every survey ever imported, summed up (totals, each rating, month by month) plus the comments customers said may be shared. Nothing else: no names but those, no contact details, no other comments, and not how they heard of the cafe. Put it in the website as `src/_data/feedbackStats.json`, build and upload: the public **`/feedback`** page is built from it (and isn't built at all, or linked, while it has no surveys). The themes and "You said, we did" on that page are written by hand in `src/_data/feedback.json`.
 
+## Counts (Manage on the front page)
+
+One count shared by every size of a dish (Mitch 2026-12-02), so 3 Full Biscuits & Gravy left can't also sell 6 Halves. `lib/counts.js`, `front/counts.js`.
+
+- **Biscuits & Gravy is counted in halves** (a Full is 2, a Half 1); **the soup in cups** (a Cup 1, a Bowl 2, and a Cup of Soup or Soup of the Day picked as a side 1). Each size's share can be changed on the screen (a Bowl as 3 cups).
+- **Type what's left and Save.** The board turns on Square's stock count for those sizes, then, as orders come in (counter and online), takes off what sold and sets every size's count in Square from what's left: 3 halves left is Half 3, Full 1. Square shows a size sold out once there isn't enough for it. Orders rung before the count are left out; a canceled one gives its share back.
+- **The front page shows a line** for each count that's on ("Biscuits & Gravy: 6 halves left (3 Full)"); tap it to open Counts.
+- **What it can't stop:** one order for more than is left (Square checks each size on its own while an order is rung), so the count goes below zero and the line says how many more sold than counted, in red; and a side, which no program can mark sold out (Square's API only reads that), so it's counted but not stopped.
+- **For one day.** The next morning the counts are off and Square stops counting those sizes, until someone counts again. **Stop counting** does the same now. If Square won't let the board switch counting on or off (a location's own setting, as with some desserts), the message says to do it once in Square.
+- The dishes and sizes are `countPools` in config if they ever need changing (names as in Square; "Biscuit & Gravy" and "Biscuits and Gravy" are the same).
+
 ## Desserts (Manage on the front page)
 
 For the items in `dessertItems` in `config.json` (default: Cheesecake, Dessert Bar; names exactly as in Square) and every other item in the Square category `dessertCategory` (default: Desserts): the item's photo, its **kinds** and how many of each are left, and the options in its modifier lists, such as the cheesecake's sauce. Works on a phone on the cafe wifi.

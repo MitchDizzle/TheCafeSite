@@ -147,6 +147,8 @@ async function pollOnce() {
     live.lastError = null;
     autoHandoff();
     recordHistory();
+    // Manage -> Counts: what sold comes off the shared counts (real orders only).
+    require("./counts").fromOrders(real);
   } catch (err) {
     if (err.message !== live.lastError) console.error(new Date().toLocaleTimeString(), err.message);
     live.lastError = err.message; // keep showing the last good tickets
@@ -255,7 +257,9 @@ function frontSnapshot() {
     reservations: screenView(), pageVersion: pageVersions.front,
     // Today's tax-free counter sales still without an exemption number: the
     // times and amounts only, for the reminder line (Manage -> Tax exempt).
-    taxFree: toDoToday(historyDays()) };
+    taxFree: toDoToday(historyDays()),
+    // Manage -> Counts, one line each that's on ("Biscuits & Gravy: 6 halves left (3 Full)").
+    counts: (() => { const c = require("./counts"); return c.countsView().map(c.countLine).filter(Boolean); })() };
 }
 
 // ---------------------------------------------------------------- demo

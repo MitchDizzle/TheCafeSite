@@ -433,3 +433,10 @@
 .tx-add { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.6rem; }
 .tx-list .m-mini { font: inherit; font-size: 0.9rem; font-weight: 700; padding: 0.3rem 0.75rem; border: 1.5px solid var(--action); border-radius: 999px; background: transparent; color: var(--action-dark); cursor: pointer; }
 .tx-list .m-mini[data-tx="save"] { background: var(--action); color: #fff; }
+
+/* Manage -> Counts (front/counts.js): a short box for the count, a shorter one for each size's share. */
+.m-count-left { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; margin: 0.5rem 0; }
+.m-count-left input { width: 5rem; font-size: 1.3rem; padding: 0.35rem 0.5rem; text-align: center; }
+.m-shares { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin: 0.3rem 0; }
+.m-share { display: inline-flex; align-items: center; gap: 0.35rem; }
+.m-share input { width: 2.6rem; padding: 0.2rem 0.3rem; text-align: center; font-size: 1rem; }
