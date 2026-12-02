@@ -276,6 +276,41 @@ test("a whole skipped category covers its items, from Square's catalog", async (
   assert.deepEqual(t.front.map((it) => it.name), ["Coffee"]);
 });
 
+test("a hot sandwich's chips go first on the front's list, totalled; the kitchen still sees them (Mitch 2026-12-02)", () => {
+  board.setSkip({ items: ["Iced Tea / Fountain Drink"], categories: [] });
+  const t = ticketOf(counter({ line_items: [
+    li(2, "Patty Melt", { modifiers: [{ name: "Classic Lays" }, { name: "Ketchup packet" }] }),
+    li(1, "Reuben", { modifiers: [{ name: "BBQ Chips" }] }),
+    li(1, "Hot Ham & Cheese", { modifiers: [{ name: "No Side" }] }),
+    li(1, "Iced Tea / Fountain Drink"),
+  ] }));
+  assert.deepEqual(t.front.map((it) => [it.qty, it.name]), [[2, "Classic Lays"], [1, "BBQ Chips"], [1, "Iced Tea / Fountain Drink"], [2, "Ketchup packet"]]);
+  assert.deepEqual(t.items[0].mods, ["Classic Lays"], "still on the kitchen ticket");
+});
+
+test("today's special sides go on the front's list; a side that isn't today's stays off (Mitch 2026-12-02)", () => {
+  const { plan } = require("../lib/specials/plan");
+  const d = new Date();
+  const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const was = plan.days[today];
+  plan.days[today] = { sides: ["Mac & Cheese", "Green Beans or Corn"], items: {} };
+  try {
+    const t = ticketOf(counter({ line_items: [
+      li(1, "Lunch Special", { modifiers: [{ name: "Mac & Cheese" }, { name: "Corn" }, { name: "Extra Cheese" }] }),
+      li(1, "Turkey Club", { modifiers: [{ name: "Mac & Cheese" }] }),
+    ] }));
+    assert.deepEqual(t.front.map((it) => [it.qty, it.name]), [[1, "Mac & Cheese"], [1, "Corn"]]);
+  } finally {
+    if (was) plan.days[today] = was; else delete plan.days[today];
+  }
+});
+
+test("a DoorDash order's chips sides lead its bag check", () => {
+  const t = ticketOf(doordash({ line_items: [li(1, "Patty Melt", { modifiers: [{ name: "Doritos" }] })] }));
+  assert.deepEqual(t.bagCheck.map((it) => [it.qty, it.name]), [[1, "Doritos"]]);
+  assert.deepEqual(t.front, []);
+});
+
 test("a counter sale of only skipped items shows nowhere", () => {
   board.setSkip({ items: ["Chips"], categories: [] });
   assert.equal(toTicket(counter({ line_items: [li(1, "Chips")] })).reason, "every item is on the skip list (or a gift card or keypad amount)");

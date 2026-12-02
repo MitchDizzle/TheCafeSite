@@ -25,6 +25,13 @@ const path = require("path");
 const { DATA, MOCK, cfg } = require("../config");
 const { localDate, cleanText, PRICE } = require("../util");
 const { dailyItems } = require("./daily");
+// "Veggie" saved as "Vegetable of the Day" (Mitch 2026-12-02), by the
+// website's own rule; a board copied without the website beside it keeps
+// the words as typed.
+let sideWord = cleanText;
+try {
+  ({ sideWord } = require(path.join(__dirname, "..", "..", "..", "src", "_lib", "specials-caption.js")));
+} catch { /* as typed */ }
 
 const PLAN_FILE = path.join(DATA, MOCK ? "specials-plan-mock.json" : "specials-plan.json");
 const SITE_MINUTES = 30;
@@ -424,8 +431,8 @@ function savePlanDays(changes, notes, photos, photoIds = new Set(), lists = {}, 
     // defaultSide: on a choice of side, the one picked unless the customer
     // picks ("Tossed Salad"); none, and nothing is picked.
     const anySide = !!(change && change.anySide === true);
-    const sides = anySide ? [] : (Array.isArray(change && change.sides) ? change.sides : []).map(cleanText).filter(Boolean).slice(0, 6);
-    const defaultSide = anySide ? cleanText(change.defaultSide).slice(0, 60) : "";
+    const sides = anySide ? [] : (Array.isArray(change && change.sides) ? change.sides : []).map((x) => sideWord(cleanText(x))).filter(Boolean).slice(0, 6);
+    const defaultSide = anySide ? sideWord(cleanText(change.defaultSide)).slice(0, 60) : "";
     // Closed that day (Mitch 2026-11-18): the plate and soup go, and nothing
     // goes into Square; the reason and the message are optional.
     const closed = change && change.closed === true ? closedOf(cleanText(change.closedFor) || true) : null;

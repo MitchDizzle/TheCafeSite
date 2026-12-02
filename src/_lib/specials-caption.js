@@ -157,9 +157,20 @@ const breadsOf = (d) => ((d && d.modifiers) || []).map((m) => /^on\s+(.+)$/i.exe
 // What's left of the plate's name once its versions are taken out: its own
 // bread ("Croissant" of "Cranberry Chicken Salad or Cranberry Ham Salad
 // Croissant"), or "" for a plate that is all versions.
+// A side typed short, in the words customers read (Mitch 2026-12-02: "Veggie"
+// is "Vegetable of the Day"). Used where a day is saved: the kitchen board's
+// Specials (kitchen/lib/specials/plan.js) and the board's Action
+// (scripts/specials-from-board.js), so the file, Square, the posts and the
+// signs all say it the long way. Whole side only: "Veggie Lasagna" stays.
+const SIDE_WORDS = { veggie: "Vegetable of the Day", veggies: "Vegetable of the Day", veg: "Vegetable of the Day", vegetable: "Vegetable of the Day", vegetables: "Vegetable of the Day", "veggie of the day": "Vegetable of the Day", "veg of the day": "Vegetable of the Day" };
+function sideWord(s) {
+  const t = String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+  return SIDE_WORDS[t.toLowerCase()] || t;
+}
+
 function plateRest(d) {
   const used = new Set(versionsOf(d).flatMap(wordsOf).concat("or"));
   return String((d && d.special) || "").split(/\s+/).filter((w) => w && !wordsOf(w).every((x) => used.has(x))).join(" ");
 }
 
-module.exports = { closedText, weekRange, dayLines, specialSides, latestWeek, workWeek, withClosed, distinctBy, isVersion, versionsOf, breadsOf, plateRest };
+module.exports = { closedText, weekRange, dayLines, specialSides, latestWeek, workWeek, withClosed, distinctBy, isVersion, versionsOf, breadsOf, plateRest, sideWord };

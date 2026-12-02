@@ -38,6 +38,7 @@
 // pullSite), and a later run of the board's Action never writes the older
 // board save over the fix. A day saved on the board again still wins.
 const fs = require("fs");
+const { sideWord } = require("../src/_lib/specials-caption.js");
 
 const args = process.argv.slice(2);
 const FIX = args.includes("--fix");
@@ -98,10 +99,10 @@ function merged(have, b) {
   if (special) day.special = special; else delete day.special;
   if (b.anySide === true) {
     day.anySide = true; delete day.sides;
-    if (clean(b.defaultSide)) day.defaultSide = clean(b.defaultSide); else delete day.defaultSide;
+    if (clean(b.defaultSide)) day.defaultSide = sideWord(b.defaultSide); else delete day.defaultSide;
   } else {
     delete day.anySide; delete day.defaultSide;
-    const sides = (Array.isArray(b.sides) ? b.sides : []).map(clean).filter(Boolean);
+    const sides = (Array.isArray(b.sides) ? b.sides : []).map(sideWord).filter(Boolean);
     if (sides.length) day.sides = sides; else delete day.sides;
   }
   if (typeof b.price === "number" && b.price > 0) {
