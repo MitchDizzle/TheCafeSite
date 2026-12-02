@@ -348,6 +348,11 @@ function mockCatalog() {
     // Square's own lists, for Specials' Preset Modifiers.
     { type: "MODIFIER_LIST", id: "LIST-Add", version: 1, modifier_list_data: { name: "Add", selection_type: "MULTIPLE",
       modifiers: [{ type: "MODIFIER", id: "MOD-Add-Bacon", modifier_data: { name: "Bacon", ordinal: 0, modifier_list_id: "LIST-Add", price_money: { amount: 150, currency: "USD" } } }] } },
+    // The hot sandwiches' side (square/README.md): its own options; each
+    // morning the special's sides are added on the end.
+    { type: "MODIFIER_LIST", id: "LIST-HotSide", version: 1, modifier_list_data: { name: "Hot Sandwich Side", selection_type: "SINGLE",
+      modifiers: [["No Side", 0], ["Classic Lays", 0], ["Cucumber Salad", 0], ["Dinner Salad", 100], ["Cup of Soup", 100]].map(([n, c], i) => (
+        { type: "MODIFIER", id: `MOD-Hot-${i}`, modifier_data: { name: n, ordinal: i, modifier_list_id: "LIST-HotSide", price_money: { amount: c, currency: "USD" } } })) } },
     { type: "MODIFIER_LIST", id: "LIST-Toppings", version: 1, modifier_list_data: { name: "Toppings", selection_type: "MULTIPLE",
       modifiers: [{ type: "MODIFIER", id: "MOD-Top-Onion", modifier_data: { name: "Onion", ordinal: 0, modifier_list_id: "LIST-Toppings" } }] } },
   );

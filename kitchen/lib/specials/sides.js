@@ -308,6 +308,42 @@ async function saveExtraLists(names) {
   return `${names.length ? names.join(", ") : "no extra lists"} on ${cfg.sideItem}`;
 }
 
+// The special's own sides on `day`, for the hot sandwiches' list: each side
+// and each half of an "or" side ("Mac & Cheese", "Green Beans", "Corn").
+function hotSideWords(day) {
+  const out = [];
+  for (const slot of sideSlots(day)) {
+    for (const w of [slot.pick, ...slot.also]) if (w && !out.some((x) => x.toLowerCase() === w.toLowerCase())) out.push(w);
+  }
+  return out;
+}
+
+// cfg.hotSideList's own options, as they are, then today's special sides that
+// aren't already one of them. What the board added the day before
+// (plan.hotSidesAdded) is taken off first, so only today's are on the end.
+// Returns words for the log.
+async function saveHotSides(words, hidden) {
+  const lists = await modifierListsByName();
+  const list = lists.get(cfg.hotSideList.trim().toLowerCase());
+  if (!list) return `${cfg.hotSideList} isn't in Square, so no special sides on it`;
+  const d = list.modifier_list_data;
+  const added = new Set((plan.hotSidesAdded || []).map((w) => w.toLowerCase()));
+  const own = (d.modifiers || [])
+    .filter((m) => !added.has(String(m.modifier_data.name).trim().toLowerCase()))
+    .sort((a, b) => (a.modifier_data.ordinal || 0) - (b.modifier_data.ordinal || 0))
+    .map((m) => {
+      const cents = Number((m.modifier_data.price_money && m.modifier_data.price_money.amount) || 0);
+      return cents ? { name: m.modifier_data.name, price: (cents / 100).toFixed(2) } : m.modifier_data.name;
+    });
+  const ownNames = new Set(own.map((w) => (typeof w === "string" ? w : w.name).toLowerCase()));
+  const today = words.filter((w) => !ownNames.has(w.toLowerCase()));
+  const pick = (d.modifiers || []).find((m) => m.modifier_data.on_by_default);
+  const where = { present_at_all_locations: list.present_at_all_locations, present_at_location_ids: list.present_at_location_ids };
+  await writeOptions(list, d.name, "hot-side", [...own, ...today], where, d.selection_type || "SINGLE", pick ? pick.modifier_data.name : null);
+  plan.hotSidesAdded = today;
+  return today.length ? `${today.join(", ")} on ${cfg.hotSideList}` : `nothing added to ${cfg.hotSideList}`;
+}
+
 // Put today's sides into Square, the way applySpecials does the names:
 // once, retried after a failure, redone when the day's sides or the swap
 // sides change. A board that has never set sides leaves Square alone on a
@@ -320,6 +356,7 @@ async function applySides(today, day) {
   const mods = cfg.modifiersList ? modifierOptions(today, day) : [];
   const extra = listsFor(today, day).lists;
   const hidden = counterOnlyOn(today);
+  const hot = cfg.hotSideList ? hotSideWords(day) : [];
   // `v`: bumped when the way the lists are written changes, so today's are
   // rewritten after an update (2: required, 2026-10-13; 3: the Special Side
   // too, 2026-10-15; 4: Leave Off, 2026-10-18; 5: the pick marked on the
@@ -329,8 +366,9 @@ async function applySides(today, day) {
   // hidden online, 2026-10-29; 10: Specials Modifiers in place of Leave Off,
   // extra sides on the Special Side, no lists by a sandwich's name, 2026-10-29;
   // 11: Specials Modifiers at the top, 2026-11-03; 12: the plate's other
-  // sides on each list, 2026-11-12).
-  const sig = JSON.stringify({ v: 12, slots, swaps, special, mods, extra, hidden: [...hidden] });
+  // sides on each list, 2026-11-12; 13: the special's sides on the hot
+  // sandwiches' list, 2026-12-02).
+  const sig = JSON.stringify({ v: 13, slots, swaps, special, mods, extra, hot, hidden: [...hidden] });
   const last = plan.sidesApplied[today];
   if (last && last.sig === sig && (last.at || Date.now() - Date.parse(last.failedAt) < RETRY_MINUTES * 6e4)) return last;
   if (!slots.length && !mods.length && !extra.length && !special.length && !Object.values(plan.sidesApplied).some((a) => a.at)) return null;
@@ -339,7 +377,8 @@ async function applySides(today, day) {
     const side = [cfg.specialSideItem ? await saveSpecialSide(special, hidden) : null,
       cfg.modifiersList ? await saveOptionList(cfg.modifiersList, "specials-modifiers", mods) : null,
       cfg.leaveOffList ? await saveOptionList(cfg.leaveOffList, "leave-off", []) : null,
-      await saveExtraLists(extra)].filter(Boolean).join("; ");
+      await saveExtraLists(extra),
+      cfg.hotSideList ? await saveHotSides(hot, hidden) : null].filter(Boolean).join("; ");
     plan.sidesApplied[today] = { sig, at: new Date().toISOString() };
     console.log(done.length
       ? `Today's sides put on ${cfg.sideItem} in Square (${new Date().toLocaleTimeString()}): ${done.join("; ")}${side ? `; ${side}` : ""}${hidden.size ? `; not online: ${counterOnlyFor(today).join(", ")}` : ""}.`

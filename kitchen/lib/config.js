@@ -79,6 +79,11 @@ const DEFAULTS = {
   // "" leaves it alone.
   specialSideItem: "Special Side",
   specialSideList: "Today's Side",
+  // Square's list of a hot sandwich's sides (Mitch 2026-12-02): each morning
+  // the special's own sides that day ("Mac & Cheese") are added at the end,
+  // $0, and the day before's taken off; its own options stay as they are.
+  // "" leaves it alone.
+  hotSideList: "Hot Sandwich Side",
   // The board's own list on sideItem for the day's Specials Modifiers, typed
   // in Specials ("No Onion, Add Mayo, Extra Cheese +$1") or the website's day
   // `modifiers` and `leaveOff`: pick any, $0 unless priced, off on a day

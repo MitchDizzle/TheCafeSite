@@ -91,7 +91,7 @@ const PLAN_DAYS = 14; // how far ahead Specials reaches
 // soupSide: a cup of the day's soup can be picked as a side, as the website last said
 // includesDrink: every lunch special includes a drink, as the website last said
 // site:    the last read of the website, for the front to show
-const plan = { days: {}, notes: {}, applied: {}, sidesApplied: {}, descApplied: {}, photoApplied: {}, squareImages: {}, photoTurn: {}, photoPick: {}, dayLists: {}, dishLists: {}, listsUsed: [], dayMods: {}, dishMods: {}, siteMods: {}, frontExtra: {}, swapSides: [], extraSides: {}, leaveOff: {}, counterOnly: {}, siteNotes: {}, siteSoupNotes: {}, soupSide: false, includesDrink: false, site: { checkedAt: null, error: null } };
+const plan = { days: {}, notes: {}, applied: {}, sidesApplied: {}, descApplied: {}, photoApplied: {}, squareImages: {}, photoTurn: {}, photoPick: {}, dayLists: {}, dishLists: {}, listsUsed: [], dayMods: {}, dishMods: {}, siteMods: {}, frontExtra: {}, swapSides: [], extraSides: {}, leaveOff: {}, counterOnly: {}, siteNotes: {}, siteSoupNotes: {}, soupSide: false, includesDrink: false, hotSidesAdded: [], site: { checkedAt: null, error: null } };
 try {
   Object.assign(plan, JSON.parse(fs.readFileSync(PLAN_FILE, "utf8")));
 } catch {}

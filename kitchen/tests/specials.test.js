@@ -235,6 +235,30 @@ test("Doubling up: the plate's own sides as extra sides put each on the other's 
   delete plan.sidesApplied[today];
 });
 
+test("The special's sides go on the end of the hot sandwiches' side list each day, the day before's taken off (Mitch 2026-12-02)", async () => {
+  const today = localDate();
+  plan.extraSides = {};
+  await loadCatalog();
+  // Earlier tests' days added theirs: start from the list's own options.
+  const own = ["No Side", "Classic Lays", "Cucumber Salad", "Dinner Salad", "Cup of Soup"];
+  plan.hotSidesAdded = mockItems.get("LIST-HotSide").modifier_list_data.modifiers.map((m) => m.modifier_data.name).filter((n) => !own.includes(n));
+  const hot = () => [...mockItems.values()].find((o) => o.type === "MODIFIER_LIST" && o.modifier_list_data.name === "Hot Sandwich Side")
+    .modifier_list_data.modifiers.map((m) => [m.modifier_data.name, m.modifier_data.price_money.amount]);
+  delete plan.sidesApplied[today];
+  await applySides(today, day("BBQ Chicken", { sides: ["Mac & Cheese", "Green Beans or Corn"] }));
+  assert.deepEqual(hot(), [["No Side", 0], ["Classic Lays", 0], ["Cucumber Salad", 0], ["Dinner Salad", 100], ["Cup of Soup", 100],
+    ["Mac & Cheese", 0], ["Green Beans", 0], ["Corn", 0]]);
+  // The next day: yesterday's off, today's on; a side the list has already isn't added twice.
+  delete plan.sidesApplied[today];
+  await applySides(today, day("Meatloaf", { sides: ["Mashed Potatoes", "Cucumber Salad"] }));
+  assert.deepEqual(hot(), [["No Side", 0], ["Classic Lays", 0], ["Cucumber Salad", 0], ["Dinner Salad", 100], ["Cup of Soup", 100], ["Mashed Potatoes", 0]]);
+  // Choice of side: nothing of the special's own to add.
+  delete plan.sidesApplied[today];
+  await applySides(today, day("Chili Dog", { anySide: true }));
+  assert.deepEqual(hot().map(([n]) => n), ["No Side", "Classic Lays", "Cucumber Salad", "Dinner Salad", "Cup of Soup"]);
+  delete plan.sidesApplied[today];
+});
+
 test("Doubling up needs no extra sides: each list offers the plate's other side after its own", async () => {
   const today = localDate();
   plan.extraSides = {};
