@@ -93,6 +93,10 @@ function dayBefore(monday, name) {
   return addDays(monday, -7 + (i < 0 ? 4 : i));
 }
 const words = (isoDate, pattern) => fmt(new Date(`${isoDate}T12:00:00Z`), pattern);
+/** Every email about one week's post has this subject, so Gmail keeps them in one conversation. */
+function threadSubject(feed, test) {
+  return `${test ? "[TEST] " : ""}Lunch specials post for ${weekWords(feed)}`;
+}
 function weekWords(feed) {
   const a = words(feed.weekStart, "MMMM d");
   const b = words(feed.weekEnd, "MMMM d");
@@ -112,6 +116,11 @@ function tick() {
     tickInner();
   } catch (e) {
     problem("The weekly post script ran into a problem", e);
+  }
+  try {
+    cleanUp(false);
+  } catch (e) {
+    console.log(`Clean-up: ${e.message}`);
   } finally {
     lock.releaseLock();
   }
@@ -140,7 +149,7 @@ function tickInner() {
       tell(`Next week's specials aren't on the website yet`, [
         `It's ${s.askDay} and the lunch specials for the week of ${words(monday, "MMMM d")} aren't on the website, so there is no post to approve yet.`,
         `Type them on the kitchen board (Manage > Specials) or ask Mitch. The email comes by itself once they're on the website, usually within an hour of saving.`,
-      ]);
+      ], null, true);
     }
     return;
   }
@@ -197,8 +206,20 @@ function ask(feed, st, changed) {
 
   // The last real post, for "Outdated. Thank You".
   const prev = st.status === "posted" && !st.test && st.fb ? { week: st.week, fbId: st.fb.id } : st.prev || null;
+  // One email per address: people who share an inbox share a link, and the
+  // page asks which of them is approving. A token's value is "Terry|Dalton".
+  const groups = {};
+  list.forEach((p) => {
+    const k = p.email.toLowerCase();
+    (groups[k] = groups[k] || { email: p.email, names: [] }).names.push(p.name);
+  });
   const tokens = {};
-  list.forEach((p) => { tokens[Utilities.getUuid()] = p.name; });
+  const sendTo = {};
+  Object.keys(groups).forEach((k) => {
+    const t = Utilities.getUuid();
+    tokens[t] = groups[k].names.join("|");
+    sendTo[t] = groups[k];
+  });
 
   const next = {
     week: feed.weekStart,
@@ -215,20 +236,22 @@ function ask(feed, st, changed) {
   const images = inlinePictures(feed);
   const when = s.postDay && s.postTime ? `on ${s.postDay} at ${s.postTime.replace(/^0/, "")}` : "as soon as someone approves it";
   Object.keys(tokens).forEach((t) => {
-    const person = list.find((p) => p.name === tokens[t]);
+    const person = sendTo[t];
+    const shared = person.names.length > 1;
     const link = `${s.webAppUrl}?t=${encodeURIComponent(t)}`;
     MailApp.sendEmail({
       to: person.email,
       name: "The Café",
-      subject: `${s.test ? "[TEST] " : ""}${changed ? "Changed: " : ""}Approve the lunch specials post for ${weekWords(feed)}`,
+      subject: threadSubject(feed, s.test),
       htmlBody: emailHtml([
+        `<p style="font-size:17px"><strong>${changed ? "Changed: please approve again" : "Please approve"}</strong></p>`,
         changed ? `<p><strong>The specials changed</strong>, so here is the post again. Any earlier approval is cancelled.</p>` : "",
         `<p>Here is next week's lunch specials post. It goes on Facebook${s.igUserId === "none" ? "" : " and Instagram"} ${esc(when)}. Nothing is posted until one of you approves it.</p>`,
         button(link, "Open it to post, fix or skip"),
         images.html,
         `<p style="white-space:pre-wrap;font-size:15px;line-height:1.45;background:#FAF7F2;padding:14px;border-radius:8px">${esc(feed.caption)}</p>`,
         button(link, "Open it to post, fix or skip"),
-        `<p style="color:#666;font-size:13px">This link is yours (it says who approved). A newer email replaces this one.${s.test ? " TEST: Facebook gets a hidden post only you can see by its link, and Instagram is skipped." : ""}</p>`,
+        `<p style="color:#666;font-size:13px">${shared ? "The page asks who you are, so everyone knows who approved." : "This link is yours (it says who approved)."} A newer email replaces this one.${s.test ? " TEST: Facebook gets a hidden post only you can see by its link, and Instagram is skipped." : ""}</p>`,
       ]),
       inlineImages: images.blobs,
     });
@@ -248,13 +271,21 @@ function inlinePictures(feed) {
   return { html, blobs };
 }
 
-function tell(subject, paragraphs, to) {
+/** ownThread: not about the week in hand (e.g. next week isn't in yet). */
+function tell(subject, paragraphs, to, ownThread) {
   const s = settings();
+  const st = loadState();
+  const test = s.test || st.test;
+  const inThread = !ownThread && st.feed;
+  const emails = approvers().map((p) => p.email.toLowerCase()).filter((e, i, a) => a.indexOf(e) === i);
   MailApp.sendEmail({
-    to: to || approvers().map((p) => p.email).join(","),
+    to: to || emails.join(","),
     name: "The Café",
-    subject: `${s.test || loadState().test ? "[TEST] " : ""}${subject}`,
-    htmlBody: emailHtml(paragraphs.map((p) => `<p style="white-space:pre-wrap">${esc(p)}</p>`)),
+    subject: inThread ? threadSubject(st.feed, test) : `${test ? "[TEST] " : ""}${subject}`,
+    htmlBody: emailHtml([
+      inThread ? `<p style="font-size:17px"><strong>${esc(subject)}</strong></p>` : "",
+      ...paragraphs.map((p) => `<p style="white-space:pre-wrap">${esc(p)}</p>`),
+    ]),
   });
 }
 
@@ -279,11 +310,11 @@ function esc(s) {
 function doGet(e) {
   const t = (e && e.parameter && e.parameter.t) || "";
   const st = loadState();
-  const name = st.tokens && st.tokens[t];
+  const names = namesFor(st, t);
   const page = (body) => HtmlService.createHtmlOutput(pageHtml(body))
     .setTitle("The Café weekly post")
     .addMetaTag("viewport", "width=device-width, initial-scale=1");
-  if (!name) return page(`<h1>This link is out of date</h1><p>A newer email about the weekly post has gone out. Use the link in that one.</p>`);
+  if (!names) return page(`<h1>This link is out of date</h1><p>A newer email about the weekly post has gone out. Use the link in that one.</p>`);
 
   const f = st.feed;
   const s = settings();
@@ -312,6 +343,10 @@ function doGet(e) {
   return page(`
     <h1>Lunch specials post, ${esc(weekWords(f))}${st.test ? " (TEST)" : ""}</h1>
     <p class="status">${status}</p>
+    ${open && names.length > 1 ? `<p class="who"><label>Who's this? <select id="who">
+      <option value="">Pick your name</option>
+      ${names.map((n) => `<option>${esc(n)}</option>`).join("")}
+    </select></label></p>` : ""}
     ${open ? `<div class="actions">
       <button class="go" onclick="act('approve')">Post it</button>
       <button onclick="act('reject')">Don't post</button>
@@ -329,18 +364,37 @@ function doGet(e) {
     <script>
       const T = ${JSON.stringify(t)};
       const days = ${JSON.stringify(f.days)};
+      const NAMES = ${JSON.stringify(names)};
+      const pick = document.getElementById('who');
+      if (pick) {
+        const was = localStorage.getItem('cafeWho');
+        if (was && NAMES.includes(was)) pick.value = was;
+        pick.onchange = () => localStorage.setItem('cafeWho', pick.value);
+      }
+      // The name to sign with, or null after asking for it.
+      function who() {
+        if (NAMES.length === 1) return NAMES[0];
+        if (pick && pick.value) return pick.value;
+        document.getElementById('msg').textContent = 'Pick your name first, at the top.';
+        if (pick) pick.focus();
+        return null;
+      }
       function busy(on, text) {
         document.querySelectorAll('button').forEach((b) => b.disabled = on);
         document.getElementById('msg').textContent = text || '';
       }
       function done(text) { busy(false, text); document.querySelectorAll('.actions, #fix').forEach((x) => x.hidden = true); }
       function act(what) {
+        const me = who();
+        if (!me) return;
         if (what === 'reject' && !confirm("Don't post this week's specials?")) return;
         busy(true, what === 'approve' ? 'Posting…' : 'Saving…');
-        google.script.run.withSuccessHandler(done).withFailureHandler((e) => busy(false, e.message))[what](T);
+        google.script.run.withSuccessHandler(done).withFailureHandler((e) => busy(false, e.message))[what](T, me);
       }
       function sendFix(ev) {
         ev.preventDefault();
+        const me = who();
+        if (!me) return;
         const out = days.map((d) => ({ date: d.date }));
         document.querySelectorAll('#fix input').forEach((el) => {
           const d = out[+el.dataset.i];
@@ -348,7 +402,7 @@ function doGet(e) {
           else d[el.name] = el.value;
         });
         busy(true, 'Sending the fix…');
-        google.script.run.withSuccessHandler(done).withFailureHandler((e) => busy(false, e.message)).fix(T, out);
+        google.script.run.withSuccessHandler(done).withFailureHandler((e) => busy(false, e.message)).fix(T, out, me);
       }
     </script>`);
 }
@@ -374,21 +428,28 @@ function pageHtml(body) {
 
 // ------------------------------------------------ the page's three buttons ---
 
-function withToken(t, allowed) {
+/** The names a link speaks for (more than one when they share an inbox), or null. */
+function namesFor(st, t) {
+  return st.tokens && st.tokens[t] ? String(st.tokens[t]).split("|") : null;
+}
+
+function withToken(t, allowed, who) {
   const st = loadState();
-  const name = st.tokens && st.tokens[t];
-  if (!name) throw new Error("This link is out of date. Use the newest email.");
+  const names = namesFor(st, t);
+  if (!names) throw new Error("This link is out of date. Use the newest email.");
+  const name = names.length === 1 ? names[0] : names.find((n) => n === who);
+  if (!name) throw new Error("Pick your name first, at the top.");
   if (allowed && !allowed.includes(st.status)) {
     throw new Error({ approved: `Already approved by ${st.approvedBy}.`, posted: "Already posted.", fixing: `${st.fixedBy} already sent a fix; a new email is on its way.` }[st.status] || "This can't be done now.");
   }
   return { st, name };
 }
 
-function approve(t) {
+function approve(t, who) {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
-    const { st, name } = withToken(t, ["asked", "rejected"]);
+    const { st, name } = withToken(t, ["asked", "rejected"], who);
     // What they saw must still be what the website has.
     const feed = fetchFeed();
     if (feed && feed.weekStart === st.week && feed.hash !== st.hash) {
@@ -416,11 +477,11 @@ function approve(t) {
   }
 }
 
-function reject(t) {
+function reject(t, who) {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
-    const { st, name } = withToken(t, ["asked"]);
+    const { st, name } = withToken(t, ["asked"], who);
     st.status = "rejected";
     st.rejectedBy = name;
     saveState(st);
@@ -434,11 +495,11 @@ function reject(t) {
   }
 }
 
-function fix(t, days) {
+function fix(t, days, who) {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
-    const { st, name } = withToken(t, ["asked", "rejected"]);
+    const { st, name } = withToken(t, ["asked", "rejected"], who);
     const s = settings();
     if (!s.githubToken) throw new Error("Fixing from here isn't set up yet (GITHUB_TOKEN). Ask Mitch.");
     const known = new Set(st.feed.days.map((d) => d.date));
@@ -625,7 +686,36 @@ function markOutdated(postId, pageToken) {
   graph("post", postId, { message: `Outdated. Thank You\n\n${msg}` }, pageToken);
 }
 
+/**
+ * Moves this script's weekly emails to the Trash in the cafe's own Gmail once
+ * they are CLEAN_AFTER_DAYS old (default 7; 0 turns it off). Only messages
+ * this account sent with this script's subjects; the Trash keeps them 30 days.
+ * Other people's inboxes can't be reached. Runs once a day.
+ */
+const OUR_SUBJECTS = /^(\[TEST\] )?(Lunch specials post for |Next week's specials aren't on the website)/;
+function cleanUp(force) {
+  const days = parseInt(cfg("CLEAN_AFTER_DAYS", "7"), 10);
+  if (!(days > 0)) return 0;
+  const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd");
+  if (!force && PROPS.getProperty("CLEANED_ON") === today) return 0;
+  PROPS.setProperty("CLEANED_ON", today);
+  const cutoff = Date.now() - days * 86400000;
+  const threads = GmailApp.search(`from:me older_than:${days}d (subject:"Lunch specials post for" OR subject:"specials aren't on the website")`, 0, 100);
+  let n = 0;
+  threads.forEach((th) => th.getMessages().forEach((m) => {
+    if (m.isInTrash() || m.getDate().getTime() > cutoff || !OUR_SUBJECTS.test(m.getSubject())) return;
+    m.moveToTrash();
+    n++;
+  }));
+  return n;
+}
+
 // ------------------------------------------- run these from the editor ---
+
+/** Runs the clean-up now and logs how many emails went to the Trash. */
+function cleanUpNow() {
+  console.log(`Moved ${cleanUp(true)} old weekly post email(s) to the Trash.`);
+}
 
 /** Once, after the settings are in: makes the 10-minute clock and checks everything. */
 function setup() {
@@ -662,6 +752,11 @@ function checkSetup() {
       else ok(true, `Instagram: ${graph("get", ig, { fields: "username" }, s.metaToken).username}`);
     } catch (e) { ok(false, `Instagram: ${e.message}`); }
   } catch (e) { ok(false, `Facebook: ${e.message}`); }
+  const keep = parseInt(cfg("CLEAN_AFTER_DAYS", "7"), 10);
+  try {
+    GmailApp.search("from:me", 0, 1);
+    ok(true, keep > 0 ? `Clean-up: the weekly emails go to the Trash ${keep} days after they're sent` : "Clean-up: off (CLEAN_AFTER_DAYS is 0)");
+  } catch (e) { ok(false, `Clean-up: can't reach Gmail (${e.message})`); }
   if (!s.githubToken) ok(false, "Fix something: GITHUB_TOKEN not set (the page will say to ask Mitch)");
   else {
     const res = UrlFetchApp.fetch(`https://api.github.com/repos/${s.githubRepo}`, { headers: { Authorization: `Bearer ${s.githubToken}` }, muteHttpExceptions: true });

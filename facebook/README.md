@@ -36,6 +36,16 @@ this repo. The owners' email addresses go there too.
   email saying so.
 - **Post it**: up straight away, or at `POST_DAY` / `POST_TIME` if set.
 - Everyone gets an email when it's approved, skipped, fixed or posted, saying who.
+- **One conversation a week:** every email about a week has the same subject,
+  "Lunch specials post for December 7–11", with what happened in bold at the
+  top, so Gmail keeps them together (one to delete, not five).
+- **One email per inbox:** people who share an address (all three use the
+  cafe's Gmail) get one approval email, and the page asks "Who's this?" before
+  Post it, Don't post or Fix something. The phone remembers the answer.
+- **It cleans up after itself:** a week after they're sent, the script moves
+  that week's emails to the Trash in the cafe's Gmail (sent and inbox; the
+  Trash keeps them 30 days). It can't reach anyone else's inbox, so a copy sent
+  to a personal address stays until it's deleted there.
 
 ---
 
@@ -115,7 +125,7 @@ script), at **script.google.com**:
 
    | Property | Value |
    |---|---|
-   | `APPROVERS` | Who gets the email and can approve: `Mitch <mitch@…>, Terry <terry@…>, Dalton <dalton@…>` |
+   | `APPROVERS` | Who can approve, each with the address the email goes to: `Mitch <theabcafe@gmail.com>, Terry <theabcafe@gmail.com>, Dalton <theabcafe@gmail.com>`. The same address more than once is fine: it gets one email and the page asks who's approving |
    | `ADMIN_EMAIL` | Who hears about problems (default: the first approver) |
    | `META_TOKEN` | The System User's key from step 3 |
    | `PAGE_ID` | Leave blank: the script finds it (step 3.4) |
@@ -132,13 +142,14 @@ script), at **script.google.com**:
    | `POST_DAY`, `POST_TIME` | blank | Blank: posts when approved. Or e.g. `Sunday`, `14:00`: approved posts wait until then |
    | `TEST_MODE` | `no` | `yes`: every email says TEST, Facebook gets a hidden post, Instagram is skipped |
    | `TEST_APPROVERS` | blank | Who gets TEST emails, if not `APPROVERS` |
+   | `CLEAN_AFTER_DAYS` | `7` | Days before the script trashes a week's emails in the cafe's Gmail. `0`: never |
    | `FEED_URL` | `https://lvcafetogo.com/studio/fb-weekly.json` | |
    | `GITHUB_REPO` | `MitchDizzle/TheCafeSite` | |
    | `GRAPH_VERSION` | `v23.0` | Meta's API version. Meta retires each one after about two years; if the script starts saying the version is too old, set the newest from developers.facebook.com/docs/graph-api/changelog |
 
    `STATE` appears by itself: it's the script's memory of the week. Leave it.
 3. **Deploy > New deployment** > type **Web app**: Execute as **Me**, Who has
-   access **Anyone**. Deploy. Google asks to authorize: Review permissions >
+   access **Anyone**. Deploy. Google asks to authorize (one of the permissions is Gmail: that's for the clean-up, which only trashes this script's own weekly emails): Review permissions >
    the cafe account > Advanced > Go to Cafe weekly post > Allow (it's the
    cafe's own script, so Google calls it unverified). Copy the **Web app URL**
    into the `WEB_APP_URL` property.
