@@ -252,6 +252,53 @@
         "Green Beans"
       ],
       "boardSavedAt": "2026-11-25T19:21:30.845Z"
+    },
+    {
+      "date": "2026-12-07",
+      "soup": "Chicken Pot Pie",
+      "special": "BBQ Chicken",
+      "sides": [
+        "Mac & Cheese",
+        "Veggie"
+      ],
+      "boardSavedAt": "2026-12-02T18:37:31.595Z"
+    },
+    {
+      "date": "2026-12-08",
+      "soup": "Ham & Beans",
+      "special": "Spaghetti & Meatballs",
+      "anySide": true,
+      "defaultSide": "Tossed Salad",
+      "boardSavedAt": "2026-12-02T18:37:31.595Z"
+    },
+    {
+      "date": "2026-12-09",
+      "soup": "Beef Noodle",
+      "special": "Chicken Enchilada Casserole",
+      "sides": [
+        "Rice & Beans"
+      ],
+      "boardSavedAt": "2026-12-02T18:37:31.595Z"
+    },
+    {
+      "date": "2026-12-10",
+      "soup": "Cauliflower Cheese",
+      "special": "Sausage & Krout",
+      "sides": [
+        "Oven Browned Potatoes",
+        "Veggie"
+      ],
+      "boardSavedAt": "2026-12-02T18:37:31.595Z"
+    },
+    {
+      "date": "2026-12-11",
+      "soup": "Potato Cheese",
+      "special": "Meatloaf",
+      "sides": [
+        "Mashed Potatoes & Gravy",
+        "Veggie"
+      ],
+      "boardSavedAt": "2026-12-02T18:37:31.596Z"
     }
   ]
 }
