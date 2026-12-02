@@ -16,6 +16,25 @@ const cashTips = require("./cash-tips");
 const { dessertItems, saveDesserts, saveDessertPhoto, newDessert } = require("./desserts");
 const { RETRY_MINUTES, pullSite, planView, savePlanDays } = require("./specials/plan");
 const { applyToday } = require("./specials/today");
+const { plan } = require("./specials/plan");
+
+// The days just saved on Specials, checked against the website's spelling
+// list (src/_lib/spelling.js): "Thu Dec 10: "Krout" (Kraut?)", or "" when
+// every word is known or the website isn't beside the board.
+function spellingOf(dates) {
+  let sp;
+  try { sp = require(path.join(DIR, "..", "src", "_lib", "spelling.js")); } catch { return ""; }
+  const lines = [];
+  for (const date of dates) {
+    const d = plan.days[date];
+    if (!d) continue;
+    const text = [...Object.values(d.items || {}).map((it) => it && it.today), ...(d.sides || []), d.defaultSide, d.message,
+      typeof d.closed === "string" ? d.closed : ""].filter(Boolean).join(" · ");
+    const odd = sp.unknownWords(text);
+    if (odd.length) lines.push(`${dayWords(date)}: ${odd.map(sp.wordLine).join(", ")}`);
+  }
+  return lines.join("; ");
+}
 const { photoSetup, savePhotoPost, savedPhotos, savedPhotoFile, deleteSavedPhotos, clearBackedUpPhotos } = require("./photo-post");
 const { allPhotos, photoFile } = require("./specials/photos");
 const { backupNow } = require("./backup");
@@ -373,7 +392,11 @@ async function handle(req, res) {
         pushOffsite();
         message += " The website gets them this afternoon (after 2pm) or by the end of the day.";
       }
-      return send(res, 200, { ok: true, message });
+      // Words the website's spelling check doesn't know (Mitch 2026-12-02:
+      // "Califlower" got printed), said before anything is printed from them.
+      const spelling = spellingOf(saved.days);
+      if (spelling) message += ` Check the spelling: ${spelling}. If a word is right, ask Mitch to add it to the word list.`;
+      return send(res, 200, { ok: true, message, ...(spelling ? { warn: true } : {}) });
     } catch (err) {
       console.error(`Specials: ${err.message}`);
       return send(res, 200, { ok: false, message: err.plain ? err.message : `Didn't work: ${err.message}` });

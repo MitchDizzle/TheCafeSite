@@ -41,6 +41,11 @@ this repo. The owners' email addresses go there too.
   anyway?", and Fix something shows the missing days, blank, to fill in. A day
   the cafe is closed: write the reason in its Closed box. (The website works
   this out: `problems` in `/studio/fb-weekly.json`, `src/_lib/weekly-feed.js`.)
+- **A word the spelling check doesn't know** ("Krout", "Califlower") goes in
+  the same box, with its closest known word: `Thursday, December 10: check the
+  spelling of "Krout" (Kraut?)`. It doesn't hold the email back. The check
+  knows `src/_data/words.json` and every word in `menu.json`; a new word that's
+  right goes in `words.json` (`src/_lib/spelling.js`).
 - **Post it**: up straight away, or at `POST_DAY` / `POST_TIME` if set.
 - Everyone gets an email when it's approved, skipped, fixed or posted, saying who.
 - **One conversation a week:** every email about a week has the same subject,

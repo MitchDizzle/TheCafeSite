@@ -23,6 +23,7 @@
 
 const crypto = require("crypto");
 const { latestWeek, withClosed, workWeek } = require("./specials-caption.js");
+const { unknownWords, wordLine, dayText } = require("./spelling.js");
 
 // The fields of a day that the approval page's Fix something form shows and
 // sends back (scripts/specials-from-board.js --fix puts them in the file).
@@ -62,6 +63,11 @@ function weeklyFeed(studio, specials, site) {
     if (blank(d.special) && blank(d.soup)) problems.push(`${dayName(d.date)} has no plate and no soup.`);
     else if (blank(d.special)) problems.push(`${dayName(d.date)} has no plate.`);
     else if (blank(d.soup)) problems.push(`${dayName(d.date)} has no soup.`);
+  }
+  // Words the spelling check doesn't know (src/_lib/spelling.js).
+  for (const d of week) {
+    const odd = unknownWords(dayText(d));
+    if (odd.length) problems.push(`${dayName(d.date)}: check the spelling of ${odd.map(wordLine).join(", ")}.`);
   }
   if (!pieces.length) problems.push("The post's picture didn't build.");
   if (!caption.trim()) problems.push("The post's caption is empty.");

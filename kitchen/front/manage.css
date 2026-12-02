@@ -48,6 +48,7 @@
 .m-result { font-size: 1.1rem; font-weight: 700; padding: 0.6rem 0; }
 .m-result.good { color: var(--green); }
 .m-result.bad { color: var(--red-dark); }
+.m-result.warn { color: #7A4A00; background: #FFF0C2; border-left: 0.3rem solid #C98A00; padding: 0.6rem 0.8rem; }
 
 /* The PIN */
 .m-lock { display: grid; gap: 0.5rem; justify-items: center; padding: 0.5rem 0 0.2rem; }

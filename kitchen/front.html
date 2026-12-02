@@ -1130,7 +1130,8 @@
   // The outcome of a job, with a way back to the menu.
   function result(title, r) {
     screen({ title, back: true,
-      body: `<p class="m-result ${r.ok ? "good" : "bad"}">${r.ok ? "✓ " : ""}${esc(r.message || (r.ok ? "Done." : "Didn't work."))}</p>`,
+      // warn: done, but look (Specials: a word to check the spelling of).
+      body: `<p class="m-result ${r.ok ? (r.warn ? "warn" : "good") : "bad"}">${r.ok ? (r.warn ? "⚠ " : "✓ ") : ""}${esc(r.message || (r.ok ? "Done." : "Didn't work."))}</p>`,
       buttons: [{ label: "Back to Manage", act: "menu" }, { label: "Done", act: "close", kind: "primary" }] });
   }
 
