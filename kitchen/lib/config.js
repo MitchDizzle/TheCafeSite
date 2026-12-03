@@ -37,6 +37,11 @@ const DEFAULTS = {
   // it's switched off in the board menu since the PC started (lib/auto-off.js,
   // client 2026-11-06). "" never.
   autoOffTime: "21:00",
+  // On a day the cafe is closed (not in openDays, or Closed this day in
+  // Specials) the PC, woken by its BIOS each morning, shuts down at this time
+  // unless someone has used the board or the front page that day
+  // (lib/auto-off.js, Mitch 2026-12-03). "" never.
+  closedDayOffTime: "09:00",
   sound: true, // new-order chime and lost-connection alarm
   // Pickup orders (and phone orders with a time) go on the kitchen board
   // this long before they're due: 15 covers big and small orders (client

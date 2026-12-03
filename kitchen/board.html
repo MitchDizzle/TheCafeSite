@@ -1352,6 +1352,7 @@
   // ---- auto off (lib/auto-off.js): the PC shuts down at 9pm Central unless
   // the menu's switch is off. It's on again every time the PC starts. At the
   // time, a countdown with a big Keep it on, which turns it off for tonight.
+  // On a closed day nobody has used it, the same at 9am (closedDay).
   let autoOff = null;
   let autoOffShown = null; // the countdown on screen, by when it ends
   const autoBtn = menuEl.querySelector("[data-act=autooff]");
@@ -1359,7 +1360,7 @@
     autoBtn.hidden = !autoOff;
     if (!autoOff) return;
     autoBtn.setAttribute("aria-checked", String(autoOff.on));
-    document.getElementById("auto-off-label").textContent = `Turn off at ${autoOff.time}`;
+    document.getElementById("auto-off-label").textContent = autoOff.time ? `Turn off at ${autoOff.time}` : `Turn off on closed days`;
     document.getElementById("auto-off-state").textContent = autoOff.on ? "On" : "Off";
     // Over anything else on screen, and back at once if it's closed some
     // other way (a tap beside it, Escape): only Keep it on stops it.
@@ -1370,7 +1371,8 @@
     closeAll();
     autoOffShown = endsAt;
     const left = () => Math.max(0, Math.ceil((Date.parse(endsAt) - Date.now()) / 1000));
-    showDialog(`<h2 id="dialog-title">It's ${esc(autoOff.time)}: the kitchen PC turns off in</h2>
+    const why = autoOff.closedDay ? `We're closed today and nobody's used the board` : `It's ${esc(autoOff.time)}`;
+    showDialog(`<h2 id="dialog-title">${why}: the kitchen PC turns off in</h2>
       <p class="count-down" id="count-left">${left()}</p>
       <p>Still working? Keep it on, and it stays on until it's restarted.</p>
       <div class="actions"><button type="button" class="primary" data-keep data-focus>Keep it on</button></div>`);

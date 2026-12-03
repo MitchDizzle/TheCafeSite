@@ -76,6 +76,7 @@ Everything works from a number pad, with Num Lock on or off. The mouse is there 
   - **Close the board:** closes the board window and the program window, back to Windows. Nothing reopens it until `start-kitchen.bat` is run (or the PC restarts). The front page is off too while it's closed.
   - **Restart the PC** and **Shut down the PC:** each asks first, then counts down from 5 with a big Cancel. Prefer Restart when working remotely: once the PC is off, someone has to press its power button.
   - **Turn off at 9pm** (On / Off): the PC shuts itself down at 9pm Central (`autoOffTime`, client 2026-11-06). It's **On every time the PC starts**; tap it to Off and the PC stays on until it's next restarted, even through an update. At 9pm the board shows a one-minute countdown with a big **Keep it on** (the same as switching it Off); tapping beside it or Escape doesn't stop it. Only between 9:00 and 9:30, once a night, so a PC switched on later in the evening is left alone. Test mode and development copies never turn off.
+  - **Closed days** (Mitch 2026-12-03): the PC's BIOS wakes it every morning (it can't wake by weekday), so on a day the cafe is closed (not in `openDays`, or **Closed this day** in Specials) it **shuts down at 9am** (`closedDayOffTime`; `""` never) unless someone has used it that day: pressed anything on the board, or had the front page or Today open on any device. Same one-minute countdown and **Keep it on** (which, like the 9pm one, keeps it on until it's restarted), once a day, and only on a PC that was already on before 9am, so one switched on at 9:10 is left alone. Coming in on a Saturday? Tap the board or open the front page and it stays on until 9pm. A counter tablet left awake on the front page all weekend counts as someone using it.
   - In test mode (`KITCHEN_MOCK=1`) or on a development copy (`KITCHEN_DEV=1`) the power items only say what they would have done, so a laptop running the test board can't be shut down from it.
 - **Sound needs speakers.** Make sure they're plugged in, set as the default output in Windows, and not muted.
 
@@ -94,6 +95,7 @@ Everything works from a number pad, with Num Lock on or off. The mouse is there 
 6. **Start it automatically.** Press Win+R and type `shell:startup`, then put a shortcut to `start-kitchen.bat` in that folder. Also set:
    - Settings → System → Power: **screen and sleep to Never**.
    - Windows to sign in automatically after a restart (run `netplwiz` and uncheck "Users must enter a user name and password"). Do this only if the kitchen PC is used for nothing else.
+   - **Wake it every morning** in the BIOS (press **Del** while it starts; on the ZBOX, Power / ACPI → resume by RTC alarm, day **0** = every day, about 5:00am). With the shortcut and automatic sign-in above, the board comes up by itself; on closed days it goes off again at 9am (see **Closed days** under the board menu).
    - Windows Update **active hours** to cover service, so the PC doesn't restart mid-lunch.
 
 ## Updating the board

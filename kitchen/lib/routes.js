@@ -169,6 +169,10 @@ async function handle(req, res) {
     return send(res, 403, "This page only opens on the kitchen PC. The front page is /front.", "text/plain; charset=utf-8");
   }
 
+  // Someone's here: a press on the board (every POST is one), or the front
+  // page or Today open. The closed-day off leaves today alone.
+  if (req.method === "POST" || (req.method === "GET" && url.pathname === "/api/front")) require("./auto-off").used();
+
   if (req.method === "GET" && url.pathname === "/front") {
     return send(res, 200, fs.readFileSync(FRONT_FILE, "utf8"), "text/html; charset=utf-8");
   }
