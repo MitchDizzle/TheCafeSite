@@ -19,23 +19,10 @@ const NOT_FOOD = new Set(["GIFT_CARD", "CUSTOM_AMOUNT"]);
 
 const itemName = (li) => li.name || li.note || "Custom amount";
 
-// Sides the front hands over (Mitch 2026-12-02): a bag of chips picked as a
-// hot sandwich's side ("Classic Lays", "BBQ Chips"), and the sides picked on
-// the Lunch Special (cfg.sideItem) that are today's: the plan's sides and
-// their swaps, read fresh each time so they change with the day.
+// The one side the front hands over (Mitch 2026-12-02/03): a bag of chips
+// picked as a side ("Classic Lays", "BBQ Chips"). The deli salads, the soup
+// and the special's sides come from the kitchen, on the plate.
 const CHIPS = /\b(chips|lays|lay's|cheetos|doritos|fritos|pringles|sun ?chips)\b/i;
-function todaysSpecialSides(date) {
-  try {
-    const { plan } = require("./specials/plan");
-    const { sideSlots, swapsFor } = require("./specials/sides");
-    const day = plan.days && plan.days[date];
-    if (!day || day.closed) return new Set();
-    const words = [...sideSlots(day).flatMap((x) => [x.pick, ...x.also]), ...swapsFor(date, day)];
-    return new Set(words.filter(Boolean).map((w) => String(w).trim().toLowerCase()));
-  } catch {
-    return new Set(); // a board without its plan (tests, a fresh copy): chips only
-  }
-}
 
 // A plate that is one of two ("Cranberry Chicken or Ham Salad Croissant")
 // with the one picked as a Specials Modifier ("Cranberry Ham Salad"): the
@@ -221,19 +208,12 @@ function toTicket(order) {
     }
   }
   for (const [name, qty] of packets) front.push({ qty, name, variation: null, mods: [], note: null });
-  // The sides the front hands over, totalled the same way, first on its list
-  // (and first in a DoorDash bag check). They stay on the kitchen ticket as
-  // well: the kitchen still sees the whole plate.
-  const rung = order.created_at ? new Date(order.created_at) : new Date();
-  const dateOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  let specialSides = null;
+  // Chips picked as a side, totalled the same way, first on its list (and
+  // first in a DoorDash bag check). They stay on the kitchen ticket as well:
+  // the kitchen still sees the whole plate.
   const isFrontSide = (li, m) => {
     const name = String(m.name || "").trim();
-    if (!name || /^no side$/i.test(name) || isPacket(m)) return false;
-    if (CHIPS.test(name)) return true;
-    if (itemName(li).trim().toLowerCase() !== String(cfg.sideItem || "").trim().toLowerCase()) return false;
-    if (!specialSides) specialSides = todaysSpecialSides(dateOf(rung));
-    return specialSides.has(name.toLowerCase());
+    return !!name && !/^no side$/i.test(name) && !isPacket(m) && CHIPS.test(name);
   };
   const sidesOf = (lines) => {
     const totals = new Map();
