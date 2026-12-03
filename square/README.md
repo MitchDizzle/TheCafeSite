@@ -72,7 +72,7 @@ built under **Items → Modifiers** and then attached to the items listed.
 **Every choice is $0 except Extras and Add Cheese** — bread swaps never cost extra; extras
 like extra cheese are $0.50.
 
-**Default bread is White Bread** unless the item names its own (Kaiser on the
+**Default bread is White Bread** unless the item names its own (Kaiser Bun on the
 burgers, rye on the Reuben and Patty Melt, hoagie on the Philly). Some come
 **toasted** by default — Clubhouse and BLT on white toast, Big Breakfast
 toast — and the description says so. A blank Bread choice means "the
@@ -80,15 +80,15 @@ default in the description". (`defaultBread` in `menu.json`.)
 
 | Modifier list | Options | Rule | Attach to |
 |---|---|---|---|
-| **Bread** | White Bread, Wheat, 12 Grain, Rye, Croissant, Hoagie, Kaiser ("White Bread", not "White", since 2026-12-03: a burger rung on "White" read oddly on the ticket, Mitch) | Pick 1, optional | Every Cold and Hot Sandwich except the burgers |
+| **Bread** | White Bread, Wheat Bread, 12 Grain Bread, Rye Bread, Croissant, Hoagie, Kaiser Bun (each says what it is since 2026-12-03, Mitch: a burger rung on "White" read oddly on the ticket) | Pick 1, optional | Every Cold and Hot Sandwich except the burgers |
 | **Toasting** | Toasted, Not toasted | Pick 1, optional (blank = as described) | Every Cold Sandwich incl. Build Your Own |
 | **Extras** | Extra cheese **+$0.50** (add further extras here at $0.50) | Pick any, optional | All sandwiches, burgers, wraps, Breakfast Sandwich, Burrito, Omelet |
 | **Add Cheese** | Cheese **+$0.50** | Pick 1, optional | **Fried Potatoes** and **Side of Eggs** (client 2026-10-11). Its own list, not Extras, so the ticket says "Cheese", not "Extra cheese". Fried Potatoes opens its detail screen for it |
-| **Bun** | Kaiser (default), plus the Bread list (White Bread, as there) | Pick 1, optional | The 7 burgers |
+| **Bun** | Kaiser Bun (default), plus the Bread list, named as there | Pick 1, optional | The 7 burgers |
 | **Wrap** | White Tortilla, Spinach Tortilla (Tomato Tortilla off 2026-11-30) | Pick 1, required | All 7 wraps and Lunch Special. "White", not "Flour (white)" (client 2026-10-12) |
 | **BYO Meats & Salads** | Turkey, Ham, Roast Beef (added 2026-11-30), Bacon, Curry Chicken Salad, Walnut Tuna Salad, Egg Salad | Pick 1–3, required | Build Your Own Sandwich (staff match the count to the 1/2/3-meat variation; Square can't tie them together) |
 | **BYO Cheese** | American, Pepper Jack, Provolone, Swiss | Pick 1, required | Build Your Own Sandwich |
-| **BYO Bread** | Hoagie, Kaiser, Croissant, Wheat, White Bread, Rye (Bread without 12 Grain, 2026-11-19; White Bread as on Bread, 2026-12-03) | Pick 1, required | Build Your Own Sandwich |
+| **BYO Bread** | Hoagie, Kaiser Bun, Croissant, Wheat Bread, White Bread, Rye Bread (Bread without 12 Grain, 2026-11-19; named as on Bread, 2026-12-03) | Pick 1, required | Build Your Own Sandwich |
 | **Breakfast Fillings** | Bacon, Sausage, Ham, Turkey, Hamburger (added 2026-11-30), Cheese, Onion, Tomato, Jalapeno, Potato, Mushroom, Olives, Bell Pepper, Everything (Square calls the list Fillings) | Pick any | Burrito, Omelet |
 | **Sour Cream or Salsa** | Sour cream, Salsa | Pick 1 | Burrito, Omelet |
 | **Breakfast Meat** | Bacon, Sausage, Ham | Pick 1, required | Breakfast Sandwich, Big Breakfast. In Square each has its own **Meat** list (+$1 on the sandwich, +$2 on the Big Breakfast); the Big Breakfast's also has **Beef Patty +$2** since 2026-11-30 |
