@@ -90,7 +90,7 @@ one("Breakfast Sandwich", B, i.get("squareBase", i["price"]),
 BS = "Breakfast Sides"
 # One item; WHICH bread is the Breakfast Base modifier (square/README.md),
 # the same list as the Breakfast Sandwich, so "toast" always says white,
-# wheat or 12 grain. It used to be Toast / Biscuit / English Muffin
+# wheat or rye. It used to be Toast / Biscuit / English Muffin
 # variations, which left the toast's bread unsaid (client 2026-10-08).
 # Named "Breakfast Toast" in Square; toast is two slices (client 2026-11-09).
 one("Breakfast Toast", BS, item("breakfast_sides", "Toast, Biscuit or English Muffin")["price"], "Toast is two slices.")
