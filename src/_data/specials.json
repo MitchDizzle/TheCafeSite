@@ -274,10 +274,8 @@
     {
       "date": "2026-12-09",
       "soup": "Beef Noodle",
-      "special": "Chicken Enchilada Casserole",
-      "sides": [
-        "Rice & Beans"
-      ],
+      "special": "Fried Chicken Sandwich",
+      "anySide": true,
       "boardSavedAt": "2026-12-02T18:37:31.595Z"
     },
     {
