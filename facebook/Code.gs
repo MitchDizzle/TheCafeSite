@@ -11,7 +11,13 @@
  *      pictures, caption and days, made by the site's build).
  *   2. From ASK_DAY at ASK_TIME (Friday 2:30pm), once next week's specials are
  *      on the website, emails everyone in APPROVERS the post with a link.
- *      The link opens a page with Post it, Don't post and Fix something.
+ *      The link opens the approval page on the website (/studio/weekly-post),
+ *      which asks this script for the post and sends the buttons back to it
+ *      (doGet with api=1, doPost) without any Google sign-in, so a phone
+ *      signed in to several Google accounts can't break it (Google's own
+ *      script pages do). The page has Post it, Don't post and Fix something,
+ *      and, when the post has two pictures, a tick to leave the second (the
+ *      food photos) off.
  *   3. Post it (any one of them): posts to Facebook and Instagram at once, or
  *      at POST_DAY / POST_TIME if those are set, and edits last week's post to
  *      start "Outdated. Thank You". Everyone gets an email saying who did it.
@@ -51,7 +57,17 @@ const settings = () => ({
   githubToken: cfg("GITHUB_TOKEN", ""),
   githubRepo: cfg("GITHUB_REPO", "MitchDizzle/TheCafeSite"),
   webAppUrl: cfg("WEB_APP_URL", "") || ScriptApp.getService().getUrl(),
+  // The website's approval page; "none" = this script's own page instead.
+  pageUrl: cfg("PAGE_URL", "https://lvcafetogo.com/studio/weekly-post"),
 });
+
+/** The link in the emails: the website's page, told where this script is. */
+function approvalLink(t) {
+  const s = settings();
+  const id = (String(s.webAppUrl).match(/\/s\/([A-Za-z0-9_-]+)\/exec/) || [])[1];
+  if (s.pageUrl === "none" || !id) return `${s.webAppUrl}?t=${encodeURIComponent(t)}`;
+  return `${s.pageUrl}?t=${encodeURIComponent(t)}&s=${id}`;
+}
 
 // "Mitch <a@x.com>, Terry <b@y.com>" → [{ name, email }].
 function people(key) {
@@ -240,7 +256,7 @@ function ask(feed, st, changed) {
   const when = s.postDay && s.postTime ? `on ${s.postDay} at ${s.postTime.replace(/^0/, "")}` : "as soon as someone approves it";
   Object.keys(tokens).forEach((t) => {
     const person = sendTo[t];
-    const link = `${s.webAppUrl}?t=${encodeURIComponent(t)}`;
+    const link = approvalLink(t);
     MailApp.sendEmail({
       to: person.email,
       name: "The Café",
@@ -309,19 +325,9 @@ function esc(s) {
 
 // ------------------------------------------------------------- the page ---
 
-/** The page the email's link opens. */
-function doGet(e) {
-  const t = (e && e.parameter && e.parameter.t) || "";
-  const st = loadState();
-  const name = st.tokens && st.tokens[t];
-  const page = (body) => HtmlService.createHtmlOutput(pageHtml(body))
-    .setTitle("The Café weekly post")
-    .addMetaTag("viewport", "width=device-width, initial-scale=1");
-  if (!name) return page(`<h1>This link is out of date</h1><p>A newer email about the weekly post has gone out. Use the link in that one.</p>`);
-
-  const f = st.feed;
-  const s = settings();
-  const status = {
+/** The status line, in words. */
+function statusWords(st) {
+  return {
     asked: "Waiting for someone to approve it.",
     approved: `Approved by ${st.approvedBy}. It goes up ${st.postAt ? whenWords(new Date(st.postAt)) : "now"}.`,
     rejected: `${st.rejectedBy} chose not to post it. You can still post it, or fix it.`,
@@ -329,6 +335,45 @@ function doGet(e) {
     posted: `Posted${st.fb && st.fb.link ? ` (<a href="${esc(st.fb.link)}">see it on Facebook</a>)` : ""}.`,
     failed: `Posting didn't work: ${esc(st.error || "")}. Mitch has been emailed.`,
   }[st.status] || "";
+}
+
+const json = (o) => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+
+/**
+ * The page the email's link opens. With api=1 it answers the website's
+ * approval page (/studio/weekly-post) with the post as JSON instead; that
+ * page fetches it with no Google sign-in.
+ */
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  const t = p.t || "";
+  const st = loadState();
+  const name = st.tokens && st.tokens[t];
+  if (p.api) {
+    if (!name) return json({ ok: false, outOfDate: true });
+    const f = st.feed;
+    return json({
+      ok: true,
+      week: weekWords(f),
+      test: !!st.test,
+      status: st.status,
+      statusText: statusWords(st).replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">"),
+      fbLink: st.fb && st.fb.link || "",
+      open: ["asked", "rejected"].includes(st.status),
+      images: f.images,
+      caption: f.caption,
+      days: f.days,
+      usualPrice: f.usualPrice,
+      problems: f.problems || [],
+    });
+  }
+  const page = (body) => HtmlService.createHtmlOutput(pageHtml(body))
+    .setTitle("The Café weekly post")
+    .addMetaTag("viewport", "width=device-width, initial-scale=1");
+  if (!name) return page(`<h1>This link is out of date</h1><p>A newer email about the weekly post has gone out. Use the link in that one.</p>`);
+
+  const f = st.feed;
+  const status = statusWords(st);
 
   const days = f.days.map((d, i) => `
     <fieldset>
@@ -347,6 +392,7 @@ function doGet(e) {
     <h1>Lunch specials post, ${esc(weekWords(f))}${st.test ? " (TEST)" : ""}</h1>
     <p class="status">${status}</p>
     ${open ? checkBox(f.problems) : ""}
+    ${open && f.images.length > 1 ? `<label class="tick"><input type="checkbox" id="photos" checked> Post the food photos too (the second picture)</label>` : ""}
     ${open ? `<div class="actions">
       <button class="go" onclick="act('approve')">Post it</button>
       <button onclick="act('reject')">Don't post</button>
@@ -378,7 +424,8 @@ function doGet(e) {
 
 Post it anyway?")) return;
         busy(true, what === 'approve' ? 'Posting…' : 'Saving…');
-        google.script.run.withSuccessHandler(done).withFailureHandler((e) => busy(false, e.message))[what](T);
+        const ph = document.getElementById('photos');
+        google.script.run.withSuccessHandler(done).withFailureHandler((e) => busy(false, e.message))[what](T, { photos: ph ? ph.checked : true });
       }
       function sendFix(ev) {
         ev.preventDefault();
@@ -425,6 +472,26 @@ function pageHtml(body) {
 
 // ------------------------------------------------ the page's three buttons ---
 
+/**
+ * The website's approval page sends its buttons here: a text/plain body of
+ * { t, action: "approve" | "reject" | "fix", photos, days }. Text, not JSON,
+ * so the browser sends it straight (no preflight) and with no sign-in.
+ */
+function doPost(e) {
+  try {
+    const b = JSON.parse((e && e.postData && e.postData.contents) || "{}");
+    const t = String(b.t || "");
+    let message;
+    if (b.action === "approve") message = approve(t, { photos: b.photos !== false });
+    else if (b.action === "reject") message = reject(t);
+    else if (b.action === "fix") message = fix(t, b.days);
+    else throw new Error("Unknown button.");
+    return json({ ok: true, message });
+  } catch (err) {
+    return json({ ok: false, error: err && err.message ? err.message : String(err) });
+  }
+}
+
 function withToken(t, allowed) {
   const st = loadState();
   const name = st.tokens && st.tokens[t];
@@ -435,7 +502,7 @@ function withToken(t, allowed) {
   return { st, name };
 }
 
-function approve(t) {
+function approve(t, opts) {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
@@ -451,6 +518,11 @@ function approve(t) {
     if (s.postDay && s.postTime) {
       const when = at(dayBefore(st.week, s.postDay), s.postTime);
       if (when > new Date()) postAt = when.toISOString();
+    }
+    // Leave the second picture (the food photos) off, when asked.
+    if (opts && opts.photos === false && st.feed.images.length > 1) {
+      st.feed.images = st.feed.images.slice(0, 1);
+      st.noPhotos = true;
     }
     st.status = "approved";
     st.approvedBy = name;

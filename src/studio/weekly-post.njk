@@ -1,0 +1,194 @@
+---
+layout: layouts/base.njk
+title: "Weekly post — The Café Studio"
+description: "Approve the weekly specials post."
+pageCss: "/assets/css/studio/weekly-post.css"
+bodyClass: "wp-body"
+noSiteJs: true
+eleventyExcludeFromCollections: true
+headExtra: '<meta name="referrer" content="no-referrer">'
+
+# The approval page the Friday email links to (Mitch 2026-12-05), in place of
+# the Google Apps Script's own page, which breaks on a phone signed in to more
+# than one Google account (a Google bug for years). This page asks the script
+# (facebook/Code.gs: doGet with api=1, and doPost) for the post and sends the
+# buttons back to it with no cookies at all, so no Google account is involved.
+#
+# The link is /studio/weekly-post?t=<the email's token>&s=<the script's
+# deployment id>. Both come from the email, so the script's address is never
+# in this public repo; without a good token the script answers "out of date"
+# and the page does nothing. Not a board piece (no `studio` tag): never
+# exported, never archived.
+---
+<main class="wp" id="wp">
+  <h1 id="wp-title">Lunch specials post</h1>
+  <p id="wp-status" class="wp-status" role="status">Loading…</p>
+  <div id="wp-body" hidden>
+    <div id="wp-check" class="wp-check" hidden>
+      <p><strong>Check before posting:</strong></p>
+      <ul id="wp-problems"></ul>
+      <p>Fix something fills in what's missing. A day the cafe is closed: write the reason in its Closed box.</p>
+    </div>
+    <div id="wp-actions" hidden>
+      <label id="wp-photos-row" class="wp-tick" hidden><input type="checkbox" id="wp-photos" checked> Post the food photos too (the second picture)</label>
+      <div class="wp-buttons">
+        <button type="button" class="wp-go" data-act="approve">Post it</button>
+        <button type="button" data-act="reject">Don't post</button>
+        <button type="button" id="wp-fix-open">Fix something</button>
+      </div>
+    </div>
+    <p id="wp-msg" class="wp-msg" role="alert"></p>
+    <div id="wp-pics"></div>
+    <p id="wp-caption" class="wp-caption"></p>
+    <form id="wp-fix" hidden>
+      <h2>Fix something</h2>
+      <p>Change what's wrong and press Send the fix. It goes on the website and the kitchen board, the post is remade, and a new email comes in about 15 minutes.</p>
+      <div id="wp-days"></div>
+      <button type="submit" class="wp-go">Send the fix</button>
+    </form>
+  </div>
+</main>
+<script>
+{% raw %}
+(function () {
+  var q = new URLSearchParams(location.search);
+  var T = q.get("t") || "";
+  var S = q.get("s") || "";
+  var $ = function (id) { return document.getElementById(id); };
+  var status = $("wp-status");
+  var msg = $("wp-msg");
+  var data = null;
+
+  if (!T || !/^[A-Za-z0-9_-]{20,}$/.test(S)) {
+    status.textContent = "This page opens from the link in the weekly post email.";
+    return;
+  }
+  var API = "https://script.google.com/macros/s/" + S + "/exec";
+
+  // No cookies (credentials: "omit"), so whichever Google accounts the phone
+  // is signed in to can't get in the way.
+  function load() {
+    return fetch(API + "?api=1&t=" + encodeURIComponent(T) + "&n=" + Date.now(), { credentials: "omit", cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(show)
+      .catch(function () { status.textContent = "Couldn't reach the script. Check the signal and reload this page."; });
+  }
+  function send(body) {
+    body.t = T;
+    return fetch(API, {
+      method: "POST",
+      credentials: "omit",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(body),
+    }).then(function (r) { return r.json(); });
+  }
+
+  function show(d) {
+    if (!d.ok) {
+      $("wp-body").hidden = true;
+      $("wp-title").textContent = "This link is out of date";
+      status.textContent = "A newer email about the weekly post has gone out. Use the link in that one.";
+      return;
+    }
+    data = d;
+    $("wp-title").textContent = "Lunch specials post, " + d.week + (d.test ? " (TEST)" : "");
+    status.textContent = d.statusText;
+    if (d.fbLink) {
+      var a = document.createElement("a");
+      a.href = d.fbLink; a.textContent = " See it on Facebook.";
+      status.appendChild(a);
+    }
+    $("wp-body").hidden = false;
+    $("wp-actions").hidden = !d.open;
+    $("wp-photos-row").hidden = !(d.open && d.images.length > 1);
+    $("wp-check").hidden = !(d.open && d.problems.length);
+    var ul = $("wp-problems"); ul.textContent = "";
+    d.problems.forEach(function (p) { var li = document.createElement("li"); li.textContent = p; ul.appendChild(li); });
+
+    var pics = $("wp-pics"); pics.textContent = "";
+    d.images.forEach(function (img, i) {
+      var fig = document.createElement("figure");
+      var el = document.createElement("img");
+      el.src = img.png; el.alt = "Picture " + (i + 1);
+      fig.appendChild(el);
+      if (i > 0) { var c = document.createElement("figcaption"); c.textContent = "Picture " + (i + 1) + ": left off if the tick above is cleared"; fig.appendChild(c); }
+      pics.appendChild(fig);
+    });
+    $("wp-caption").textContent = d.caption;
+    buildFix(d);
+    if (!d.open) $("wp-fix").hidden = true;
+  }
+
+  function field(label, name, i, value, attrs) {
+    var l = document.createElement("label");
+    l.textContent = label;
+    var input = document.createElement("input");
+    input.name = name; input.dataset.i = i; input.value = value == null ? "" : value;
+    Object.keys(attrs || {}).forEach(function (k) { input.setAttribute(k, attrs[k]); });
+    l.appendChild(input);
+    return l;
+  }
+  function dayWords(date) {
+    return new Date(date + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
+  }
+  function buildFix(d) {
+    var box = $("wp-days"); box.textContent = "";
+    d.days.forEach(function (day, i) {
+      var fs = document.createElement("fieldset");
+      var lg = document.createElement("legend");
+      lg.textContent = dayWords(day.date) + (day.missing ? " (not filled in yet)" : "");
+      fs.appendChild(lg);
+      fs.appendChild(field("Plate", "special", i, day.special));
+      var tick = document.createElement("label"); tick.className = "wp-tick";
+      var cb = document.createElement("input"); cb.type = "checkbox"; cb.name = "anySide"; cb.dataset.i = i; cb.checked = !!day.anySide;
+      tick.appendChild(cb); tick.appendChild(document.createTextNode(" Choice of side"));
+      fs.appendChild(tick);
+      fs.appendChild(field("Sides, with commas between", "sides", i, (day.sides || []).join(", ")));
+      fs.appendChild(field("Soup", "soup", i, day.soup));
+      fs.appendChild(field("Price (blank = the usual $" + d.usualPrice + ")", "price", i, day.price || "", { inputmode: "decimal" }));
+      fs.appendChild(field("Closed? Say why, or leave blank", "closed", i, day.closed === true ? "Closed" : (day.closed || "")));
+      fs.appendChild(field("A line for the day (optional)", "message", i, day.message));
+      box.appendChild(fs);
+    });
+  }
+
+  function busy(on, text) {
+    document.querySelectorAll("#wp button").forEach(function (b) { b.disabled = on; });
+    msg.textContent = text || "";
+  }
+  function after(r) {
+    if (!r.ok) { busy(false, r.error); return; }
+    busy(false, r.message);
+    $("wp-fix").hidden = true;
+    load();
+  }
+  function failed() { busy(false, "Couldn't reach the script. Nothing may have happened: reload this page to see."); }
+
+  document.querySelectorAll("[data-act]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var what = b.dataset.act;
+      if (what === "reject" && !confirm("Don't post this week's specials?")) return;
+      if (what === "approve" && data.problems.length && !confirm(data.problems.join("\n") + "\n\nPost it anyway?")) return;
+      busy(true, what === "approve" ? "Posting… this can take a minute." : "Saving…");
+      send({ action: what, photos: $("wp-photos").checked }).then(after, failed);
+    });
+  });
+  $("wp-fix-open").addEventListener("click", function () {
+    $("wp-fix").hidden = false;
+    $("wp-fix").scrollIntoView();
+  });
+  $("wp-fix").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var out = data.days.map(function (d) { return { date: d.date }; });
+    document.querySelectorAll("#wp-fix input").forEach(function (el) {
+      var d = out[+el.dataset.i];
+      d[el.name] = el.type === "checkbox" ? el.checked : el.value;
+    });
+    busy(true, "Sending the fix…");
+    send({ action: "fix", days: out }).then(after, failed);
+  });
+
+  load();
+})();
+{% endraw %}
+</script>

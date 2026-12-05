@@ -3,7 +3,8 @@
 Every Friday afternoon, next week's lunch specials post (the same pictures and
 caption as `/studio/downloads/`) is emailed to the owners and Mitch. Any one of
 them opens the link on a phone and presses **Post it**, **Don't post** or
-**Fix something**. Post it puts it on the cafe's Facebook Page and Instagram,
+**Fix something**. When the post has two pictures, a tick on the page leaves
+the second one (the food photos) off this week (Mitch 2026-12-05). Post it puts it on the cafe's Facebook Page and Instagram,
 and edits last week's post to start "Outdated. Thank You". Nobody answers:
 nothing is posted. No kitchen PC and no AI involved (Mitch 2026-12-01).
 
@@ -17,9 +18,10 @@ The only things people do:
 
 | Part | Where | What it does |
 |---|---|---|
-| The post as data | `src/fb-weekly-feed.njk` → `/studio/fb-weekly.json` (built by `src/_lib/weekly-feed.js`) | Next week's pictures, caption and days, from the same pieces as `/studio/downloads/`. Three open days or fewer: the one combined picture; otherwise the specials picture alone (the food photos picture only by hand, Mitch 2026-12-05) |
+| The post as data | `src/fb-weekly-feed.njk` → `/studio/fb-weekly.json` (built by `src/_lib/weekly-feed.js`) | Next week's pictures, caption and days, from the same pieces as `/studio/downloads/`. Three open days or fewer: the one combined picture; otherwise the specials picture, plus the photos picture when a plate has a photo |
 | JPEG copies | `studioJpeg: true` on the three weekly pieces, `scripts/export-studio.js` | Instagram takes JPEG only; Facebook gets the PNG |
-| The approval script | `facebook/Code.gs`, pasted into a Google Apps Script under the cafe's Google account | Checks the website every 10 minutes, sends the email, shows the page, posts to Facebook and Instagram |
+| The approval script | `facebook/Code.gs`, pasted into a Google Apps Script under the cafe's Google account | Checks the website every 10 minutes, sends the email, answers the approval page, posts to Facebook and Instagram |
+| The approval page | `src/studio/weekly-post.njk` → `/studio/weekly-post` | What the email's link opens. It asks the script for the post and sends the buttons back to it with no Google sign-in, because Google's own script page breaks on a phone signed in to more than one Google account (Mitch 2026-12-05). The link carries the token and the script's deployment id, so neither is in this repo |
 | Fix something | `.github/workflows/specials-fix.yml` → `scripts/specials-from-board.js --fix` | Puts the corrected days into `specials.json` on `main` and deploys. The fix reaches the kitchen board too (it keeps each day's `boardSavedAt`) |
 
 The script's settings and keys live in its **Script properties**, never in
@@ -157,11 +159,13 @@ script), at **script.google.com**:
    | `CLEAN_AFTER_DAYS` | `7` | Days before the script trashes a week's emails in the cafe's Gmail. `0`: never |
    | `FEED_URL` | `https://lvcafetogo.com/studio/fb-weekly.json` | |
    | `GITHUB_REPO` | `MitchDizzle/TheCafeSite` | |
+   | `PAGE_URL` | `https://lvcafetogo.com/studio/weekly-post` | Where the email's link goes. `none`: the script's own page instead (it breaks with several Google accounts signed in; open it in a private tab) |
    | `GRAPH_VERSION` | `v23.0` | Meta's API version. Meta retires each one after about two years; if the script starts saying the version is too old, set the newest from developers.facebook.com/docs/graph-api/changelog |
 
    `STATE` appears by itself: it's the script's memory of the week. Leave it.
 3. **Deploy > New deployment** > type **Web app**: Execute as **Me**, Who has
-   access **Anyone**. Deploy. Google asks to authorize (one of the permissions is Gmail: that's for the clean-up, which only trashes this script's own weekly emails): Review permissions >
+   access **Anyone** (not "Anyone with a Google account": the approval page
+   reaches the script signed out). Deploy. Google asks to authorize (one of the permissions is Gmail: that's for the clean-up, which only trashes this script's own weekly emails): Review permissions >
    the cafe account > Advanced > Go to Cafe weekly post > Allow (it's the
    cafe's own script, so Google calls it unverified). Copy the **Web app URL**
    into the `WEB_APP_URL` property.

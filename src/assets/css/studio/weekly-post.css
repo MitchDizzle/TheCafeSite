@@ -1,0 +1,66 @@
+/* /studio/weekly-post — the approval page the Friday email links to.
+   A phone page: big buttons, one column. Red is only on the buttons. */
+
+.wp-body { background: #FAF7F2; color: #22323A; margin: 0; }
+.wp {
+  font-family: "Lato", Arial, sans-serif;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 16px;
+  font-size: 17px;
+  line-height: 1.45;
+}
+.wp h1, .wp h2 { font-family: "Playfair Display", Georgia, serif; color: #1F4552; line-height: 1.2; }
+.wp h1 { font-size: 1.5rem; margin: 0.5rem 0; }
+.wp h2 { font-size: 1.3rem; }
+.wp-status { font-weight: bold; }
+.wp-status a { color: #A02F26; }
+
+.wp-check {
+  background: #FFF4CC;
+  border: 2px solid #1F4552;
+  border-radius: 8px;
+  padding: 4px 14px;
+  margin: 12px 0;
+}
+.wp-check ul { margin: 4px 0; padding-left: 20px; }
+
+.wp-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.wp button {
+  font: inherit;
+  font-size: 18px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 2px solid #2C5E70;
+  background: #fff;
+  color: #1F4552;
+  cursor: pointer;
+}
+.wp button.wp-go { background: #C0392F; border-color: #C0392F; color: #fff; font-weight: bold; }
+.wp button:disabled { opacity: 0.5; }
+
+.wp-tick { display: flex; align-items: center; gap: 10px; margin: 10px 0; font-size: 17px; }
+.wp-tick input { width: 24px; height: 24px; flex: none; margin: 0; }
+
+.wp-msg { font-weight: bold; color: #1F4552; }
+.wp-msg:empty { display: none; }
+
+.wp figure { margin: 12px 0; }
+.wp figure img { width: 100%; border-radius: 8px; display: block; }
+.wp figcaption { font-size: 14px; color: #555; margin-top: 4px; }
+.wp-caption { white-space: pre-wrap; background: #fff; padding: 12px; border-radius: 8px; }
+
+.wp fieldset { border: 1px solid #ccc; border-radius: 8px; margin: 12px 0; background: #fff; }
+.wp legend { font-weight: bold; }
+.wp label:not(.wp-tick) { display: block; margin: 8px 0; font-size: 15px; }
+.wp label:not(.wp-tick) input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 17px;
+  padding: 8px;
+  margin-top: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
