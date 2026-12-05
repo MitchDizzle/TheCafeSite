@@ -17,7 +17,7 @@ The only things people do:
 
 | Part | Where | What it does |
 |---|---|---|
-| The post as data | `src/fb-weekly-feed.njk` → `/studio/fb-weekly.json` (built by `src/_lib/weekly-feed.js`) | Next week's pictures, caption and days, from the same pieces as `/studio/downloads/`. Three open days or fewer: the one combined picture; otherwise the specials picture, plus the photos picture when a plate has a photo |
+| The post as data | `src/fb-weekly-feed.njk` → `/studio/fb-weekly.json` (built by `src/_lib/weekly-feed.js`) | Next week's pictures, caption and days, from the same pieces as `/studio/downloads/`. Three open days or fewer: the one combined picture; otherwise the specials picture alone (the food photos picture only by hand, Mitch 2026-12-05) |
 | JPEG copies | `studioJpeg: true` on the three weekly pieces, `scripts/export-studio.js` | Instagram takes JPEG only; Facebook gets the PNG |
 | The approval script | `facebook/Code.gs`, pasted into a Google Apps Script under the cafe's Google account | Checks the website every 10 minutes, sends the email, shows the page, posts to Facebook and Instagram |
 | Fix something | `.github/workflows/specials-fix.yml` → `scripts/specials-from-board.js --fix` | Puts the corrected days into `specials.json` on `main` and deploys. The fix reaches the kitchen board too (it keeps each day's `boardSavedAt`) |
