@@ -267,8 +267,9 @@
       "date": "2026-12-08",
       "soup": "Ham & Beans",
       "special": "Spaghetti & Meatballs",
-      "anySide": true,
-      "defaultSide": "Tossed Salad",
+      "sides": [
+        "Dinner Salad"
+      ],
       "boardSavedAt": "2026-12-02T18:37:31.595Z"
     },
     {
