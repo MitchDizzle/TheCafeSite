@@ -12,88 +12,7 @@
                 {%- endfor %}
             </g>
         </symbol>
-        <symbol id="pd-leaf-holly" viewBox="0 -24 100 48">
-            <path d="M0 0 Q14 -6 22 -17 Q35 -10 48 -21 Q61 -9 74 -16 Q90 -5 100 0 Q90 5 74 16 Q61 9 48 21 Q35 10 22 17 Q14 6 0 0Z" fill="#3E8E5A" stroke="#A9D8B8" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M4 0 H92" stroke="#2A6A42" stroke-width="2.5"/>
-        </symbol>
-        <symbol id="pd-holly" viewBox="0 0 240 170">
-            <use href="#pd-leaf-holly" x="0" y="0" width="120" height="58" transform="translate(150 70) rotate(200) translate(0 -29)"/>
-            <use href="#pd-leaf-holly" x="0" y="0" width="120" height="58" transform="translate(150 70) rotate(140) translate(0 -29)"/>
-            <use href="#pd-leaf-holly" x="0" y="0" width="100" height="48" transform="translate(150 70) rotate(255) translate(0 -24)"/>
-            {%- for b in [[150,70],[170,62],[160,88]] %}
-            <circle cx="{{ b[0] }}" cy="{{ b[1] }}" r="12" fill="#C0392F" stroke="#7E1F18" stroke-width="1.5"/>
-            <circle cx="{{ b[0] - 4 }}" cy="{{ b[1] - 4 }}" r="3.5" fill="#FAF7F2" opacity=".7"/>
-            {%- endfor %}
-        </symbol>
-        <symbol id="pd-swag" viewBox="0 0 1080 60">
-            {%- set d = "M0 2 Q90 50 180 2 Q270 50 360 2 Q450 50 540 2 Q630 50 720 2 Q810 50 900 2 Q990 50 1080 2" %}
-            <path d="{{ d }}" fill="none" stroke="#24603F" stroke-width="22" stroke-linecap="round"/>
-            <path d="{{ d }}" fill="none" stroke="#173F2A" stroke-width="22" stroke-dasharray="3 7"/>
-            <path d="{{ d }}" fill="none" stroke="#4FA36E" stroke-width="6" stroke-dasharray="2 10"/>
-        </symbol>
-        {#- The tree, in tiers: bare boughs first, then what each week adds. -#}
-        <symbol id="pd-boughs" viewBox="0 0 200 280">
-            <rect x="89" y="228" width="22" height="30" fill="#6B4226"/>
-            <polygon points="100,120 26,236 174,236" fill="#24603F"/>
-            <polygon points="100,120 100,236 174,236" fill="#1D5236"/>
-            <polygon points="100,80 40,176 160,176" fill="#2F7A52"/>
-            <polygon points="100,80 100,176 160,176" fill="#276A46"/>
-            <polygon points="100,44 56,116 144,116" fill="#3A8C5E"/>
-            <polygon points="100,44 100,116 144,116" fill="#317B52"/>
-        </symbol>
-        {#- Going up (the week before): a string of lights half on, a few
-            ornaments, the box of the rest at its foot. -#}
-        <symbol id="pd-tree-up" viewBox="0 0 200 280">
-            <use href="#pd-boughs" width="200" height="280"/>
-            <path d="M62 112 Q100 128 140 106 M48 168 Q100 186 150 162" fill="none" stroke="#E8C872" stroke-width="3"/>
-            {%- for b in [[74,118,"#E0473B"],[100,123,"#E8C872"],[126,114,"#8ED9D4"],[64,174,"#FAF7F2"],[90,180,"#E0473B"]] %}
-            <circle cx="{{ b[0] }}" cy="{{ b[1] }}" r="5" fill="{{ b[2] }}"/>
-            {%- endfor %}
-            <circle cx="116" cy="150" r="9" fill="#C0392F"/>
-            <circle cx="72" cy="206" r="9" fill="#E8C872"/>
-            {#- the box, ornaments peeking out, the star waiting on top of it -#}
-            <rect x="122" y="236" width="64" height="38" rx="3" fill="#B8642B"/>
-            <rect x="122" y="236" width="64" height="9" fill="#8E4A20"/>
-            <circle cx="138" cy="234" r="9" fill="#8ED9D4"/>
-            <circle cx="158" cy="232" r="10" fill="#C0392F"/>
-            <circle cx="176" cy="235" r="8" fill="#E8C872"/>
-            <path d="M154 210 l4 9 10 1 -8 6 3 10 -9 -6 -9 6 3 -10 -8 -6 10 -1z" fill="#E8C872"/>
-        </symbol>
-        {#- Christmas week: lit up, trimmed, presents under it and Santa on top. -#}
-        <symbol id="pd-tree" viewBox="0 0 200 280">
-            <use href="#pd-boughs" width="200" height="280"/>
-            <path d="M64 104 Q100 122 136 100 M50 160 Q100 182 152 154 M36 222 Q100 244 166 216" fill="none" stroke="#E8C872" stroke-width="3.5"/>
-            {%- for b in [[70,108,"#E0473B"],[88,114,"#8ED9D4"],[108,114,"#FAF7F2"],[126,106,"#E0473B"],[58,164,"#E8C872"],[78,172,"#E0473B"],[100,174,"#8ED9D4"],[122,170,"#FAF7F2"],[142,160,"#E0473B"],[44,224,"#8ED9D4"],[66,232,"#E0473B"],[90,236,"#FAF7F2"],[114,234,"#E8C872"],[138,228,"#E0473B"],[158,220,"#8ED9D4"]] %}
-            <circle cx="{{ b[0] }}" cy="{{ b[1] }}" r="9" fill="{{ b[2] }}" opacity=".3"/>
-            <circle cx="{{ b[0] }}" cy="{{ b[1] }}" r="4.5" fill="{{ b[2] }}"/>
-            {%- endfor %}
-            {%- for o in [[100,92,"#C0392F"],[78,140,"#E8C872"],[124,136,"#8ED9D4"],[100,152,"#FAF7F2"],[60,198,"#C0392F"],[96,206,"#E8C872"],[136,196,"#C0392F"]] %}
-            <circle cx="{{ o[0] }}" cy="{{ o[1] }}" r="8" fill="{{ o[2] }}"/>
-            <circle cx="{{ o[0] - 2.5 }}" cy="{{ o[1] - 2.5 }}" r="2.2" fill="#FFFFFF" opacity=".6"/>
-            {%- endfor %}
-            {#- presents: [x, y, w, h, paper, ribbon] -#}
-            {%- for p in [[8,234,54,42,"#C0392F","#E8C872"],[58,248,46,28,"#E8C872","#C0392F"],[128,240,40,36,"#8ED9D4","#C0392F"],[160,252,36,24,"#FAF7F2","#2F7A52"]] %}
-            <rect x="{{ p[0] }}" y="{{ p[1] }}" width="{{ p[2] }}" height="{{ p[3] }}" rx="2" fill="{{ p[4] }}"/>
-            <rect x="{{ p[0] + p[2] / 2 - 3 }}" y="{{ p[1] }}" width="6" height="{{ p[3] }}" fill="{{ p[5] }}"/>
-            <rect x="{{ p[0] }}" y="{{ p[1] + p[3] / 2 - 3 }}" width="{{ p[2] }}" height="6" fill="{{ p[5] }}"/>
-            <path d="M{{ p[0] + p[2] / 2 }} {{ p[1] }} q-12 -12 -14 0z M{{ p[0] + p[2] / 2 }} {{ p[1] }} q12 -12 14 0z" fill="none" stroke="{{ p[5] }}" stroke-width="3"/>
-            {%- endfor %}
-            {#- Santa on top: a hat, a round face, a beard. -#}
-            <path d="M84 24 Q98 -8 120 10 L114 22 Z" fill="#C0392F"/>
-            <circle cx="121" cy="10" r="5" fill="#FAF7F2"/>
-            <rect x="81" y="21" width="38" height="8" rx="4" fill="#FAF7F2"/>
-            <circle cx="100" cy="36" r="10" fill="#F2C9A0"/>
-            <path d="M88 36 Q88 60 100 62 Q112 60 112 36 Q106 46 100 44 Q94 46 88 36Z" fill="#FAF7F2"/>
-            <circle cx="96" cy="34" r="1.6" fill="#22323A"/>
-            <circle cx="104" cy="34" r="1.6" fill="#22323A"/>
-            <circle cx="100" cy="39" r="2.4" fill="#E08A7A"/>
-        </symbol>
-        <symbol id="pd-stocking" viewBox="0 0 70 110">
-            <path d="M18 22 H52 V66 C52 86 40 98 22 98 H12 C0 98 -2 82 10 78 L18 74 Z" fill="currentColor"/>
-            <path d="M18 50 H52 M18 62 H52" stroke="#FAF7F2" stroke-width="4" opacity=".55"/>
-            <rect x="14" y="6" width="42" height="20" rx="5" fill="#FAF7F2"/>
-            <path d="M50 6 Q56 -4 62 6" fill="none" stroke="#E8C872" stroke-width="2.5"/>
-        </symbol>
+        {% include "partials/studio/post-art-christmas.njk" %}
         <symbol id="pd-star" viewBox="-50 -50 100 100">
             <path d="M0 -50C5 -5 5 -5 50 0C5 5 5 5 0 50C-5 5 -5 5 -50 0C-5 -5 -5 -5 0 -50Z" fill="currentColor"/>
         </symbol>
@@ -113,6 +32,24 @@
     </defs>
 </svg>
 <script>
+/* A long week can run past the bottom of the post (sides on two lines push
+   the footer off): shrink the rows a step at a time (--fit, used by
+   fb-weekly-specials.css) until the footer is in, never under 0.92 (24px
+   sides). Once the fonts are in, so the measure is the real one. */
+(function () {
+    function fit() {
+        var c = document.querySelector('.wpost'), f = c && c.querySelector('.wpost-foot');
+        if (!f) return;
+        var k = 1;
+        c.style.setProperty('--fit', k);
+        while (k > 0.92 && f.getBoundingClientRect().bottom > c.getBoundingClientRect().bottom + 0.5) {
+            k = Math.round((k - 0.01) * 100) / 100;
+            c.style.setProperty('--fit', k);
+        }
+    }
+    window.postFit = fit;
+    document.addEventListener('DOMContentLoaded', function () { (document.fonts ? document.fonts.ready : Promise.resolve()).then(fit); });
+}());
 /* ?theme=<name>: wear another look, to try it (postThemes.json). */
 (function () {
     var want = new URLSearchParams(location.search).get('theme');
@@ -128,6 +65,7 @@
         if (t.layout === 'left') c.classList.add('wpost--left');
         c.setAttribute('style', Object.keys(t.vars || {}).map(function (k) { return '--th-' + k + ': ' + t.vars[k]; }).join('; '));
         c.setAttribute('data-theme', want);
+        if (window.postFit) (document.fonts ? document.fonts.ready : Promise.resolve()).then(window.postFit);
     });
 }());
 </script>

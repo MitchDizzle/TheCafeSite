@@ -23,7 +23,7 @@
     border-bottom-color: var(--th-stripe, var(--accent));
 }
 
-.wpost .wpost-head > :not(.post-decor) {
+.wpost .wpost-head > :not(.post-decor):not(.post-bar) {
     position: relative;
     z-index: 1;
 }
@@ -88,6 +88,48 @@
 .th-tree .post-decor > [data-d="tree"],
 .th-stockings .post-decor > [data-d="stockings"] { display: block; }
 
+/* Stockings are filled on Christmas week, with the finished tree. */
+.pd-stk-fill { display: none; }
+.th-tree .pd-stk-fill { display: inline; }
+
+/* ── Lights on the red bar ────────────────────────────────── */
+
+.post-bar {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    /* The top of the bar: the band's border is just below its padding box. */
+    top: 100%;
+    height: 46px;
+    z-index: 3;
+    pointer-events: none;
+}
+.th-barlights .post-bar { display: block; }
+.post-bar svg { display: block; overflow: visible; }
+
+/* Room under the bar for the bulbs to hang into. */
+.th-barlights .wpost-head + * { margin-top: 18px; }
+
+/* The first week only a few. */
+.th-barlights-few .pd-bulb:not(:nth-of-type(3n+2)) { display: none; }
+
+/* With the tree up, the holly moves to the lower right corner (the tree has
+   the left, the stockings the top right) and stays. */
+.th-tree-up .pd-holly--l,
+.th-tree .pd-holly--l { display: none; }
+.th-tree-up .pd-holly--r,
+.th-tree .pd-holly--r {
+    top: auto;
+    bottom: -26px;
+    right: -14px;
+    width: 170px;
+    height: 120px;
+}
+
+/* Some flakes a touch out of focus, for depth. */
+[data-d="snow"] > :nth-child(3n) { filter: blur(1.2px); }
+
 .pd-flake,
 .pd-star,
 .pd-leaf,
@@ -109,10 +151,10 @@
 
 .pd-swag {
     position: absolute;
-    top: -2px;
+    top: 0;
     left: 0;
     width: 100%;
-    height: 60px;
+    height: 70px;
 }
 
 .pd-orn {
@@ -149,7 +191,7 @@
     position: absolute;
     left: 22px;
     bottom: 0;
-    height: calc(100% - 34px);
+    height: calc(100% - 30px);
     aspect-ratio: 200 / 280;
 }
 
@@ -162,4 +204,5 @@
 
 /* Snow with the tree and stockings: the flakes that would land on them stay out. */
 .th-tree-up [data-d="snow"] > :is(:nth-child(2), :nth-child(4), :nth-child(6)),
-.th-stockings [data-d="snow"] > :is(:nth-child(7), :nth-child(8), :nth-child(11)) { display: none; }
+.th-tree [data-d="snow"] > :is(:nth-child(2), :nth-child(4), :nth-child(6)),
+.th-stockings [data-d="snow"] > :is(:nth-child(7), :nth-child(8), :nth-child(10), :nth-child(11), :nth-child(12)) { display: none; }

@@ -12,6 +12,11 @@
    only where it is read against cream — day names, column labels. Red TEXT
    never goes on teal (1.3:1); the stripe under the masthead is a plain
    rule, not text, so it may border it.
+
+   --fit: a long week (sides on two lines) can be taller than the post. The
+   script in partials/studio/post-theme-defs.njk then sets --fit a little
+   under 1, shrinking the rows' type and spacing until the footer is back in
+   (it was cut off on 2026-12-07's post). Without it, 1.
    ============================================================ */
 
 .wk {
@@ -149,7 +154,7 @@
     grid-template-columns: var(--day-w) 1fr var(--soup-w);
     column-gap: var(--col-gap);
     align-items: baseline;
-    padding: 9px 0;
+    padding: calc(9px * var(--fit, 1)) 0;
     border-bottom: 1px solid rgba(var(--text-dark-rgb), 0.14);
 }
 
@@ -158,7 +163,7 @@
 }
 
 .wk-dayname {
-    font-size: 42px;
+    font-size: calc(42px * var(--fit, 1));
     line-height: 1.12;
     color: var(--accent);
 }
@@ -168,7 +173,7 @@
 }
 
 .wk-special {
-    font-size: 40px;
+    font-size: calc(40px * var(--fit, 1));
     line-height: 1.12;
     color: var(--teal-dark);
 }
@@ -180,7 +185,8 @@
 }
 
 .wk-sides {
-    font-size: 26px;
+    /* Never under 24px (--fit stops at 0.92). */
+    font-size: calc(26px * var(--fit, 1));
     line-height: 1.3;
     margin-top: 4px;
 }

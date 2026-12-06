@@ -24,13 +24,13 @@
 
     {#- Garland: an evergreen swag across the top, in scallops. -#}
     <div data-d="garland">
-        <svg class="pd-swag" viewBox="0 0 1080 60"><use href="#pd-swag"/></svg>
+        <svg class="pd-swag" viewBox="0 0 1080 70"><use href="#pd-swag"/></svg>
     </div>
 
     {#- Lights: bulbs along the same scallops (y = 6 + 96t(1 - t) across each
         180px scallop), red, gold, mint and cream in turn. -#}
     <div data-d="lights">
-        <svg class="pd-swag" viewBox="0 0 1080 60">
+        <svg class="pd-swag" viewBox="0 0 1080 70">
             <path d="M0 6 Q90 54 180 6 Q270 54 360 6 Q450 54 540 6 Q630 54 720 6 Q810 54 900 6 Q990 54 1080 6" fill="none" stroke="#0B1A13" stroke-width="2.5"/>
             {%- set cols = ["#E0473B", "#E8C872", "#8ED9D4", "#FAF7F2"] %}
             {#- A list, not range(): the pieces have a `range` of their own (the dates). -#}
@@ -80,7 +80,7 @@
     </div>
 
     {#- A Christmas tree in the lower left corner: going up the week before,
-        all done (presents, Santa on top) the week of. -#}
+        all done (presents under it, the star on top) the week of. -#}
     <div data-d="tree-up">
         <svg class="pd-tree" viewBox="0 0 200 280"><use href="#pd-tree-up" width="200" height="280"/></svg>
     </div>
@@ -88,12 +88,14 @@
         <svg class="pd-tree" viewBox="0 0 200 280"><use href="#pd-tree" width="200" height="280"/></svg>
     </div>
 
-    {#- Stockings hung down the right side. [left %, string px, colour] -#}
+    {#- Stockings hung down the right side, filled on Christmas week (with
+        the finished tree). [left %, string px, colour] -#}
     <div data-d="stockings">
-        {%- for k in [[80,10,"#C0392F"],[88,34,"#2F7A52"],[96,16,"#C0392F"]] %}
-        <svg class="pd-stocking" style="left:{{ k[0] }}%;height:{{ (110 + k[1]) * 64 / 70 }}px" viewBox="0 {{ 0 - k[1] }} 70 {{ 110 + k[1] }}">
-            <line x1="40" y1="{{ 0 - k[1] }}" x2="40" y2="6" stroke="#E8C872" stroke-width="2"/>
-            <use href="#pd-stocking" width="70" height="110" style="color:{{ k[2] }}"/>
+        {%- for k in [[80,10,"red"],[88,34,"green"],[96,16,"red"]] %}
+        <svg class="pd-stocking" style="left:{{ k[0] }}%;height:{{ (140 + k[1]) * 64 / 70 }}px" viewBox="0 {{ -30 - k[1] }} 70 {{ 140 + k[1] }}">
+            <line x1="56" y1="{{ -30 - k[1] }}" x2="56" y2="0" stroke="#E8C872" stroke-width="2"/>
+            <use class="pd-stk-fill" href="#pd-stk-fill" y="-40" width="70" height="150"/>
+            <use href="#pd-stk-{{ k[2] }}" width="70" height="110"/>
         </svg>
         {%- endfor %}
     </div>
@@ -103,4 +105,23 @@
         <svg class="pd-cup" viewBox="0 0 140 150"><use href="#pd-cup"/></svg>
     </div>
 
+</div>
+
+{#- Lights hanging from the red bar under the top band (Mitch 2026-12-05):
+    outside .post-decor, which clips to the band. A wire along the bar,
+    sagging a little between sockets, a bulb hanging from each. -#}
+<div class="post-bar" aria-hidden="true">
+    <svg viewBox="0 0 1080 46" width="1080" height="46">
+        <path d="M-10 4{% for i in [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18] %} Q{{ i * 60 }} 10 {{ i * 60 + 30 }} 4{% endfor %}" fill="none" stroke="#1C3326" stroke-width="2.2"/>
+        {%- set cols = ["r", "y", "g", "b"] %}
+        {%- for i in [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17] %}
+        {%- set x = 30 + i * 60 %}
+        <g class="pd-bulb" transform="translate({{ x }} 4) rotate({{ [-8, 5, -3, 9, -6, 3][i % 6] }})">
+            <circle cy="22" r="19" fill="url(#pd-glow-{{ cols[i % 4] }})"/>
+            <rect x="-3.5" y="0" width="7" height="8" rx="1.5" fill="#1C3326"/>
+            <path d="M0 7 C-7 10 -8 22 0 30 C8 22 7 10 0 7Z" fill="url(#pd-ball-{{ cols[i % 4] }})"/>
+            <ellipse cx="-2.2" cy="14" rx="1.4" ry="3" fill="#FFFFFF" opacity=".75"/>
+        </g>
+        {%- endfor %}
+    </svg>
 </div>
