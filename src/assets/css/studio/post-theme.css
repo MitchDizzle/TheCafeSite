@@ -1,0 +1,141 @@
+/* ============================================================
+   The weekly post's look for the week (Mitch 2026-12-05): the colours of
+   its bands, the layout of its top band and its decorations. Worn by
+   fb-weekly-specials, fb-weekly-photos and fb-weekly-combo, which mark
+   their parts .wpost, .wpost-head, .wpost-range and .wpost-foot.
+   The looks are src/_data/postThemes.json; each colour comes in as a
+   --th-* property on the canvas, and with none the post is the plain one.
+
+   The kitchen board draws fb-weekly-specials without this sheet, so its
+   copy is always the plain look.
+
+   Same rules as every post: cream words on dark bands, red words only on
+   the light body. Decorations stay in the top band, behind its words.
+   ============================================================ */
+
+.wpost.wpost {
+    background: var(--th-body, var(--cream));
+}
+
+.wpost .wpost-head {
+    position: relative;
+    background: var(--th-head, linear-gradient(135deg, var(--teal-dark) 0%, var(--teal) 55%, #3C7183 100%));
+    border-bottom-color: var(--th-stripe, var(--accent));
+}
+
+.wpost .wpost-head > :not(.post-decor) {
+    position: relative;
+    z-index: 1;
+}
+
+.wpost .wpost-range {
+    color: var(--th-range, var(--mint));
+}
+
+.wpost .wpost-foot {
+    background: var(--th-foot, var(--teal-dark));
+}
+
+/* ── Layout: the wordmark left, the words right ───────────── */
+
+.wpost--left .wpost-head {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 48px;
+    align-items: center;
+    text-align: right;
+    padding-left: 70px;
+    padding-right: 70px;
+}
+
+.wpost--left .wpost-head > .wordmark {
+    grid-row: 1 / span 2;
+}
+
+.wpost--left .wpost-head > .wpost-kicker {
+    align-self: end;
+    margin-top: 0;
+}
+
+.wpost--left .wpost-head > .wpost-range {
+    align-self: start;
+    /* .p-label's tracking trails the last letter: pulled back to the edge. */
+    text-indent: 0;
+    margin-right: -0.18em;
+}
+
+/* ── Decorations ──────────────────────────────────────────── */
+
+.post-decor {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.post-decor > [data-d] { display: none; }
+
+.th-snow .post-decor > [data-d="snow"],
+.th-holly .post-decor > [data-d="holly"],
+.th-garland .post-decor > [data-d="garland"],
+.th-lights .post-decor > [data-d="lights"],
+.th-ornaments .post-decor > [data-d="ornaments"],
+.th-stars .post-decor > [data-d="stars"],
+.th-confetti .post-decor > [data-d="confetti"],
+.th-leaves .post-decor > [data-d="leaves"],
+.th-steam .post-decor > [data-d="steam"] { display: block; }
+
+.pd-flake,
+.pd-star,
+.pd-leaf,
+.pd-bit {
+    position: absolute;
+}
+
+.pd-star { transform: translate(-50%, -50%); }
+
+.pd-holly {
+    position: absolute;
+    top: -14px;
+    width: 230px;
+    height: 163px;
+}
+
+.pd-holly--l { left: -18px; }
+.pd-holly--r { right: -18px; transform: scaleX(-1); }
+
+.pd-swag {
+    position: absolute;
+    top: -2px;
+    left: 0;
+    width: 100%;
+    height: 60px;
+}
+
+.pd-orn {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+}
+
+/* With the swag across the top, the ornaments hang from it. */
+.th-garland .pd-orn { top: 14px; }
+
+.pd-cup {
+    position: absolute;
+    right: 34px;
+    bottom: 12px;
+    width: 96px;
+    height: 103px;
+}
+
+/* In the left layout the words are on the right: the flakes there that
+   would sit behind them stay out. */
+.wpost--left [data-d="snow"] > :nth-child(8),
+.wpost--left [data-d="snow"] > :nth-child(9),
+.wpost--left [data-d="snow"] > :nth-child(11) { display: none; }
+
+/* The combo post's stand-in tile for a plate with no photo wears the band. */
+.wpost .wc-photo--none {
+    background: var(--th-head, linear-gradient(135deg, var(--teal-dark) 0%, var(--teal) 100%));
+}

@@ -41,14 +41,18 @@ studioOrder: 24
 {%- set range = first + " – " + last %}
 {%- endif %}
 {%- set closedDays = days | selectattr("closed") %}
-<div class="canvas wc">
+{#- The week's look (postThemes.json): colours, layout, decorations. -#}
+{%- set theme = week[0].date | postTheme(postThemes) %}
+{% include "partials/studio/post-theme-defs.njk" %}
+<div class="canvas wc wpost{% if theme.layout == "left" %} wpost--left{% endif %}{% for d in theme.decor %} th-{{ d }}{% endfor %}" style="{{ theme.style }}" data-theme="{{ theme.id }}">
 
-    <header class="wc-head">
+    <header class="wc-head wpost-head">
+        {% include "partials/studio/post-decor.njk" %}
         <div class="wordmark wordmark--light wordmark--hero wc-wordmark">
             {% inlineSvg "/assets/thecafe.svg", "", site.name %}
         </div>
-        <p class="p-display-italic wc-kicker">Lunch Specials</p>
-        <p class="p-label wc-range">{{ range }} &middot; {{ site.address.locality }}, {{ site.address.region }}</p>
+        <p class="p-display-italic wc-kicker wpost-kicker">Lunch Specials</p>
+        <p class="p-label wc-range wpost-range">{{ range }} &middot; {{ site.address.locality }}, {{ site.address.region }}</p>
     </header>
 
     <div class="wc-body">
@@ -106,7 +110,7 @@ studioOrder: 24
         {%- endif %}
     </div>
 
-    <footer class="wc-foot">
+    <footer class="wc-foot wpost-foot">
         <p class="p-display wc-foot-call">{{ site.phone }} <span class="dot">&middot;</span> {{ site.social.website }}</p>
         <p class="p-body wc-foot-line">{{ site.opening.hoursDays }}, {{ site.opening.opens.time }}{{ site.opening.opens.meridiem }} &ndash; {{ site.opening.closes.time }}{{ site.opening.closes.meridiem }} &middot; {{ site.address.street }}, {{ site.address.locality }}, {{ site.address.region }}</p>
     </footer>

@@ -24,6 +24,7 @@
 const crypto = require("crypto");
 const { latestWeek, withClosed, workWeek } = require("./specials-caption.js");
 const { unknownWords, wordLine, dayText } = require("./spelling.js");
+const { postTheme } = require("./post-theme.js");
 
 // The fields of a day that the approval page's Fix something form shows and
 // sends back (scripts/specials-from-board.js --fix puts them in the file).
@@ -72,8 +73,12 @@ function weeklyFeed(studio, specials, site) {
   if (!pieces.length) problems.push("The post's picture didn't build.");
   if (!caption.trim()) problems.push("The post's caption is empty.");
 
+  // The week's look (postThemes.json), as the pieces work it out. In the
+  // hash only when it isn't the plain one, so the weeks posted before looks
+  // existed keep the hash they were approved with.
+  const look = postTheme(week[0].date, pieces[0] && pieces[0].data.postThemes);
   const hash = crypto.createHash("sha1")
-    .update(JSON.stringify({ slugs, caption, days }))
+    .update(JSON.stringify({ slugs, caption, days, ...(look.id !== "classic" ? { theme: look.id } : {}) }))
     .digest("hex").slice(0, 12);
 
   // `?v=` so Facebook and Instagram, which fetch the picture by its address,
@@ -92,6 +97,7 @@ function weeklyFeed(studio, specials, site) {
     caption,
     days,
     problems,
+    theme: { id: look.id, name: look.name },
     hash,
   };
 }

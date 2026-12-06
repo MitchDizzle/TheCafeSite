@@ -1,0 +1,70 @@
+{#- Once per weekly post, before its canvas: the look's stylesheet, the
+    decorations' shapes (post-decor.njk draws them), and ?theme=<name> for
+    trying another look in the browser (npm start; the export never passes
+    one). Needs `theme` (the postTheme filter). -#}
+<link rel="stylesheet" href="{{ '/assets/css/studio/post-theme.css' | bust }}">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+        <symbol id="pd-flake" viewBox="-50 -50 100 100">
+            <g fill="none" stroke="#FAF7F2" stroke-width="6" stroke-linecap="round">
+                {%- for a in [0, 60, 120, 180, 240, 300] %}
+                <path transform="rotate({{ a }})" d="M0 0V-44M0 -27l-12 -11M0 -27l12 -11M0 -13l-8 -8M0 -13l8 -8"/>
+                {%- endfor %}
+            </g>
+        </symbol>
+        <symbol id="pd-leaf-holly" viewBox="0 -24 100 48">
+            <path d="M0 0 Q14 -6 22 -17 Q35 -10 48 -21 Q61 -9 74 -16 Q90 -5 100 0 Q90 5 74 16 Q61 9 48 21 Q35 10 22 17 Q14 6 0 0Z" fill="#3E8E5A" stroke="#A9D8B8" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M4 0 H92" stroke="#2A6A42" stroke-width="2.5"/>
+        </symbol>
+        <symbol id="pd-holly" viewBox="0 0 240 170">
+            <use href="#pd-leaf-holly" x="0" y="0" width="120" height="58" transform="translate(150 70) rotate(200) translate(0 -29)"/>
+            <use href="#pd-leaf-holly" x="0" y="0" width="120" height="58" transform="translate(150 70) rotate(140) translate(0 -29)"/>
+            <use href="#pd-leaf-holly" x="0" y="0" width="100" height="48" transform="translate(150 70) rotate(255) translate(0 -24)"/>
+            {%- for b in [[150,70],[170,62],[160,88]] %}
+            <circle cx="{{ b[0] }}" cy="{{ b[1] }}" r="12" fill="#C0392F" stroke="#7E1F18" stroke-width="1.5"/>
+            <circle cx="{{ b[0] - 4 }}" cy="{{ b[1] - 4 }}" r="3.5" fill="#FAF7F2" opacity=".7"/>
+            {%- endfor %}
+        </symbol>
+        <symbol id="pd-swag" viewBox="0 0 1080 60">
+            {%- set d = "M0 2 Q90 50 180 2 Q270 50 360 2 Q450 50 540 2 Q630 50 720 2 Q810 50 900 2 Q990 50 1080 2" %}
+            <path d="{{ d }}" fill="none" stroke="#24603F" stroke-width="22" stroke-linecap="round"/>
+            <path d="{{ d }}" fill="none" stroke="#173F2A" stroke-width="22" stroke-dasharray="3 7"/>
+            <path d="{{ d }}" fill="none" stroke="#4FA36E" stroke-width="6" stroke-dasharray="2 10"/>
+        </symbol>
+        <symbol id="pd-star" viewBox="-50 -50 100 100">
+            <path d="M0 -50C5 -5 5 -5 50 0C5 5 5 5 0 50C-5 5 -5 5 -50 0C-5 -5 -5 -5 0 -50Z" fill="currentColor"/>
+        </symbol>
+        <symbol id="pd-leaf" viewBox="-50 -50 100 100">
+            <path d="M0 -44C26 -34 34 4 0 38C-34 4 -26 -34 0 -44Z" fill="currentColor"/>
+            <path d="M0 -36V48M0 -6l14 -12M0 8l-15 -12M0 20l13 -10" fill="none" stroke="#5A2A1A" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>
+        </symbol>
+        <symbol id="pd-cup" viewBox="0 0 140 150">
+            <g fill="none" stroke="#FAF7F2" stroke-width="5" stroke-linecap="round" opacity=".75">
+                <path d="M40 52c-10 -12 10 -20 0 -34M62 50c-10 -12 10 -20 0 -34M84 52c-10 -12 10 -20 0 -34"/>
+            </g>
+            <path d="M18 66h96v30c0 26 -20 42 -48 42s-48 -16 -48 -42z" fill="#FAF7F2" opacity=".9"/>
+            <path d="M114 74c22 0 22 34 -4 34" fill="none" stroke="#FAF7F2" stroke-width="8" opacity=".9"/>
+            <path d="M8 142h116" stroke="#FAF7F2" stroke-width="6" stroke-linecap="round" opacity=".9"/>
+            <path d="M18 74h96" stroke="#C0392F" stroke-width="6"/>
+        </symbol>
+    </defs>
+</svg>
+<script>
+/* ?theme=<name>: wear another look, to try it (postThemes.json). */
+(function () {
+    var want = new URLSearchParams(location.search).get('theme');
+    if (!want) return;
+    var looks = {{ postThemes.themes | dump | safe }};
+    var t = looks[want];
+    document.addEventListener('DOMContentLoaded', function () {
+        var c = document.querySelector('.wpost');
+        if (!c) return;
+        if (!t) { document.title = 'No look called ' + want; return; }
+        c.className = c.className.replace(/\b(th-\S+|wpost--left)\b/g, '').trim();
+        (t.decor || []).forEach(function (d) { c.classList.add('th-' + d); });
+        if (t.layout === 'left') c.classList.add('wpost--left');
+        c.setAttribute('style', Object.keys(t.vars || {}).map(function (k) { return '--th-' + k + ': ' + t.vars[k]; }).join('; '));
+        c.setAttribute('data-theme', want);
+    });
+}());
+</script>

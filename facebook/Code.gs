@@ -851,6 +851,20 @@ function retryPost() {
   postNow(st);
 }
 
+/**
+ * Put this week's approved post on Facebook again, as a new public post
+ * (Instagram is left alone). For a post that went up but that the public
+ * can't see, e.g. made while the Meta app was still in Development: set the
+ * app Live first, delete the hidden post on Facebook, then run this.
+ */
+function repostFacebook() {
+  const st = loadState();
+  if (st.status !== "posted" || st.test || !st.feed) throw new Error(`Nothing to repost: the post is ${st.status || "not started"}${st.test ? " (a test)" : ""}.`);
+  st.fb = postFacebook(st.feed, getPageToken(), false);
+  saveState(st);
+  console.log(`Posted again: ${st.fb.link || st.fb.id}`);
+}
+
 /** Forget everything about this week (asks again on the next tick, if it's time). */
 function resetWeek() {
   const st = loadState();

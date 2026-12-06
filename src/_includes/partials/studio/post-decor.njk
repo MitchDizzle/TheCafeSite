@@ -1,0 +1,87 @@
+{#- The weekly post's decorations, drawn here (our own drawings, not emoji or
+    clip art), inside the top band of fb-weekly-specials, -photos and -combo.
+    Every kind is always in the markup; post-theme.css shows only the ones
+    the week's look names (a th-<kind> class on the canvas), so ?theme= can
+    swap looks in the browser. They sit behind the band's words and keep to
+    its sides, where the words aren't. Positions are % of the band, so the
+    three pieces' bands, of different heights, all take them.
+
+    Needs post-theme-defs.njk once on the page for the shapes. -#}
+<div class="post-decor" aria-hidden="true">
+
+    {#- Snow: flakes down both sides. [left %, top %, size px, opacity, turn] -#}
+    <div data-d="snow">
+        {%- for f in [[3,10,34,0.7,0],[12,50,22,0.55,15],[19,16,44,0.8,8],[6,74,28,0.5,20],[25,62,18,0.45,0],[15,88,16,0.4,30],[90,8,40,0.8,10],[81,38,24,0.55,25],[94,56,30,0.65,5],[86,78,20,0.45,12],[76,14,18,0.5,0],[97,88,18,0.4,0]] %}
+        <svg class="pd-flake" style="left:{{ f[0] }}%;top:{{ f[1] }}%;width:{{ f[2] }}px;height:{{ f[2] }}px;opacity:{{ f[3] }};transform:translate(-50%,-50%) rotate({{ f[4] }}deg)"><use href="#pd-flake"/></svg>
+        {%- endfor %}
+    </div>
+
+    {#- Holly: a sprig in each top corner, the right one mirrored. -#}
+    <div data-d="holly">
+        <svg class="pd-holly pd-holly--l" viewBox="0 0 240 170"><use href="#pd-holly"/></svg>
+        <svg class="pd-holly pd-holly--r" viewBox="0 0 240 170"><use href="#pd-holly"/></svg>
+    </div>
+
+    {#- Garland: an evergreen swag across the top, in scallops. -#}
+    <div data-d="garland">
+        <svg class="pd-swag" viewBox="0 0 1080 60"><use href="#pd-swag"/></svg>
+    </div>
+
+    {#- Lights: bulbs along the same scallops (y = 6 + 96t(1 - t) across each
+        180px scallop), red, gold, mint and cream in turn. -#}
+    <div data-d="lights">
+        <svg class="pd-swag" viewBox="0 0 1080 60">
+            <path d="M0 6 Q90 54 180 6 Q270 54 360 6 Q450 54 540 6 Q630 54 720 6 Q810 54 900 6 Q990 54 1080 6" fill="none" stroke="#0B1A13" stroke-width="2.5"/>
+            {%- set cols = ["#E0473B", "#E8C872", "#8ED9D4", "#FAF7F2"] %}
+            {#- A list, not range(): the pieces have a `range` of their own (the dates). -#}
+            {%- for i in [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17] %}
+            {%- set x = 30 + i * 60 %}
+            {%- set t = ((x % 180) / 180) %}
+            {%- set y = 6 + 96 * t * (1 - t) %}
+            <circle cx="{{ x }}" cy="{{ y + 5 }}" r="13" fill="{{ cols[i % 4] }}" opacity=".28"/>
+            <ellipse cx="{{ x }}" cy="{{ y + 5 }}" rx="5.5" ry="7.5" fill="{{ cols[i % 4] }}"/>
+            {%- endfor %}
+        </svg>
+    </div>
+
+    {#- Ornaments: hanging from the top on strings, two each side.
+        [left %, string px, size px, colour] -#}
+    <div data-d="ornaments">
+        {%- for o in [[8,80,50,"#C0392F"],[17,130,62,"#E8C872"],[84,112,58,"#8ED9D4"],[93,66,46,"#FAF7F2"]] %}
+        <svg class="pd-orn" style="left:{{ o[0] }}%;width:{{ o[2] }}px;height:{{ o[1] + o[2] * 1.25 }}px" viewBox="0 0 {{ o[2] }} {{ o[1] + o[2] * 1.25 }}">
+            <line x1="{{ o[2] / 2 }}" y1="0" x2="{{ o[2] / 2 }}" y2="{{ o[1] }}" stroke="#E8C872" stroke-width="2" opacity=".8"/>
+            <rect x="{{ o[2] * 0.36 }}" y="{{ o[1] }}" width="{{ o[2] * 0.28 }}" height="{{ o[2] * 0.2 }}" rx="2" fill="#B8962E"/>
+            <circle cx="{{ o[2] / 2 }}" cy="{{ o[1] + o[2] * 0.7 }}" r="{{ o[2] / 2 }}" fill="{{ o[3] }}"/>
+            <path d="M{{ o[2] * 0.06 }} {{ o[1] + o[2] * 0.7 }} Q{{ o[2] / 2 }} {{ o[1] + o[2] * 0.85 }} {{ o[2] * 0.94 }} {{ o[1] + o[2] * 0.7 }}" fill="none" stroke="#FFFFFF" stroke-width="3" opacity=".45"/>
+            <circle cx="{{ o[2] * 0.34 }}" cy="{{ o[1] + o[2] * 0.52 }}" r="{{ o[2] * 0.1 }}" fill="#FFFFFF" opacity=".55"/>
+        </svg>
+        {%- endfor %}
+    </div>
+
+    {#- Stars: gold and cream sparkles down both sides. [left %, top %, size, colour] -#}
+    <div data-d="stars">
+        {%- for s in [[4,14,46,"#E8C872"],[14,46,24,"#FAF7F2"],[21,20,30,"#E8C872"],[8,78,30,"#E8C872"],[24,74,18,"#FAF7F2"],[92,12,40,"#E8C872"],[80,30,22,"#FAF7F2"],[96,48,26,"#FAF7F2"],[85,70,44,"#E8C872"],[76,84,18,"#E8C872"]] %}
+        <svg class="pd-star" style="left:{{ s[0] }}%;top:{{ s[1] }}%;width:{{ s[2] }}px;height:{{ s[2] }}px;color:{{ s[3] }}"><use href="#pd-star"/></svg>
+        {%- endfor %}
+    </div>
+
+    {#- Confetti: little strips and dots. [left %, top %, w, h, turn, colour] -#}
+    <div data-d="confetti">
+        {%- for c in [[2,30,8,22,20,"#8ED9D4"],[10,8,8,20,-35,"#C0392F"],[17,34,10,10,0,"#E8C872"],[27,10,7,18,50,"#FAF7F2"],[11,62,8,22,-15,"#E8C872"],[19,86,10,10,0,"#8ED9D4"],[3,92,7,18,35,"#E8C872"],[28,48,9,9,0,"#C0392F"],[73,10,8,22,-25,"#E8C872"],[82,52,10,10,0,"#C0392F"],[89,26,7,18,40,"#8ED9D4"],[97,8,9,9,0,"#FAF7F2"],[93,82,8,22,-40,"#C0392F"],[78,74,7,18,15,"#8ED9D4"],[99,40,8,20,-10,"#E8C872"],[86,94,10,10,0,"#E8C872"]] %}
+        <span class="pd-bit" style="left:{{ c[0] }}%;top:{{ c[1] }}%;width:{{ c[2] }}px;height:{{ c[3] }}px;transform:rotate({{ c[4] }}deg);background:{{ c[5] }}{% if c[2] == c[3] %};border-radius:50%{% endif %}"></span>
+        {%- endfor %}
+    </div>
+
+    {#- Leaves: a few in each top corner. [left %, top %, size, turn, colour] -#}
+    <div data-d="leaves">
+        {%- for l in [[4,14,56,-30,"#B8642B"],[13,10,40,20,"#D08B3A"],[6,48,36,60,"#8E3B2A"],[95,16,54,40,"#D08B3A"],[86,8,38,-20,"#8E3B2A"],[93,52,34,-60,"#B8642B"]] %}
+        <svg class="pd-leaf" style="left:{{ l[0] }}%;top:{{ l[1] }}%;width:{{ l[2] }}px;height:{{ l[2] }}px;transform:translate(-50%,-50%) rotate({{ l[3] }}deg);color:{{ l[4] }}"><use href="#pd-leaf"/></svg>
+        {%- endfor %}
+    </div>
+
+    {#- Steam: a cup of coffee in the lower right corner. -#}
+    <div data-d="steam">
+        <svg class="pd-cup" viewBox="0 0 140 150"><use href="#pd-cup"/></svg>
+    </div>
+
+</div>

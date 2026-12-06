@@ -123,6 +123,8 @@ module.exports = function (eleventyConfig) {
   // The catering guide numbered and grouped: see _lib/catering.js.
   // The weekly post as data for the Facebook approval script (src/fb-weekly-feed.njk).
   eleventyConfig.addFilter("weeklyFeed", require("./src/_lib/weekly-feed.js").weeklyFeed);
+  // The weekly post's look for the week holding a date (src/_data/postThemes.json).
+  eleventyConfig.addFilter("postTheme", require("./src/_lib/post-theme.js").postTheme);
   eleventyConfig.addFilter("cateringGuide",require("./src/_lib/catering.js").cateringGuide);
 
   // Narrow a list to the items whose `key` equals `value`.

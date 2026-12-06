@@ -76,17 +76,21 @@ studioOrder: 22
 {%- else %}
 {%- set range = first + " – " + last %}
 {%- endif %}
-<div class="canvas wk">
+{#- The week's look (postThemes.json): colours, layout, decorations. -#}
+{%- set theme = week[0].date | postTheme(postThemes) %}
+{% include "partials/studio/post-theme-defs.njk" %}
+<div class="canvas wk wpost{% if theme.layout == "left" %} wpost--left{% endif %}{% for d in theme.decor %} th-{{ d }}{% endfor %}" style="{{ theme.style }}" data-theme="{{ theme.id }}">
 
-    <header class="wk-head">
+    <header class="wk-head wpost-head">
+        {% include "partials/studio/post-decor.njk" %}
         <div class="wordmark wordmark--light wordmark--hero wk-wordmark">
             {% inlineSvg "/assets/thecafe.svg", "", site.name %}
         </div>
-        <p class="p-display-italic wk-kicker">Lunch Specials</p>
+        <p class="p-display-italic wk-kicker wpost-kicker">Lunch Specials</p>
         {#- The town on the range line (client 2026-10-10): Facebook shows the
             post to people well outside Leavenworth, and nothing else near the
             top said where the cafe is. -#}
-        <p class="p-label wk-range">{{ range }} &middot; {{ site.address.locality }}, {{ site.address.region }}</p>
+        <p class="p-label wk-range wpost-range">{{ range }} &middot; {{ site.address.locality }}, {{ site.address.region }}</p>
     </header>
 
     <div class="wk-body">
@@ -166,7 +170,7 @@ studioOrder: 22
         {%- endif %}
     </div>
 
-    <footer class="wk-foot">
+    <footer class="wk-foot wpost-foot">
         <p class="p-display wk-foot-call">{{ site.phone }} <span class="dot">&middot;</span> {{ site.social.website }}</p>
         <p class="p-body wk-foot-line">{{ site.opening.hoursDays }}, {{ site.opening.opens.time }}{{ site.opening.opens.meridiem }} &ndash; {{ site.opening.closes.time }}{{ site.opening.closes.meridiem }} &middot; {{ site.address.street }}, {{ site.address.locality }}, {{ site.address.region }}</p>
     </footer>

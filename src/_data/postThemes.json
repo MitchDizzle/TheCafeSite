@@ -1,0 +1,144 @@
+{
+  "_note": "The weekly specials post's look, changed every week so no two posts in a row look alike (Mitch 2026-12-05). Read by src/_lib/post-theme.js for fb-weekly-specials, fb-weekly-photos and fb-weekly-combo, styled by src/assets/css/studio/post-theme.css, decorations drawn in partials/studio/post-decor.njk. Which look a week gets, first match wins: (1) `weeks`, a week's Monday pinned to a look by hand; (2) `holidays`, the Monday falling between `from` and `to` (month-day, either year); (3) the season's `rotation`, taking the next look in the list each week, so the week after always differs. Worked out from the week's own dates, never the build day, so the picture in the approval email is the one that posts. Preview any look on a weekly piece with ?theme=<name> (npm start).",
+  "_note_weeks": "A week pinned by hand: its Monday (YYYY-MM-DD) and a look's name. 2026-12-07 was posted on 2026-12-04 in the plain look, so it stays plain here; change it, or add a week, to override what the calendar would pick. Changing a week's look after its approval email went out sends a new one.",
+  "weeks": {
+    "2026-12-07": "classic"
+  },
+  "_note_holidays": "Built up as the day gets closer: a little holly in December, the full Christmas look the week of Christmas, then New Year's the week after. `from`/`to` are month-day and catch the week's Monday; a range may wrap the year end.",
+  "holidays": [
+    { "theme": "christmas-early", "from": "12-01", "to": "12-20" },
+    { "theme": "christmas", "from": "12-21", "to": "12-27" },
+    { "theme": "new-year", "from": "12-28", "to": "01-03" }
+  ],
+  "_note_seasons": "Months (1-12) of each season, for picking its rotation.",
+  "seasons": {
+    "winter": [12, 1, 2],
+    "spring": [3, 4, 5],
+    "summer": [6, 7, 8],
+    "fall": [9, 10, 11]
+  },
+  "rotation": {
+    "winter": ["frost", "fireside", "snowfall", "classic-left"],
+    "spring": ["meadow", "classic", "sunrise", "classic-left"],
+    "summer": ["sunrise", "classic-left", "meadow", "classic"],
+    "fall": ["harvest", "classic", "fireside", "classic-left"]
+  },
+  "_note_themes": "Each look: `name` (said in the approval email), `layout` (center, or left: the wordmark left and the words right), `decor` (any of snow, holly, garland, lights, ornaments, stars, confetti, leaves, steam) and `vars`, the colours: head and foot are the top and bottom bands (cream words on them, so keep them dark), stripe the rule under the top band, range the dates line, body the ground under the week (keep it light: the day names are red). Leave a colour out for the plain look's.",
+  "themes": {
+    "classic": {
+      "name": "Plain",
+      "layout": "center",
+      "decor": [],
+      "vars": {}
+    },
+    "classic-left": {
+      "name": "Plain, wordmark left",
+      "layout": "left",
+      "decor": [],
+      "vars": {
+        "head": "linear-gradient(110deg, #1F4552 0%, #2C5E70 60%, #3C7183 100%)",
+        "stripe": "#8ED9D4"
+      }
+    },
+    "frost": {
+      "name": "Frost",
+      "layout": "center",
+      "decor": ["snow"],
+      "vars": {
+        "head": "linear-gradient(165deg, #16323C 0%, #1F4552 35%, #2C5E70 70%, #4A8494 100%)",
+        "stripe": "#C0392F",
+        "range": "#CFEDEB",
+        "body": "linear-gradient(180deg, #EEF5F4 0%, #FAF7F2 22%)",
+        "foot": "linear-gradient(180deg, #1F4552 0%, #16323C 100%)"
+      }
+    },
+    "snowfall": {
+      "name": "Snowfall",
+      "layout": "left",
+      "decor": ["snow"],
+      "vars": {
+        "head": "linear-gradient(200deg, #2C5E70 0%, #1F4552 55%, #16323C 100%)",
+        "stripe": "#FAF7F2",
+        "range": "#8ED9D4",
+        "foot": "#16323C"
+      }
+    },
+    "fireside": {
+      "name": "Fireside",
+      "layout": "center",
+      "decor": ["steam"],
+      "vars": {
+        "head": "radial-gradient(ellipse at 85% 110%, rgba(201,133,58,0.55) 0%, rgba(201,133,58,0) 55%), linear-gradient(135deg, #1F4552 0%, #2C5E70 100%)",
+        "stripe": "#C0392F",
+        "range": "#F2D3A6",
+        "body": "#F7F0E4",
+        "foot": "#1F4552"
+      }
+    },
+    "christmas-early": {
+      "name": "Christmas, a little",
+      "layout": "center",
+      "decor": ["holly", "snow"],
+      "vars": {
+        "head": "linear-gradient(160deg, #173328 0%, #1F4552 45%, #2C5E70 100%)",
+        "stripe": "#C0392F",
+        "range": "#CFEDEB",
+        "foot": "linear-gradient(90deg, #1F4552 0%, #173328 100%)"
+      }
+    },
+    "christmas": {
+      "name": "Christmas",
+      "layout": "center",
+      "decor": ["ornaments", "garland", "lights", "holly"],
+      "vars": {
+        "head": "radial-gradient(ellipse at 50% 0%, #2E6B50 0%, rgba(46,107,80,0) 60%), linear-gradient(180deg, #1D4635 0%, #12291F 100%)",
+        "stripe": "#C0392F",
+        "range": "#E8C872",
+        "body": "#FBF6EC",
+        "foot": "linear-gradient(180deg, #1D4635 0%, #12291F 100%)"
+      }
+    },
+    "new-year": {
+      "name": "New Year's",
+      "layout": "center",
+      "decor": ["stars", "confetti"],
+      "vars": {
+        "head": "radial-gradient(ellipse at 50% 120%, #2C5E70 0%, rgba(44,94,112,0) 65%), linear-gradient(180deg, #0E1A24 0%, #16323C 100%)",
+        "stripe": "#D4AF37",
+        "range": "#E8C872",
+        "foot": "linear-gradient(180deg, #16323C 0%, #0E1A24 100%)"
+      }
+    },
+    "meadow": {
+      "name": "Meadow",
+      "layout": "left",
+      "decor": [],
+      "vars": {
+        "head": "linear-gradient(120deg, #1F4552 0%, #2C5E70 55%, #3F7F7A 100%)",
+        "stripe": "#8ED9D4",
+        "body": "linear-gradient(180deg, #F1F8F4 0%, #FAF7F2 25%)"
+      }
+    },
+    "sunrise": {
+      "name": "Sunrise",
+      "layout": "center",
+      "decor": [],
+      "vars": {
+        "head": "radial-gradient(ellipse at 50% 130%, rgba(232,170,90,0.6) 0%, rgba(232,170,90,0) 60%), linear-gradient(180deg, #1F4552 0%, #2C5E70 100%)",
+        "stripe": "#C0392F",
+        "range": "#F6DDB4"
+      }
+    },
+    "harvest": {
+      "name": "Harvest",
+      "layout": "center",
+      "decor": ["leaves"],
+      "vars": {
+        "head": "linear-gradient(150deg, #1F4552 0%, #2C5E70 60%, #5B5A45 100%)",
+        "stripe": "#B8642B",
+        "range": "#F2D3A6",
+        "body": "#F8F1E6"
+      }
+    }
+  }
+}

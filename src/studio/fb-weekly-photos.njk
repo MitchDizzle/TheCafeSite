@@ -32,14 +32,18 @@ studioOrder: 23
 {%- else %}
 {%- set range = first + " – " + last %}
 {%- endif %}
-<div class="canvas wp">
+{#- The week's look (postThemes.json): colours, layout, decorations. -#}
+{%- set theme = week[0].date | postTheme(postThemes) %}
+{% include "partials/studio/post-theme-defs.njk" %}
+<div class="canvas wp wpost{% if theme.layout == "left" %} wpost--left{% endif %}{% for d in theme.decor %} th-{{ d }}{% endfor %}" style="{{ theme.style }}" data-theme="{{ theme.id }}">
 
-    <header class="wp-head">
+    <header class="wp-head wpost-head">
+        {% include "partials/studio/post-decor.njk" %}
         <div class="wordmark wordmark--light wordmark--hero wp-wordmark">
             {% inlineSvg "/assets/thecafe.svg", "", site.name %}
         </div>
-        <p class="p-display-italic wp-kicker">Lunch Specials</p>
-        <p class="p-label wp-range">{{ range }} &middot; {{ site.address.locality }}, {{ site.address.region }}</p>
+        <p class="p-display-italic wp-kicker wpost-kicker">Lunch Specials</p>
+        <p class="p-label wp-range wpost-range">{{ range }} &middot; {{ site.address.locality }}, {{ site.address.region }}</p>
     </header>
 
     <div class="wp-grid wp-grid--{{ tiles.length }}">
@@ -54,7 +58,7 @@ studioOrder: 23
         {%- endfor %}
     </div>
 
-    <footer class="wp-foot">
+    <footer class="wp-foot wpost-foot">
         <p class="p-display wp-foot-call">{{ site.phone }} <span class="dot">&middot;</span> {{ site.social.website }}</p>
         <p class="p-body wp-foot-line">Lunch from 11am &middot; {{ site.address.street }}, {{ site.address.locality }}, {{ site.address.region }}</p>
     </footer>

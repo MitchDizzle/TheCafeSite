@@ -260,6 +260,16 @@ dessert bars and the drinks. Use those for those jobs.
   up on Facebook and Instagram once someone presses Post it
   (`facebook/README.md`). By hand: post the PNG and copy the caption from
   `/studio/downloads/`.
+- **A different look every week** (Mitch 2026-12-05), so the posts don't
+  blur together in the feed: the bands' colours, the top band's layout
+  (centred, or the logo left) and a few decorations in the top band change,
+  from `src/_data/postThemes.json`. Holidays build up (a little holly in
+  December, the full Christmas look the week of Christmas, New Year's the
+  week after); other weeks take the season's looks in turn. The body stays
+  cream with red day names, and every rule above holds: cream words on the
+  bands, decorations only in the top band and never over its words, drawn by
+  us (`partials/studio/post-decor.njk`). Pin a week to a look in `weeks`;
+  try one with `?theme=<name>` on the piece.
 
 **A holiday closure** (`fb-closed`, door sign `sign-closed-bw`): the holiday is
 the biggest thing on it, never "We're closed" (client 2026-10-31: a quick look

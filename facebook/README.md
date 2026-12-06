@@ -223,6 +223,7 @@ The real Friday email still goes out as usual after a test.
 | No email on Friday | Next week isn't on the website yet (a 6:30pm email says so). Save the days on the board, or run the "Specials from the kitchen board" Action (GitHub > Actions > Run workflow). The email follows within the hour |
 | "This link is out of date" | A newer email went out (the specials changed or someone fixed them). Use the newest one |
 | "The specials post didn't go up" | The email says why. Fix the setting (often the Meta key), then run `retryPost` in the editor. Or post by hand from `/studio/downloads/` |
+| Posted, but people can't see it on Facebook (Instagram is fine) | The Meta app is still in **Development**: its posts show only to the app's own people. Set it **Live** (step 2), delete the hidden post on the Page, then run `repostFacebook` in the editor: it posts the approved week again, publicly, and the next week's "Outdated" mark goes on the new one |
 | "Instagram didn't work" | Facebook is up; post on Instagram by hand from the same pictures |
 | "Last week's post couldn't be changed" | Edit it by hand to start "Outdated. Thank You". (The first week always: last week's was posted by hand) |
 | "The specials changed after the post went out" | Goes to `ADMIN_EMAIL` only. Fix the post by hand if it matters |
