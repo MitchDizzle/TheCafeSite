@@ -1,0 +1,40 @@
+/* ============================================================
+   Facebook Profile Picture, Christmas — on top of fb-profile.css
+   Piece: src/studio/fb-profile-christmas.njk (Mitch 2026-12-06)
+
+   The weekly post's "Christmas, a little" look (postThemes.json,
+   christmas-early) on the profile picture. The wordmark stays the
+   one strong thing at 40 px: the decorations keep to the ring and
+   the open ground, and nothing crosses the words.
+   ============================================================ */
+
+.fbpic--xmas {
+    background:
+        radial-gradient(ellipse at 85% 10%, rgba(160, 47, 38, 0.38) 0%, rgba(160, 47, 38, 0) 45%),
+        linear-gradient(160deg, #173328 0%, #1F4552 50%, #2C5E70 100%);
+}
+
+.fbpic-snow,
+.fbpic-lights {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.fbpic-lights { width: 100%; height: 100%; overflow: visible; }
+
+.fbpic-snow .pd-flake { position: absolute; }
+.fbpic-snow > :nth-child(3n) { filter: blur(1.2px); }
+
+/* The two sprigs' berries meet at the centre line. */
+.fbpic-holly {
+    position: absolute;
+    top: 792px;
+    width: 264px;
+    height: 187px;
+}
+.fbpic-holly--l { left: 364px; }
+.fbpic-holly--r { left: 452px; transform: scaleX(-1); }
+
+/* The town line in the ring's mint-cream, a touch warmer for the season. */
+.fbpic--xmas .fbpic-eyebrow { color: #E6E4CC; opacity: 0.9; }

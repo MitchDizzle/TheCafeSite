@@ -1,0 +1,58 @@
+---
+layout: layouts/piece.njk
+title: "The Café — Facebook Profile Picture, Christmas (1080 × 1080)"
+canvasW: "1080px"
+canvasH: "1080px"
+pageCss: "/assets/css/studio/fb-profile.css"
+
+tags: studio
+studioTitle: "Facebook Profile Picture, Christmas"
+studioCategory: "Social"
+studioSize: "1080 × 1080 px · crops to a circle"
+studioNote: "The profile picture in the weekly post's \"Christmas, a little\" look (Mitch 2026-12-06): its green-teal ground, a string of lights hung from the ring, holly at the bottom, a few flakes. The wordmark is the same size as the everyday one, so it still reads at 40 px. Put the everyday fb-profile back after New Year's."
+studioW: 1080
+studioH: 1080
+studioOrder: 20
+---
+{%- set postThemes = postThemes %}
+{% include "partials/studio/post-theme-defs.njk" %}
+<link rel="stylesheet" href="{{ '/assets/css/studio/fb-profile-christmas.css' | bust }}">
+<div class="canvas fbpic fbpic--xmas">
+
+    <div class="fbpic-ring" aria-hidden="true"></div>
+
+    {#- Flakes in the open ground: [x, y, size, opacity, turn] -#}
+    <div class="fbpic-snow" aria-hidden="true">
+        {%- for s in [[352,228,30,0.6,10],[728,214,24,0.5,25],[540,262,18,0.4,0],[150,640,34,0.55,5],[930,610,28,0.5,20],[214,812,22,0.4,15],[868,800,24,0.45,0],[106,470,18,0.35,30],[974,452,20,0.35,10]] %}
+        <svg class="pd-flake" style="left:{{ s[0] }}px;top:{{ s[1] }}px;width:{{ s[2] }}px;height:{{ s[2] }}px;opacity:{{ s[3] }};transform:translate(-50%,-50%) rotate({{ s[4] }}deg)"><use href="#pd-flake"/></svg>
+        {%- endfor %}
+    </div>
+
+    {#- The lights, hung from the ring across the top (the 11tydata works out where). -#}
+    <svg class="fbpic-lights" viewBox="0 0 1080 1080" aria-hidden="true">
+        <path d="{{ lights.wire }}" fill="none" stroke="#0E2219" stroke-width="3.5"/>
+        {%- for b in lights.bulbs %}
+        <g transform="translate({{ b.x }} {{ b.y }}) rotate({{ b.tilt }}) scale(1.7)">
+            <circle cy="22" r="20" fill="url(#pd-glow-{{ b.col }})"/>
+            <rect x="-3.5" y="0" width="7" height="8" rx="1.5" fill="#0E2219"/>
+            <path d="M0 7 C-7 10 -8 22 0 30 C8 22 7 10 0 7Z" fill="url(#pd-ball-{{ b.col }})"/>
+            <ellipse cx="-2.2" cy="14" rx="1.4" ry="3" fill="#FFFFFF" opacity=".75"/>
+        </g>
+        {%- endfor %}
+    </svg>
+
+    {#- Holly at the bottom: two sprigs, their berries meeting in the middle. -#}
+    <svg class="fbpic-holly fbpic-holly--l" viewBox="0 0 240 170" aria-hidden="true"><use href="#pd-holly"/></svg>
+    <svg class="fbpic-holly fbpic-holly--r" viewBox="0 0 240 170" aria-hidden="true"><use href="#pd-holly"/></svg>
+
+    <div class="fbpic-content">
+        <div class="wordmark wordmark--light wordmark--hero fbpic-wordmark">
+            {% inlineSvg "/assets/thecafe.svg", "", site.name %}
+        </div>
+        <div class="fbpic-filigree">
+            {% include "partials/studio/filigree.njk" %}
+        </div>
+        <p class="p-eyebrow fbpic-eyebrow">Leavenworth, Kansas</p>
+    </div>
+
+</div>
