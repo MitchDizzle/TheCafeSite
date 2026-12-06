@@ -83,7 +83,10 @@
 .th-stars .post-decor > [data-d="stars"],
 .th-confetti .post-decor > [data-d="confetti"],
 .th-leaves .post-decor > [data-d="leaves"],
-.th-steam .post-decor > [data-d="steam"] { display: block; }
+.th-steam .post-decor > [data-d="steam"],
+.th-tree-up .post-decor > [data-d="tree-up"],
+.th-tree .post-decor > [data-d="tree"],
+.th-stockings .post-decor > [data-d="stockings"] { display: block; }
 
 .pd-flake,
 .pd-star,
@@ -139,3 +142,24 @@
 .wpost .wc-photo--none {
     background: var(--th-head, linear-gradient(135deg, var(--teal-dark) 0%, var(--teal) 100%));
 }
+
+/* The tree stands in the lower left corner, as tall as the band allows
+   under the garland; the stockings hang from the top on the right. */
+.pd-tree {
+    position: absolute;
+    left: 22px;
+    bottom: 0;
+    height: calc(100% - 34px);
+    aspect-ratio: 200 / 280;
+}
+
+.pd-stocking {
+    position: absolute;
+    top: 0;
+    width: 64px;
+    transform: translateX(-50%);
+}
+
+/* Snow with the tree and stockings: the flakes that would land on them stay out. */
+.th-tree-up [data-d="snow"] > :is(:nth-child(2), :nth-child(4), :nth-child(6)),
+.th-stockings [data-d="snow"] > :is(:nth-child(7), :nth-child(8), :nth-child(11)) { display: none; }

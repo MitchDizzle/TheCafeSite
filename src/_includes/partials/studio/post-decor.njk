@@ -79,6 +79,25 @@
         {%- endfor %}
     </div>
 
+    {#- A Christmas tree in the lower left corner: going up the week before,
+        all done (presents, Santa on top) the week of. -#}
+    <div data-d="tree-up">
+        <svg class="pd-tree" viewBox="0 0 200 280"><use href="#pd-tree-up" width="200" height="280"/></svg>
+    </div>
+    <div data-d="tree">
+        <svg class="pd-tree" viewBox="0 0 200 280"><use href="#pd-tree" width="200" height="280"/></svg>
+    </div>
+
+    {#- Stockings hung down the right side. [left %, string px, colour] -#}
+    <div data-d="stockings">
+        {%- for k in [[80,10,"#C0392F"],[88,34,"#2F7A52"],[96,16,"#C0392F"]] %}
+        <svg class="pd-stocking" style="left:{{ k[0] }}%;height:{{ (110 + k[1]) * 64 / 70 }}px" viewBox="0 {{ 0 - k[1] }} 70 {{ 110 + k[1] }}">
+            <line x1="40" y1="{{ 0 - k[1] }}" x2="40" y2="6" stroke="#E8C872" stroke-width="2"/>
+            <use href="#pd-stocking" width="70" height="110" style="color:{{ k[2] }}"/>
+        </svg>
+        {%- endfor %}
+    </div>
+
     {#- Steam: a cup of coffee in the lower right corner. -#}
     <div data-d="steam">
         <svg class="pd-cup" viewBox="0 0 140 150"><use href="#pd-cup"/></svg>
