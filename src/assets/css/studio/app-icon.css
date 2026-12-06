@@ -1,0 +1,30 @@
+/* ============================================================
+   App icon — 1024 × 1024 px
+   Piece: src/studio/app-icon.njk
+
+   The Facebook profile picture's ground and wordmark, made for a square
+   icon: no ring (stores round the corners themselves), and a mint tick
+   under the mark so it reads as "the cafe's automation", not the Page.
+   ============================================================ */
+
+.appicon {
+    background: linear-gradient(135deg, var(--teal-dark) 0%, var(--teal) 55%, #3C7183 100%);
+    display: grid;
+    place-items: center;
+}
+
+.appicon-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Kept inside the middle ~80%, so a circle crop still shows all of it. */
+.appicon-wordmark { --mark-w: 760px; }
+
+.appicon-tick {
+    width: 200px;
+    height: 200px;
+    margin-top: 56px;
+    color: var(--mint);
+}

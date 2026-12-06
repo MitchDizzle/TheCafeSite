@@ -1,0 +1,27 @@
+---
+layout: layouts/piece.njk
+title: "The Café — App Icon (1024 × 1024)"
+canvasW: "1024px"
+canvasH: "1024px"
+pageCss: "/assets/css/studio/app-icon.css"
+
+tags: studio
+studioTitle: "App icon (the cafe's automation)"
+studioCategory: "Social"
+studioSize: "1024 × 1024 px · square, corners rounded by the app store"
+studioNote: "The icon for the cafe's own apps and scripts (the Meta app behind the weekly post, Mitch 2026-12-05). Like the Facebook profile picture, with a mint tick to tell it apart; everything sits well inside the edges so a rounded or circle crop loses nothing."
+studioW: 1024
+studioH: 1024
+studioOrder: 21
+---
+<div class="canvas appicon">
+    <div class="appicon-content">
+        <div class="wordmark wordmark--light wordmark--hero appicon-wordmark">
+            {% inlineSvg "/assets/thecafe.svg", "", site.name %}
+        </div>
+        <svg class="appicon-tick" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-width="10"/>
+            <path d="M34 62 L52 80 L88 42" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+    </div>
+</div>
