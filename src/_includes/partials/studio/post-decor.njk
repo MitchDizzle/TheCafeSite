@@ -100,6 +100,28 @@
         {%- endfor %}
     </div>
 
+    {#- Kansas Day: sunflowers in the lower left, wheat in the lower right. -#}
+    <div data-d="sunflowers">
+        <svg class="pd-sun pd-sun--a" viewBox="0 0 120 260"><use href="#pd-sunflower-stem" width="120" height="260"/></svg>
+        <svg class="pd-sun pd-sun--b" viewBox="0 0 120 260"><use href="#pd-sunflower-stem" width="120" height="260"/></svg>
+        {%- for w in [[86,-14],[89,-4],[92,6],[95,14]] %}
+        <svg class="pd-wheat" style="left:{{ w[0] }}%;transform:rotate({{ w[1] }}deg)" viewBox="0 -14 40 214"><use href="#pd-wheat" y="-14" width="40" height="214"/></svg>
+        {%- endfor %}
+        <svg class="pd-sun pd-sun--c" viewBox="-50 -50 100 100"><use href="#pd-sunflower" x="-50" y="-50" width="100" height="100"/></svg>
+    </div>
+
+    {#- Valentine's: hearts down both sides. [left %, top %, size, turn, pink?] -#}
+    <div data-d="hearts">
+        {%- for h in [[5,22,64,-14,0],[16,58,40,10,1],[22,18,30,18,0],[8,80,34,-6,1],[28,36,22,-20,0],[94,20,58,12,0],[84,50,36,-10,1],[78,16,26,-16,1],[93,76,40,8,1],[71,40,22,16,0]] %}
+        <svg class="pd-heart" style="left:{{ h[0] }}%;top:{{ h[1] }}%;width:{{ h[2] }}px;height:{{ h[2] * 0.92 }}px;transform:translate(-50%,-50%) rotate({{ h[3] }}deg)" viewBox="-50 -46 100 92"><use href="#pd-heart{{ '-pink' if h[4] else '' }}" x="-50" y="-46" width="100" height="92"/></svg>
+        {%- endfor %}
+    </div>
+
+    {#- Soup weather: a steaming bowl in the lower right corner. -#}
+    <div data-d="soup">
+        <svg class="pd-soup" viewBox="0 0 220 170"><use href="#pd-soup" width="220" height="170"/></svg>
+    </div>
+
     {#- Steam: a cup of coffee in the lower right corner. -#}
     <div data-d="steam">
         <svg class="pd-cup" viewBox="0 0 140 150"><use href="#pd-cup"/></svg>

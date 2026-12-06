@@ -268,7 +268,8 @@ dessert bars and the drinks. Use those for those jobs.
   week after); other weeks take the season's looks in turn. The body stays
   cream with red day names, and every rule above holds: cream words on the
   bands, decorations only in the top band and never over its words, drawn by
-  us (`partials/studio/post-decor.njk`). Pin a week to a look in `weeks`;
+  us (`partials/studio/post-decor.njk`). Pin a week to a look in `weeks`; the
+  plan for the coming weeks, and how to add a look, are the file's notes;
   try one with `?theme=<name>` on the piece.
 
 **A holiday closure** (`fb-closed`, door sign `sign-closed-bw`): the holiday is

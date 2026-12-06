@@ -86,7 +86,10 @@
 .th-steam .post-decor > [data-d="steam"],
 .th-tree-up .post-decor > [data-d="tree-up"],
 .th-tree .post-decor > [data-d="tree"],
-.th-stockings .post-decor > [data-d="stockings"] { display: block; }
+.th-stockings .post-decor > [data-d="stockings"],
+.th-sunflowers .post-decor > [data-d="sunflowers"],
+.th-hearts .post-decor > [data-d="hearts"],
+.th-soup .post-decor > [data-d="soup"] { display: block; }
 
 /* Stockings are filled on Christmas week, with the finished tree. */
 .pd-stk-fill { display: none; }
@@ -206,3 +209,27 @@
 .th-tree-up [data-d="snow"] > :is(:nth-child(2), :nth-child(4), :nth-child(6)),
 .th-tree [data-d="snow"] > :is(:nth-child(2), :nth-child(4), :nth-child(6)),
 .th-stockings [data-d="snow"] > :is(:nth-child(7), :nth-child(8), :nth-child(10), :nth-child(11), :nth-child(12)) { display: none; }
+
+/* Kansas Day: two sunflowers on their stems in the lower left, a third
+   among the wheat on the right. */
+.pd-sun { position: absolute; }
+.pd-sun--a { left: 10px; bottom: -40px; height: 95%; aspect-ratio: 120 / 260; }
+.pd-sun--b { left: 92px; bottom: -70px; height: 72%; aspect-ratio: 120 / 260; transform: rotate(8deg); }
+.pd-sun--c { right: 46px; bottom: 30%; width: 74px; height: 74px; }
+.pd-wheat {
+    position: absolute;
+    bottom: -10px;
+    height: 78%;
+    aspect-ratio: 40 / 214;
+    transform-origin: 50% 100%;
+}
+
+.pd-heart { position: absolute; }
+
+.pd-soup {
+    position: absolute;
+    right: 18px;
+    bottom: 6px;
+    width: 170px;
+    height: 131px;
+}

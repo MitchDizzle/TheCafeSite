@@ -1,0 +1,112 @@
+{#- The weekly post's other occasion drawings (Mitch 2026-12-05), as SVG
+    symbols inside post-theme-defs.njk's <defs>: sunflowers and wheat for
+    Kansas Day, hearts for Valentine's, a bowl of soup for January (National
+    Soup Month). Shaded like the Christmas ones (post-art-christmas.njk, whose
+    gradients pd-ball-* and pd-glow-* and filters these reuse). -#}
+
+{#- ── Sunflower: two rings of petals, a seeded centre. ── -#}
+<linearGradient id="pd-petal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FFE27A"/>
+    <stop offset=".6" stop-color="#F2B92A"/>
+    <stop offset="1" stop-color="#C98512"/>
+</linearGradient>
+<radialGradient id="pd-disk" fx=".4" fy=".35">
+    <stop offset="0" stop-color="#7A5226"/>
+    <stop offset=".7" stop-color="#4A2E12"/>
+    <stop offset="1" stop-color="#2A1806"/>
+</radialGradient>
+<symbol id="pd-sunflower" viewBox="-50 -50 100 100">
+    <g filter="url(#pd-shadow)">
+        {%- for a in [0, 24, 48, 72, 96, 120, 144, 168, 192, 216, 240, 264, 288, 312, 336] %}
+        <ellipse cx="0" cy="-30" rx="7" ry="17" fill="#C98512" transform="rotate({{ a + 12 }})"/>
+        {%- endfor %}
+        {%- for a in [0, 24, 48, 72, 96, 120, 144, 168, 192, 216, 240, 264, 288, 312, 336] %}
+        <path d="M0 -14 C7 -22 7 -38 0 -46 C-7 -38 -7 -22 0 -14Z" fill="url(#pd-petal)" transform="rotate({{ a }})"/>
+        <path d="M0 -18 L0 -40" stroke="#C98512" stroke-width=".8" opacity=".5" transform="rotate({{ a }})"/>
+        {%- endfor %}
+        <circle r="17" fill="url(#pd-disk)"/>
+        {#- seeds in a spiral (golden angle) -#}
+        {%- for i in [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34] %}
+        <circle cx="{{ (i ** 0.5) * 2.7 }}" cy="0" r="1" fill="#A87A40" opacity=".75" transform="rotate({{ i * 137.5 }})"/>
+        {%- endfor %}
+    </g>
+</symbol>
+<linearGradient id="pd-stem" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#6DAA55"/>
+    <stop offset="1" stop-color="#2F5E24"/>
+</linearGradient>
+<symbol id="pd-sunflower-stem" viewBox="0 0 120 260">
+    <path d="M60 60 C56 130 64 190 58 260" fill="none" stroke="url(#pd-stem)" stroke-width="7" stroke-linecap="round"/>
+    <path d="M59 150 C34 128 14 136 6 150 C22 162 44 164 59 150Z" fill="url(#pd-holly-leaf)"/>
+    <path d="M60 196 C86 176 106 184 114 198 C98 210 76 210 60 196Z" fill="url(#pd-holly-leaf)"/>
+    <path d="M59 150 C40 146 22 148 10 150 M60 196 C80 192 96 194 110 198" fill="none" stroke="#9CD6AE" stroke-width="1.2" opacity=".6"/>
+    <use href="#pd-sunflower" x="10" y="10" width="100" height="100"/>
+</symbol>
+
+{#- ── Wheat: a stalk with paired grains and fine awns. ── -#}
+<linearGradient id="pd-wheat-grain" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FBE3A0"/>
+    <stop offset=".6" stop-color="#E0B456"/>
+    <stop offset="1" stop-color="#A97A26"/>
+</linearGradient>
+<symbol id="pd-wheat" viewBox="0 0 40 200">
+    <path d="M20 200 C20 150 21 110 20 60" fill="none" stroke="#C99A44" stroke-width="2.2"/>
+    {%- for k in [0,1,2,3,4,5,6,7] %}
+    {%- set y = 18 + k * 8 %}
+    <ellipse cx="14.5" cy="{{ y }}" rx="4" ry="7.5" fill="url(#pd-wheat-grain)" transform="rotate(-24 14.5 {{ y }})"/>
+    <ellipse cx="25.5" cy="{{ y + 4 }}" rx="4" ry="7.5" fill="url(#pd-wheat-grain)" transform="rotate(24 25.5 {{ y + 4 }})"/>
+    <path d="M13 {{ y - 6 }} L5 {{ y - 22 }} M27 {{ y - 2 }} L35 {{ y - 18 }}" stroke="#E8C872" stroke-width=".8" opacity=".85"/>
+    {%- endfor %}
+    <ellipse cx="20" cy="12" rx="3.6" ry="7" fill="url(#pd-wheat-grain)"/>
+    <path d="M20 5 L20 -12" stroke="#E8C872" stroke-width=".8"/>
+</symbol>
+
+{#- ── Heart: shaded, with a highlight. ── -#}
+<symbol id="pd-heart" viewBox="-50 -46 100 92">
+    <path d="M0 40 C-30 18 -46 2 -46 -16 C-46 -32 -34 -42 -21 -42 C-11 -42 -4 -36 0 -28 C4 -36 11 -42 21 -42 C34 -42 46 -32 46 -16 C46 2 30 18 0 40Z" fill="url(#pd-ball-r)"/>
+    <path d="M-30 -20 C-30 -30 -22 -34 -16 -33" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+</symbol>
+<radialGradient id="pd-ball-p" cx=".5" cy=".5" r=".55" fx=".34" fy=".3">
+    <stop offset="0" stop-color="#FFE1E4"/>
+    <stop offset=".55" stop-color="#F2A3AE"/>
+    <stop offset="1" stop-color="#B85A68"/>
+</radialGradient>
+<symbol id="pd-heart-pink" viewBox="-50 -46 100 92">
+    <path d="M0 40 C-30 18 -46 2 -46 -16 C-46 -32 -34 -42 -21 -42 C-11 -42 -4 -36 0 -28 C4 -36 11 -42 21 -42 C34 -42 46 -32 46 -16 C46 2 30 18 0 40Z" fill="url(#pd-ball-p)"/>
+    <path d="M-30 -20 C-30 -30 -22 -34 -16 -33" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+</symbol>
+
+{#- ── A bowl of soup, steaming, a spoon and two crackers. ── -#}
+<linearGradient id="pd-bowl" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FFFFFF"/>
+    <stop offset="1" stop-color="#C9C0B2"/>
+</linearGradient>
+<radialGradient id="pd-broth" fx=".4" fy=".4">
+    <stop offset="0" stop-color="#F2B65A"/>
+    <stop offset="1" stop-color="#B86A24"/>
+</radialGradient>
+<symbol id="pd-soup" viewBox="0 0 220 170">
+    <g fill="none" stroke="#FAF7F2" stroke-width="5" stroke-linecap="round" opacity=".55" filter="url(#pd-soft)">
+        <path d="M80 62 C66 46 92 34 78 14 M108 58 C94 42 120 30 106 8 M136 62 C122 46 148 34 134 14"/>
+    </g>
+    <g fill="none" stroke="#FAF7F2" stroke-width="2.5" stroke-linecap="round" opacity=".7">
+        <path d="M80 62 C66 46 92 34 78 14 M108 58 C94 42 120 30 106 8 M136 62 C122 46 148 34 134 14"/>
+    </g>
+    <g filter="url(#pd-shadow)">
+        <ellipse cx="110" cy="160" rx="74" ry="8" fill="#000" opacity=".25"/>
+        <path d="M30 86 H190 C190 128 156 156 110 156 C64 156 30 128 30 86Z" fill="url(#pd-bowl)"/>
+        <path d="M44 120 C70 132 150 132 176 120" fill="none" stroke="#2C5E70" stroke-width="4" opacity=".7"/>
+        <ellipse cx="110" cy="86" rx="80" ry="15" fill="#E6DED0"/>
+        <ellipse cx="110" cy="88" rx="72" ry="11" fill="url(#pd-broth)"/>
+        {%- for b in [[86,86,"#E8C872"],[118,90,"#3E9A62"],[134,85,"#E0473B"],[100,91,"#F7E4B5"],[146,90,"#3E9A62"]] %}
+        <ellipse cx="{{ b[0] }}" cy="{{ b[1] }}" rx="5" ry="2.5" fill="{{ b[2] }}" opacity=".9"/>
+        {%- endfor %}
+        <path d="M150 84 L206 30" stroke="#B9B2A6" stroke-width="7" stroke-linecap="round"/>
+        <path d="M150 84 L206 30" stroke="#EFEAE2" stroke-width="3" stroke-linecap="round"/>
+        <rect x="8" y="128" width="30" height="30" rx="3" fill="#E7C27A" transform="rotate(-12 23 143)"/>
+        <rect x="20" y="138" width="30" height="30" rx="3" fill="#D9AE5E" transform="rotate(8 35 153)"/>
+        {%- for c in [[18,138],[28,136],[22,148],[32,146],[30,156],[40,154]] %}
+        <circle cx="{{ c[0] }}" cy="{{ c[1] }}" r="1.4" fill="#9A7230"/>
+        {%- endfor %}
+    </g>
+</symbol>

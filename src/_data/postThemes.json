@@ -1,7 +1,11 @@
 {
   "_note": "The weekly specials post's look, changed every week so no two posts in a row look alike (Mitch 2026-12-05). Read by src/_lib/post-theme.js for fb-weekly-specials, fb-weekly-photos and fb-weekly-combo, styled by src/assets/css/studio/post-theme.css, decorations drawn in partials/studio/post-decor.njk. Which look a week gets, first match wins: (1) `weeks`, a week's Monday pinned to a look by hand; (2) `holidays`, the Monday falling between `from` and `to` (month-day, either year); (3) the season's `rotation`, taking the next look in the list each week, so the week after always differs. Worked out from the week's own dates, never the build day, so the picture in the approval email is the one that posts. Preview any look on a weekly piece with ?theme=<name> (npm start).",
-  "_note_weeks": "A week pinned by hand: its Monday (YYYY-MM-DD) and a look's name, to override what the calendar would pick. Changing a week's look after its approval email went out sends a new one.",
-  "weeks": {},
+  "_note_weeks": "A week pinned by hand: its Monday (YYYY-MM-DD) and a look's name, for an occasion whose date moves year to year, or to override what the calendar would pick. Changing a week's look after its approval email went out sends a new one. See _note_calendar for why each is here.",
+  "weeks": {
+    "2027-01-04": "soup-weather",
+    "2027-01-11": "frost",
+    "2027-02-08": "valentine"
+  },
   "_note_holidays": "Built up as the day gets closer, each week keeping what the last had and adding to it, the colours going over to red and green (Mitch 2026-12-05): early December holly, snow and a few lights on the red bar; the week before Christmas the tree going up, the stockings hung and the bar full of lights; Christmas week the tree all done with the star on top and presents under it, the stockings filled, a garland across the top; then New Year's the week after. `from`/`to` are month-day and catch the week's Monday; a range may wrap the year end.",
   "holidays": [
     {
@@ -23,8 +27,15 @@
       "theme": "new-year",
       "from": "12-28",
       "to": "01-03"
+    },
+    {
+      "theme": "kansas-day",
+      "from": "01-23",
+      "to": "01-29"
     }
   ],
+  "_note_calendar": "The plan, researched 2026-12-05 (Mitch: federal holidays and other friendly public occasions, never a political stand). 2026-12-28 New Year's (Fri Jan 1 is a federal holiday: closed or not is the owners' call, typed as a closed day). 2027-01-04 Soup weather: January is National Soup Month, and soup is on every post. 2027-01-11 Frost, pinned: the rotation would give Fireside, too like the soup week before it. 2027-01-18 the winter rotation, on purpose: Mon Jan 18 is Martin Luther King Jr. Day (federal); no decorations for it, an open or closed day is the owners' call. 2027-01-25 Kansas Day (Fri Jan 29, statehood 1861; Leavenworth is Kansas's first city): sunflowers and wheat, every year (holidays). 2027-02-01 the winter rotation (Groundhog Day Tue Feb 2 needs nothing). 2027-02-08 Valentine's (Sun Feb 14; also Pancake Day, Shrove Tuesday, Tue Feb 9: a good week to show the new pancakes; and the football final is Sun Feb 14: never by its trademarked name). 2027-02-15 the winter rotation: Mon Feb 15 is Washington's Birthday (Presidents' Day, federal). 2027-02-22 the winter rotation (National Chili Day, Thu Feb 25, if chili is on). Later, worth a look when they come: St. Patrick's (Mar 17), spring, Easter (Mar 28 2027), Mother's Day (May 9), Memorial Day (May 31), Father's Day (Jun 20), Independence Day (Jul 4, observed Mon Jul 5), back to school, Labor Day (Sep 6), fall, Halloween, Veterans Day (Nov 11), Thanksgiving (Nov 25). Juneteenth (observed Fri Jun 18) and Columbus Day (Oct 11) get no decorations.",
+  "_note_new_look": "Making a new look (for Claude): add it to `themes` here; a new decoration is drawn as an SVG symbol in partials/studio/post-art-*.njk (shaded, our own drawing), placed in partials/studio/post-decor.njk inside a data-d=\"<kind>\" block, and shown by a .th-<kind> rule in assets/css/studio/post-theme.css; keep it in the top band's corners, off its words. Then add it to the calendar (`holidays` for a fixed date, `weeks` for a moving one, and a line in _note_calendar), and check it with ?theme=<name> on fb-weekly-specials, fb-weekly-photos and fb-weekly-combo at full size (npm start): nothing over the words, the footer in.",
   "_note_seasons": "Months (1-12) of each season, for picking its rotation.",
   "seasons": {
     "winter": [
@@ -74,7 +85,7 @@
       "classic-left"
     ]
   },
-  "_note_themes": "Each look: `name` (said in the approval email), `layout` (center, or left: the wordmark left and the words right), `decor` (any of snow, holly, garland, lights, ornaments, tree-up, tree, stockings, barlights (bulbs hanging from the red bar; with barlights-few, a third of them), stars, confetti, leaves, steam) and `vars`, the colours: head and foot are the top and bottom bands (cream words on them, so keep them dark), stripe the rule under the top band, range the dates line, body the ground under the week (keep it light: the day names are red). Leave a colour out for the plain look's.",
+  "_note_themes": "Each look: `name` (said in the approval email), `layout` (center, or left: the wordmark left and the words right), `decor` (any of snow, holly, garland, lights, ornaments, tree-up, tree, stockings, barlights (bulbs hanging from the red bar; with barlights-few, a third of them), sunflowers, hearts, soup, stars, confetti, leaves, steam) and `vars`, the colours: head and foot are the top and bottom bands (cream words on them, so keep them dark), stripe the rule under the top band, range the dates line, body the ground under the week (keep it light: the day names are red). Leave a colour out for the plain look's.",
   "themes": {
     "classic": {
       "name": "Plain",
@@ -230,6 +241,48 @@
         "stripe": "#B8642B",
         "range": "#F2D3A6",
         "body": "#F8F1E6"
+      }
+    },
+    "soup-weather": {
+      "name": "Soup weather (January is National Soup Month)",
+      "layout": "center",
+      "decor": [
+        "soup",
+        "snow"
+      ],
+      "vars": {
+        "head": "radial-gradient(ellipse at 90% 110%, rgba(201,133,58,0.5) 0%, rgba(201,133,58,0) 55%), linear-gradient(160deg, #16323C 0%, #1F4552 50%, #2C5E70 100%)",
+        "stripe": "#C0392F",
+        "range": "#F2D3A6",
+        "body": "#F7F0E4",
+        "foot": "#1F4552"
+      }
+    },
+    "kansas-day": {
+      "name": "Kansas Day (January 29)",
+      "layout": "center",
+      "decor": [
+        "sunflowers"
+      ],
+      "vars": {
+        "head": "radial-gradient(ellipse at 50% 140%, rgba(242,185,42,0.45) 0%, rgba(242,185,42,0) 60%), linear-gradient(180deg, #1F4552 0%, #2C5E70 70%, #4C6C5E 100%)",
+        "stripe": "#D9A322",
+        "range": "#F6DD8A",
+        "foot": "linear-gradient(90deg, #1F4552 0%, #3D4F3A 100%)"
+      }
+    },
+    "valentine": {
+      "name": "Valentine's",
+      "layout": "center",
+      "decor": [
+        "hearts"
+      ],
+      "vars": {
+        "head": "radial-gradient(ellipse at 50% 120%, rgba(192,57,47,0.45) 0%, rgba(192,57,47,0) 60%), linear-gradient(170deg, #1F4552 0%, #3A2A3A 60%, #5A1F2E 100%)",
+        "stripe": "#C0392F",
+        "range": "#F6C9CF",
+        "body": "#FBF5F2",
+        "foot": "linear-gradient(90deg, #1F4552 0%, #5A1F2E 100%)"
       }
     }
   }
