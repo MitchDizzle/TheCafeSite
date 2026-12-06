@@ -99,7 +99,10 @@ function merged(have, b) {
   if (special) day.special = special; else delete day.special;
   if (b.anySide === true) {
     day.anySide = true; delete day.sides;
-    if (clean(b.defaultSide)) day.defaultSide = sideWord(b.defaultSide); else delete day.defaultSide;
+    // A fix from the approval page has no default-side box: it keeps the
+    // day's ("Tossed Salad unless they pick") rather than dropping it.
+    if (clean(b.defaultSide)) day.defaultSide = sideWord(b.defaultSide);
+    else if (!(FIX && b.defaultSide === undefined)) delete day.defaultSide;
   } else {
     delete day.anySide; delete day.defaultSide;
     const sides = (Array.isArray(b.sides) ? b.sides : []).map(sideWord).filter(Boolean);
