@@ -30,6 +30,11 @@
     { "name": "Dalton Watkins" }
   ],
 
+  "_comment_seasonal": "A little Christmas on the website (Mitch 2026-12-07): a string of lights under the nav and across the top of the home page, the bulbs changing colour along the string, and a few snowflakes falling on the home page (partials/site/christmas.njk, assets/css/christmas.css). Shown from christmas.from to christmas.to (month-day, Central time, picked in the browser, so it comes down by itself and goes back up next year). An empty christmas (or no dates) turns it off. Reduced motion: the lights stay still and no snow falls.",
+  "seasonal": {
+    "christmas": { "from": "12-01", "to": "01-01" }
+  },
+
   "_comment_ordering": "The online ordering page (Square, reached through Cash App: cash.app/$lvcafetogo, set 2026-10-02). Every Order Online button and every 'online ordering is coming soon' line on the site and in the post captions keys off `url`: empty means no button and a coming-soon note, filled means the button. It is an off-site link by design (a custom domain needs a paid Square plan).",
   "ordering": {
     "url": "https://cash.app/$lvcafetogo",

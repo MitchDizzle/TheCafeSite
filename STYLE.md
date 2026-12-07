@@ -84,7 +84,9 @@ private CafeWork repo (see `CLAUDE.md`).
 **Source of truth: `src/assets/css/tokens.css`.** Don't copy hex values into a
 new file. Use the tokens. A seasonal one-off (the Halloween orange on
 `fb-costume-cookie`, 2026-10-30) keeps its own colours in its own stylesheet,
-never in `tokens.css`, and still uses the teal bands.
+never in `tokens.css`, and still uses the teal bands. So does the website's
+Christmas (`christmas.css`, 2026-12-07): bulb colours on a dark wire, a few
+flakes on the home page only, nothing over the words, still for reduced motion.
 
 The palette follows the front-window graphic: cool teal backgrounds with a
 warm red accent on top.

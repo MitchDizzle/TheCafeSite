@@ -1,0 +1,159 @@
+/* ============================================================
+   A little Christmas on the website (Mitch 2026-12-07)
+   Markup: partials/site/christmas.njk; the dates: site.json → seasonal.
+
+   Lights: a string of bulbs, each changing colour every few seconds
+   (red, gold, green, blue), neighbours a step apart, so the colours
+   walk along the string; a soft shimmer runs through the glows.
+   Snow: a dozen small flakes, slow, on the home page only (inner pages
+   are for reading the menu). Everything is decoration: no pointer
+   events, never over the words, and still for reduced motion.
+   ============================================================ */
+
+.xmas { display: none; }
+.is-xmas .xmas { display: block; }
+
+/* ── The string ───────────────────────────────────────────── */
+
+.xmas-lights {
+    --gap: 56px;
+    display: flex;
+    height: 40px;
+    overflow: hidden;
+    /* The wire: one scallop per bulb, its low point where the bulb hangs. */
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='16'%3E%3Cpath d='M0 3 Q28 19 56 3' fill='none' stroke='%231C3326' stroke-width='2'/%3E%3C/svg%3E") repeat-x 0 0 / var(--gap) 16px;
+}
+
+.xmas-bulb {
+    position: relative;
+    flex: 0 0 var(--gap);
+    display: flex;
+    justify-content: center;
+    padding-top: 9px;
+    color: #E0473B;
+    animation: xmas-colour 12s linear infinite;
+    /* Each bulb one colour ahead of the last: the colours walk along. */
+    animation-delay: calc(var(--c) * -3s);
+}
+
+.xmas-bulb svg {
+    position: relative;
+    width: 15px;
+    height: 24px;
+    transform: rotate(calc((var(--c) - 1.5) * 4deg));
+    transform-origin: 50% 0;
+}
+
+.xmas-glow {
+    position: absolute;
+    left: 50%;
+    top: 14px;
+    width: 34px;
+    height: 34px;
+    margin-left: -17px;
+    border-radius: 50%;
+    background: radial-gradient(circle, currentColor 0%, transparent 68%);
+    opacity: 0.35;
+    animation: xmas-shimmer 3.2s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 0.12s);
+}
+
+@keyframes xmas-colour {
+    0%, 22%   { color: #E0473B; }
+    25%, 47%  { color: #F0C64E; }
+    50%, 72%  { color: #3FAE6A; }
+    75%, 97%  { color: #5BB8D4; }
+    100%      { color: #E0473B; }
+}
+
+@keyframes xmas-shimmer {
+    0%, 100% { opacity: 0.25; }
+    50%      { opacity: 0.75; }
+}
+
+/* ── Where it hangs ───────────────────────────────────────── */
+
+/* Under the nav, every inner page: hangs into the top of the page and
+   scrolls away with it (the nav stays, the lights don't sit over the words
+   going by), under the nav and its open phone menu. */
+.xmas--nav {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--nav-height);
+    z-index: 99;
+    pointer-events: none;
+}
+
+/* Across the top of the home page's hero, over the slides, under the words. */
+.xmas--hero {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+}
+.xmas--hero .xmas-lights { --gap: 64px; height: 48px; background-size: var(--gap) 18px; }
+.xmas--hero .xmas-bulb svg { width: 18px; height: 29px; }
+.xmas--hero .xmas-glow { width: 44px; height: 44px; margin-left: -22px; top: 16px; }
+
+/* ── Snow ─────────────────────────────────────────────────── */
+
+.xmas-snow {
+    position: absolute;
+    inset: 0;
+}
+
+.xmas-flake {
+    position: absolute;
+    top: -20px;
+    width: var(--s);
+    height: var(--s);
+    opacity: var(--o);
+    animation: xmas-fall var(--fall) linear infinite;
+    animation-delay: var(--delay);
+}
+
+/* A soft dot, or a little crystal where the flake has one. */
+.xmas-flake::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, #FAF7F2 0%, rgba(250, 247, 242, 0.6) 45%, transparent 72%);
+    animation: xmas-sway var(--sway) ease-in-out infinite alternate;
+}
+.xmas-flake:has(svg)::before { content: none; }
+.xmas-flake svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    animation: xmas-sway var(--sway) ease-in-out infinite alternate, xmas-spin calc(var(--fall) * 0.8) linear infinite;
+}
+
+@keyframes xmas-fall {
+    from { transform: translateY(0); }
+    to   { transform: translateY(calc(100svh + 40px)); }
+}
+@keyframes xmas-sway {
+    from { translate: -14px 0; }
+    to   { translate: 14px 0; }
+}
+@keyframes xmas-spin {
+    to { rotate: 360deg; }
+}
+
+/* ── Reduced motion: lights still and lit, no snow ─────────── */
+
+@media (prefers-reduced-motion: reduce) {
+    .xmas-bulb { animation: none; }
+    .xmas-bulb:nth-child(4n+2) { color: #F0C64E; }
+    .xmas-bulb:nth-child(4n+3) { color: #3FAE6A; }
+    .xmas-bulb:nth-child(4n+4) { color: #5BB8D4; }
+    .xmas-glow { animation: none; opacity: 0.45; }
+    .xmas-snow { display: none; }
+}
+
+/* The home page's words start below the string, so no bulb sits on them
+   (the eyebrow is at the very top on a short screen). */
+.is-xmas .hero-content { padding-top: 4rem; }

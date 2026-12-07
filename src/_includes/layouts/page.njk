@@ -3,6 +3,8 @@ layout: layouts/base.njk
 bodyClass: page-body
 ---
 {% include "partials/site/nav.njk" %}
+{%- set xmasPlace = "nav" %}{% set xmasSnow = false %}
+{% include "partials/site/christmas.njk" %}
 {% include "partials/site/construction-banner.njk" %}
 {% include "partials/site/closed-notice.njk" %}
 

@@ -1,0 +1,52 @@
+{#- A little Christmas on the website (Mitch 2026-12-07; site.json → seasonal).
+    A string of lights whose bulbs change colour along it, and, where the page
+    asks for it (`xmasSnow`), a few snowflakes falling. Included under the
+    nav (layouts/page.njk: the lights, every inner page) and the home page's hero (lights
+    across the top, and the snow). Ships hidden; the script shows it only
+    between seasonal.christmas.from and .to on Central time, so the season
+    ends by itself without a build. Decoration only: aria-hidden throughout.
+
+    Needs `xmasPlace` ("nav" or "hero"). -#}
+{%- set xmas = site.seasonal and site.seasonal.christmas %}
+{%- if xmas and xmas.from and xmas.to %}
+<link rel="stylesheet" href="{{ '/assets/css/christmas.css' | bust }}">
+<div class="xmas xmas--{{ xmasPlace }}" aria-hidden="true">
+    <svg width="0" height="0" style="position:absolute">
+        <defs>
+            <radialGradient id="xmas-shade-{{ xmasPlace }}" cx=".5" cy=".5" r=".6" fx=".35" fy=".35">
+                <stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"/>
+                <stop offset=".45" stop-color="#FFFFFF" stop-opacity="0"/>
+                <stop offset="1" stop-color="#000000" stop-opacity=".45"/>
+            </radialGradient>
+        </defs>
+    </svg>
+    <div class="xmas-lights">
+        {#- Enough bulbs for a wide screen; the string is cut at the edge. A list,
+            not range(), as in the post's decorations. -#}
+        {%- for i in [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45] %}
+        <span class="xmas-bulb" style="--i:{{ i }};--c:{{ i % 4 }}">
+            <span class="xmas-glow"></span>
+            <svg viewBox="-10 0 20 32"><rect x="-3.5" y="0" width="7" height="8" rx="1.5" fill="#1C3326"/><path d="M0 7 C-7 10 -8 22 0 30 C8 22 7 10 0 7Z" fill="currentColor"/><path d="M0 7 C-7 10 -8 22 0 30 C8 22 7 10 0 7Z" fill="url(#xmas-shade-{{ xmasPlace }})"/><ellipse cx="-2.2" cy="14" rx="1.4" ry="3" fill="#FFFFFF" opacity=".8"/></svg>
+        </span>
+        {%- endfor %}
+    </div>
+    {%- if xmasSnow %}
+    {#- Very few flakes, slow: [left %, size px, opacity, fall s, delay s, sway s, crystal?] -#}
+    <div class="xmas-snow">
+        {%- for f in [[4,12,0.6,22,-3,5,1],[11,8,0.55,17,-11,4,0],[19,10,0.6,25,-19,6,0],[27,14,0.55,28,-7,5,1],[36,7,0.5,19,-14,4,0],[47,9,0.55,24,-2,6,0],[58,13,0.55,26,-16,5,1],[66,8,0.5,18,-9,4,0],[74,11,0.6,23,-21,6,0],[82,15,0.6,29,-5,5,1],[90,8,0.55,20,-13,4,0],[96,10,0.5,26,-24,6,0]] %}
+        <span class="xmas-flake" style="left:{{ f[0] }}%;--s:{{ f[1] }}px;--o:{{ f[2] }};--fall:{{ f[3] }}s;--delay:{{ f[4] }}s;--sway:{{ f[5] }}s">
+            {%- if f[6] %}<svg viewBox="-50 -50 100 100"><g fill="none" stroke="#FAF7F2" stroke-width="8" stroke-linecap="round">{% for a in [0, 60, 120] %}<path transform="rotate({{ a }})" d="M0 -44V44M0 -27l-11 -10M0 -27l11 -10M0 27l-11 10M0 27l11 10"/>{% endfor %}</g></svg>{% endif -%}
+        </span>
+        {%- endfor %}
+    </div>
+    {%- endif %}
+</div>
+<script>
+(function () {
+    var from = '{{ xmas.from }}', to = '{{ xmas.to }}';
+    var md = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }).slice(5);
+    var on = from <= to ? (md >= from && md <= to) : (md >= from || md <= to);
+    if (on || /[?&]xmas\b/.test(location.search)) document.documentElement.classList.add('is-xmas');
+}());
+</script>
+{%- endif %}
