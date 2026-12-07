@@ -1,0 +1,51 @@
+---
+layout: layouts/piece.njk
+title: "The Café — Buffet sign"
+canvasW: "8.5in"
+canvasH: "11in"
+pageSize: "8.5in 11in"
+pageCss: "/assets/css/studio/buffet.css"
+
+# What's on the line, top to bottom in the order it's set out. A dish with a
+# `note` gets a small red line under it: say what's in it that someone
+# might not be able to eat, naming the nut ("Contains almonds"), never just
+# "nuts". Change the list for the next buffet and print a new sheet.
+heading: "Today’s Buffet"
+dishes:
+  - Kahlua Pork
+  - Teriyaki Chicken
+  - Twice-Baked Potato Salad
+  - name: Asian Coleslaw
+    note: "Contains almonds"
+  - Rolls
+
+tags: studio
+studioTitle: "Buffet sign"
+studioCategory: "Signs"
+studioSize: "8.5 × 11 in portrait · letter stand-up sign holder"
+studioNote: "What's on a catered buffet line, for a sign holder at the head of the table, at someone else's event (Mitch 2026-12-07). The dishes are the list at the top of the file; change them for the next buffet. The logo is solid teal with no outline or shadow, the easiest to read from across a room. Print at 100% in colour. The 'Catered by' sheet goes with it."
+studioW: 816
+studioH: 1056
+studioOrder: 37
+---
+{#- The buffet line's sign (Mitch 2026-12-07). Laid out like the first
+    mockup he picked: the logo, the heading in red italic, the filigree,
+    then one dish to a line, centred, with a light rule between. The logo is
+    the mark in solid teal with no outline and no shadow (his call: the red
+    shadow was hard to read at a distance). It is a sign for an event away
+    from the cafe, so it keeps a "Catered by" line at the foot. -#}
+<div class="canvas buffet">
+    <div class="wordmark buffet-mark">
+        {% inlineSvg "/assets/thecafe.svg", "", site.name %}
+    </div>
+    <p class="p-display-italic buffet-heading">{{ heading }}</p>
+    {% set filigreeClass = "buffet-filigree" %}{% include "partials/studio/filigree.njk" %}
+
+    <ul class="buffet-dishes">
+        {%- for d in dishes %}
+        <li class="p-display">{{ d.name or d }}{% if d.note %}<span class="buffet-note">{{ d.note }}</span>{% endif %}</li>
+        {%- endfor %}
+    </ul>
+
+    <p class="buffet-foot">Catered by {{ site.name }} &middot; {{ site.social.website }}</p>
+</div>

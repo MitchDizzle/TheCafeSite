@@ -163,6 +163,11 @@ The audience skews older, so these are floors, not targets.
 - **Solid ink:** use `.wordmark--ink`, solid teal with no outline, **only**
   where an outline won't survive: a photocopy, a one-colour job, or anything
   printed very small. On black & white pieces it is solid black.
+- **Plain teal, for reading across a room:** solid teal, no outline and no
+  shadow, on a sign read from a distance at an event away from the cafe
+  (the buffet sign, `sign-buffet`; Mitch 2026-12-07: the red shadow was
+  hard to read there). The ad laid beside it (`sign-catered-by`) keeps the
+  house treatment.
 - **Don't:** add a second shadow, stretch or squash it, retype it in a font,
   put it on a busy photo, or crop it tight. It needs room around it.
 - The construction (stroke widths, shadow angles) is explained in

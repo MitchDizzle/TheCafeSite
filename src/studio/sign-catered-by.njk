@@ -1,0 +1,44 @@
+---
+layout: layouts/piece.njk
+title: "The Café — Catered by sheet"
+canvasW: "8.5in"
+canvasH: "11in"
+pageSize: "8.5in 11in"
+pageCss: "/assets/css/studio/buffet.css"
+
+tags: studio
+studioTitle: "Catered by The Café"
+studioCategory: "Signs"
+studioSize: "8.5 × 11 in portrait · laid flat on the buffet table"
+studioNote: "Goes with the buffet sign at an event we cater somewhere else (Mitch 2026-12-07): 'This buffet was catered by' over the logo, what we do, the hours, the address and phone, and a QR to lvcafetogo.com. Laid face up on the table. The hours, address and phone come from site.json. Scan the printed QR with a phone before putting it out. Print at 100% in colour."
+studioW: 816
+studioH: 1056
+studioOrder: 38
+---
+{#- An ad for the cafe on someone else's buffet (Mitch 2026-12-07). The
+    logo is the house treatment (cream, teal outline, red shadow) at full
+    print weight, as on every other printed piece. The catering line is a
+    reading of catering.json's howItWorks: drop-off or a served buffet. -#}
+{%- set o = site.opening %}
+<div class="canvas catered">
+    <div class="catered-top">
+        <p class="p-eyebrow catered-eyebrow">This buffet was catered by</p>
+        <div class="wordmark wordmark--light catered-mark">
+            {% inlineSvg "/assets/thecafe.svg", "", site.name %}
+        </div>
+        <p class="p-display-italic catered-lead">Breakfast and lunch made to order,<br>plus catering for groups</p>
+        {% set filigreeClass = "catered-filigree" %}{% include "partials/studio/filigree.njk" %}
+    </div>
+
+    <dl class="catered-box">
+        <div><dt>Catering</dt><dd>Meetings, parties and events: drop-off or a served buffet</dd></div>
+        <div><dt>{{ o.hoursLabel }}</dt><dd>{{ o.hoursDays }}, {{ o.opens.time | replace(":00", "") }}{{ o.opens.meridiem }} &ndash; {{ o.closes.time | replace(":00", "") }}{{ o.closes.meridiem }}</dd></div>
+        <div><dt>Find us</dt><dd>{{ site.address.street }}, {{ site.address.locality }}</dd></div>
+        <div><dt>Call</dt><dd>{{ site.phone }}</dd></div>
+    </dl>
+
+    <div class="catered-bottom">
+        <p class="p-display">See our menu and order online<span>Scan the code or visit {{ site.social.website }}</span></p>
+        <div class="catered-qr">{% inlineSvg "/assets/qr-website.svg" %}</div>
+    </div>
+</div>
