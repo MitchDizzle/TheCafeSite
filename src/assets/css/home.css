@@ -307,6 +307,31 @@
             .dots { bottom: 1rem; }
         }
 
+        /* The whole gateway, Order Up and "More about us" included, on one
+           screen without a scroll (Mitch 2026-12-07; a 768px-tall laptop ran
+           57px over). The wordmark gives way first, by the screen's height
+           as well as its width; then the air, the game ticket and the
+           filigree on shorter screens. */
+        .hero-title--art { width: min(78vw, 46rem, 66svh); }
+        @media (max-height: 820px) {
+            .hero-content { gap: 0.55rem; padding-bottom: 3rem; }
+            .hero-game { font-size: clamp(1.6rem, 5vw, 1.95rem); margin-top: 0; gap: 0.3rem; }
+            .hero-more { margin-top: 0.25rem; }
+        }
+        @media (max-height: 660px) {
+            .filigree-divider { width: min(260px, 60vw); }
+            .hero-content { gap: 0.4rem; padding-bottom: 2.5rem; }
+            .hero-game { font-size: 1.45rem; }
+            .hero-title--art { width: min(78vw, 46rem, 58svh); }
+            .dots { bottom: 0.75rem; }
+        }
+        /* A short phone, where the three buttons stack: slimmer buttons, still
+           a full finger's height. */
+        @media (max-height: 700px) and (max-width: 480px) {
+            .hero-actions .btn { padding-top: 0.6rem; padding-bottom: 0.6rem; }
+            .hero-actions { gap: 0.6rem; }
+        }
+
         /* Fixed size: SVG with only a viewBox stretches to fill its
            container, so cap it to divider proportions */
         .filigree-divider {

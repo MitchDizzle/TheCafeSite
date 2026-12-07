@@ -16,12 +16,14 @@
 /* ── The string ───────────────────────────────────────────── */
 
 .xmas-lights {
-    --gap: 56px;
+    --gap: 64px;
     display: flex;
-    height: 40px;
+    /* Tall enough for the whole glow under the bulbs (a shorter box cut
+       the glows off flat along the bottom). Transparent, so it costs nothing. */
+    height: 64px;
     overflow: hidden;
     /* The wire: one scallop per bulb, its low point where the bulb hangs. */
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='16'%3E%3Cpath d='M0 3 Q28 19 56 3' fill='none' stroke='%231C3326' stroke-width='2'/%3E%3C/svg%3E") repeat-x 0 0 / var(--gap) 16px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='18'%3E%3Cpath d='M0 3 Q32 21 64 3' fill='none' stroke='%231C3326' stroke-width='2'/%3E%3C/svg%3E") repeat-x 0 0 / var(--gap) 18px;
 }
 
 .xmas-bulb {
@@ -29,7 +31,7 @@
     flex: 0 0 var(--gap);
     display: flex;
     justify-content: center;
-    padding-top: 9px;
+    padding-top: 10px;
     color: #E0473B;
     animation: xmas-colour 12s linear infinite;
     /* Each bulb one colour ahead of the last: the colours walk along. */
@@ -38,19 +40,20 @@
 
 .xmas-bulb svg {
     position: relative;
-    width: 15px;
-    height: 24px;
+    width: 17px;
+    height: 27px;
     transform: rotate(calc((var(--c) - 1.5) * 4deg));
     transform-origin: 50% 0;
 }
 
 .xmas-glow {
     position: absolute;
+    /* Centred on the glass, not under it. */
     left: 50%;
-    top: 14px;
-    width: 34px;
-    height: 34px;
-    margin-left: -17px;
+    top: 4px;
+    width: 40px;
+    height: 40px;
+    margin-left: -20px;
     border-radius: 50%;
     background: radial-gradient(circle, currentColor 0%, transparent 68%);
     opacity: 0.35;
@@ -93,9 +96,18 @@
     pointer-events: none;
     overflow: hidden;
 }
-.xmas--hero .xmas-lights { --gap: 64px; height: 48px; background-size: var(--gap) 18px; }
-.xmas--hero .xmas-bulb svg { width: 18px; height: 29px; }
-.xmas--hero .xmas-glow { width: 44px; height: 44px; margin-left: -22px; top: 16px; }
+
+/* Under the nav the string is smaller and pulled nearly straight: hung, not
+   drooping into the page. */
+.xmas--nav .xmas-lights {
+    --gap: 40px;
+    height: 40px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='8'%3E%3Cpath d='M0 2 Q20 7 40 2' fill='none' stroke='%231C3326' stroke-width='1.6'/%3E%3C/svg%3E");
+    background-size: var(--gap) 8px;
+}
+.xmas--nav .xmas-bulb { padding-top: 4px; }
+.xmas--nav .xmas-bulb svg { width: 10px; height: 16px; }
+.xmas--nav .xmas-glow { top: -2px; width: 26px; height: 26px; margin-left: -13px; }
 
 /* ── Snow ─────────────────────────────────────────────────── */
 
@@ -156,4 +168,7 @@
 
 /* The home page's words start below the string, so no bulb sits on them
    (the eyebrow is at the very top on a short screen). */
-.is-xmas .hero-content { padding-top: 4rem; }
+.is-xmas .hero-content { padding-top: 3rem; }
+@media (max-height: 740px) {
+    .is-xmas .hero-content { padding-top: 2.5rem; }
+}
