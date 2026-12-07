@@ -115,6 +115,13 @@ left over from the old contract and change as they run out, so add or remove
 an option there when they do. The menus deliberately don't list flavours
 (2026-10-09); customers ask at the counter.
 
+**Caesar Salad** (Full $12, Half $7, like the Chef Salad; Romaine, croutons,
+parmesan cheese & caesar dressing) is in Square only for now (Mitch 2026-12-07:
+not on the menu yet), so `menu.json` and `catalog-import.csv` don't have it.
+It carries the Dressing list, optional on the item (left blank, it gets the
+caesar), and Requests. When it goes on the menu, add it to `menu.json`'s
+salads, rebuild, and take it out of `SQUARE_ONLY` in `scripts/square-check.mjs`.
+
 **Special Side** (a side from the day's special, ordered on its own) is sold
 in Square only: it's on no printed or website menu (client 2026-10-09), so
 `menu.json` doesn't have it and neither does `catalog-import.csv`. Keep it in
