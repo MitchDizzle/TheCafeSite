@@ -172,3 +172,8 @@
 @media (max-height: 740px) {
     .is-xmas .hero-content { padding-top: 2.5rem; }
 }
+
+/* Inner pages: the first section's top space, less of it, so the heading
+   sits closer under the lights (Mitch 2026-12-07); the string takes about
+   1.5rem of it. */
+.is-xmas .page-body main > :first-child { padding-top: 2.75rem; }
