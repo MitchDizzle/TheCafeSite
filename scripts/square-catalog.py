@@ -84,7 +84,7 @@ i = item("breakfast", "Breakfast Sandwich")
 # Eggs (client 2026-11-09); the menus keep the shorter line.
 # Spelled out here since the menus shortened theirs (2026-11-17).
 one("Breakfast Sandwich", B, i.get("squareBase", i["price"]),
-    "One fresh cracked egg, cheese & choice of bacon, sausage or ham, on a biscuit, croissant, English muffin, wheat or white bread. Served until 12pm.", skip_detail=False)
+    "One fresh cracked egg, cheese & choice of bacon, sausage, ham or turkey, on a biscuit, croissant, English muffin, wheat or white bread. Served until 12pm.", skip_detail=False)
 
 # ── Breakfast sides ────────────────────────────────────────
 BS = "Breakfast Sides"

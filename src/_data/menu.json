@@ -80,7 +80,7 @@
           "_note_short": "Shortened 2026-11-17 (Mitch) to save lines on the counter menu, so breakfast and its sides share a column; Square keeps the full line (scripts/square-catalog.py).",
           "description": "Egg, cheese & meat on any bread.",
           "dietOnRequest": ["V"],
-          "_note_price": "The menus advertise the price WITH meat, $5.50. In Square (client 2026-10-06) the item is `squareBase` and its Meat list adds $1 for bacon, sausage or ham, nothing for No Meat. Change both together.",
+          "_note_price": "The menus advertise the price WITH meat, $5.50. In Square (client 2026-10-06) the item is `squareBase` and its Meat list adds $1 for bacon, sausage, ham or turkey slices (Turkey Slices added 2026-12-08, Mitch), nothing for No Meat; its Eggs list has Over hard picked already (Mitch 2026-12-08). Change both together.",
           "squareBase": 4.50,
           "price": 5.50
         }
