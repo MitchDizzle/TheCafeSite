@@ -115,7 +115,10 @@ const APP_FILES = {
 // Never cached: after an update the pages get the new ones straight away.
 const STATIC = {
   "/kitchen.css": "kitchen.css",
+  "/christmas.css": "christmas.css",
+  "/christmas.js": "christmas.js",
   "/front/manage.css": "front/manage.css",
+  "/front/dark.css": "front/dark.css",
   "/front/specials.js": "front/specials.js",
   "/front/photo-post.js": "front/photo-post.js",
   "/front/reports.js": "front/reports.js",

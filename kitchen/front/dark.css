@@ -1,0 +1,94 @@
+/* The front page's dark mode (Mitch 2026-12-08): turned on per device in
+   the page's Settings, which sets <html data-theme="dark">. The bar keeps
+   its teal; the page, the order cards and Manage go dark. The signals keep
+   their meaning: red still means late, not paid or an allergy, green ready,
+   amber time. kitchen.css's jobs are redrawn first, then the few tints
+   front.html and manage.css give by hand.
+
+   Teal is lightened here, because on dark it is mostly text (labels, the
+   cooking status); where it is a ground with cream on it (the To go tag,
+   Pinned), the words go dark instead. Keep the two lists in step when a
+   tag or band is added to the front page. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #1D282D;
+  --surface: #121A1E;
+  --text: #E9E4DA;
+  --muted: #A3B1B7;
+  --line: #33444C;
+  --hover: #26353C;
+  --teal: #6FB2C3;
+  --teal-dark: #9CD0DC;
+  --red-dark: #F0877D;
+  --green: #5DBB84;
+  --green-soft: #1B3326;
+}
+[data-theme="dark"] body { background: var(--surface); color: var(--text); }
+
+/* The bar: its own colours, not the lightened teal. */
+[data-theme="dark"] .bar { background: #1F4552; background: var(--brand-ground); }
+[data-theme="dark"] .wordmark path { stroke: #1F4552; }
+[data-theme="dark"] .bar #filter-btn.on { color: #1F4552; }
+
+/* Light teal grounds: dark words on them. */
+[data-theme="dark"] .dining,
+[data-theme="dark"] .pin-tag,
+[data-theme="dark"] .card-tools [data-pin][aria-pressed="true"],
+[data-theme="dark"] .bar .filter-menu .f-apply,
+[data-theme="dark"] .d-tag.now,
+[data-theme="dark"] .d-chip,
+[data-theme="dark"] .pp--adjust .pp-adjust-btn,
+[data-theme="dark"] .items li.togo-split .dining { color: #0E2A33; }
+[data-theme="dark"] .dining.here { color: var(--teal-dark); }
+[data-theme="dark"] .handoff { color: #0B2416; }
+[data-theme="dark"] .order.cooking .handoff { color: var(--muted); }
+[data-theme="dark"] .order.cooking .handoff.hold.holding { color: #0B2416; }
+[data-theme="dark"] .order { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); }
+[data-theme="dark"] .order.pinned { box-shadow: inset 0 0.25rem 0 var(--teal-dark), 0 1px 3px rgba(0, 0, 0, 0.4); }
+
+/* Bands and tints: the same colours, dimmed. */
+[data-theme="dark"] .front-items { background: #2A2416; }
+[data-theme="dark"] .front-items .label { color: #E8B86A; }
+[data-theme="dark"] .front-items li:hover { background: #3A3120; }
+[data-theme="dark"] .bag-band,
+[data-theme="dark"] .unpaid-band { background: #3A1E1B; }
+[data-theme="dark"] .bag-band .label,
+[data-theme="dark"] .unpaid-band { color: #F6B4AD; }
+[data-theme="dark"] .bag-band li:hover,
+[data-theme="dark"] .cancel-unpaid:hover { background: #4A2622; }
+[data-theme="dark"] .bag-band.all-in { background: var(--green-soft); }
+[data-theme="dark"] .note,
+[data-theme="dark"] .rv-req .rv-notes { background: #3A3214; color: #F5E3A8; }
+[data-theme="dark"] .note.allergy { background: #3A1E1B; color: #F6B4AD; }
+[data-theme="dark"] .dasher-band,
+[data-theme="dark"] .resv { background: #172C33; }
+[data-theme="dark"] .send-kitchen:hover { background: var(--hover); }
+[data-theme="dark"] .resv-item.now,
+[data-theme="dark"] .taxfree,
+[data-theme="dark"] .skip-cat[data-whole="1"] > summary { background: #2A2416; }
+[data-theme="dark"] .resv-item.now .when { color: #E8B86A; }
+[data-theme="dark"] .counts-line { background: #172C2E; }
+[data-theme="dark"] .test-tag { background: #3A474D; }
+[data-theme="dark"] .undo-menu button:hover,
+[data-theme="dark"] .bar .undo-menu button:hover,
+[data-theme="dark"] .filter-menu label:hover { background: var(--hover); }
+
+/* Manage (manage.css). */
+[data-theme="dark"] .m-foot,
+[data-theme="dark"] .m-sec .m-row,
+[data-theme="dark"] .r-hour-orders td { background: #182226; }
+[data-theme="dark"] .m-day.edited,
+[data-theme="dark"] .m-kind.new { background: #2A2416; }
+[data-theme="dark"] .d-tag.site,
+[data-theme="dark"] .rv-tag { background: #172C33; }
+[data-theme="dark"] .d-sides input[type="text"]:disabled,
+[data-theme="dark"] .m-photo img,
+[data-theme="dark"] .m-photo .m-nophoto,
+[data-theme="dark"] .sp-card img,
+[data-theme="dark"] .sp-card .m-nophoto { background: #26353C; }
+[data-theme="dark"] .r-stats button.stat.on,
+[data-theme="dark"] .r-stats button.stat:hover,
+[data-theme="dark"] .r-more,
+[data-theme="dark"] .r-hours tr[data-hour]:hover,
+[data-theme="dark"] .r-hours tr[data-hour]:focus { background: #172C33; }
+[data-theme="dark"] .sp-card:has(input:checked) { background: #3A1E1B; }

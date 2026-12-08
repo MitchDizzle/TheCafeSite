@@ -265,6 +265,7 @@ To test without sound (on another computer, say), also run `set KITCHEN_MUTE=1` 
 | `google-script\Code.gs` | The reservations' Google Apps Script, pasted into the cafe's Google Sheet (see "Reservations"); it also sends the emailed report. Not run on this PC. |
 | `front\` | The front page's Manage jobs, one file each (Specials, Reservations, Photo post, Saved photos, Reports, Print a report, Signs, Tax exempt, Cash tips, Desserts, Leave off kitchen tickets), and the Manage panel's styles. |
 | `kitchen.css` | The colours, fonts and base styles every screen shares: House style (see "The look"). |
+| `christmas.js`, `christmas.css` | The December lights and snow on the board and the front page (see "The look"). |
 | `config.json` | The token and settings. Only on the kitchen PC; gitignored. |
 | `data\` | This PC's own files, made by the board; gitignored, never touched by an update (see "The data folder and backups"). |
 | `wordmark.svg` | The Café wordmark drawn into Photo post's pictures. |
@@ -546,6 +547,12 @@ The pages use the website's own styles (`src/assets/css/studio/sign.css`, and `f
 Picked 2026-11-08 from four looks (CafeWork `KDS-THEMES.html`): the website's, brought to the screens. The wordmark in the front page's and Today's report's bars and on the empty kitchen board, on the website's teal gradient; Playfair Display for headings and Lato for everything else; red for Manage's buttons, as on the website. The order cards keep their own colours (green Handed off, red only for late, not paid and allergies), and on the kitchen board colour still means time.
 
 The fonts come from Google Fonts, loaded so a screen never waits for them: with the internet down, a screen opens in the system font. The colours are named for their job in `kitchen.css` (`--surface`, `--action`, `--brand-ground`…), so a dark mode is a second set of those.
+
+**Dark mode** (front page, 2026-12-08): the gear in the front page's bar opens Settings, where each phone, tablet or laptop picks Light, Dark or Same as this device (no PIN; kept on that device). The dark colours are `front\dark.css`. The kitchen board is dark already.
+
+**DoorDash** orders carry a tag with a red "D" mark wherever they show (board tickets, the WAIT UNTIL row, the front page's cards, its filter and bag check), so they're spotted at a glance: `.dd` in `kitchen.css`. Our own mark, not DoorDash's logo.
+
+**Christmas** (2026-12-08): a small string of lights along the bottom of both screens' top bars, and a few snowflakes on the kitchen board only while it has no orders. December 1 to January 1 on Central time, like the website (`christmas.js`, `christmas.css`; keep the dates in step with `site.json`), so it comes down by itself. Kept out of the way: the bar makes room for the lights, so they never cover a ticket or a button, and their colours stay still (only the glow breathes). Each screen can turn it off: the board in Settings & help, the front page in Settings.
 
 ## Drawer check (mornings, by itself)
 

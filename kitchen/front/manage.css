@@ -440,3 +440,10 @@
 .m-shares { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin: 0.3rem 0; }
 .m-share { display: inline-flex; align-items: center; gap: 0.35rem; }
 .m-share input { width: 2.6rem; padding: 0.2rem 0.3rem; text-align: center; font-size: 1rem; }
+
+/* Settings (front.html): this device's look. */
+.s-group { margin: 0 0 1rem; padding: 0.4rem 0.8rem 0.6rem; border: 1px solid var(--line); border-radius: 0.55rem; }
+.s-group legend { padding: 0 0.3rem; font-weight: 800; font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.dialog .s-opt { align-items: center; gap: 0.7rem; padding: 0.45rem 0; font-size: 1.05rem; }
+.dialog .s-opt input { width: 1.3rem; height: 1.3rem; margin: 0; flex: none; accent-color: var(--teal); }
+.s-opt small { display: block; color: var(--muted); font-size: 0.9rem; }

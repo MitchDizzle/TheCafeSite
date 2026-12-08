@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kitchen Orders</title>
 <link rel="stylesheet" href="/kitchen.css">
+<link rel="stylesheet" href="/christmas.css">
 <!-- The house fonts (kitchen.css): loaded without holding the board up, so
      it opens at once with the internet down, in the system font. -->
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,7 +35,17 @@
     background: var(--teal-dark);
     background: var(--brand-ground);
     color: var(--cream);
+    position: relative;
+    z-index: 2;
   }
+  /* Christmas (christmas.js): the lights get their own strip at the bottom
+     of the bar, and the board gives back most of it, so tickets barely move. */
+  .is-xmas .bar { padding-bottom: 1.45rem; }
+  .is-xmas .board { padding-top: 0.4rem; }
+  /* Snow only while the board is empty: a quiet moment. */
+  body:not(.board-empty) .xk-snow { display: none; }
+  .board { position: relative; z-index: 1; }
+  .waiting, .more { z-index: 3; }
   .bar-left, .bar-right { display: flex; align-items: center; gap: 1rem; min-width: 0; }
   .bar-right { justify-content: flex-end; gap: 0.6rem; }
   .bar .count { font-size: 1.4rem; font-weight: 700; white-space: nowrap; }
@@ -233,7 +244,7 @@
   .waiting .w-until { font-size: 1.25rem; font-weight: 800; }
   .waiting .w-until small { font-weight: 600; font-size: 0.95rem; color: #CFE0E4; margin-left: 0.35rem; }
   .waiting .w-who { font-size: 1.1rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .waiting .w-who span { font-weight: 400; color: #CFE0E4; margin-left: 0.4rem; }
+  .waiting .w-who > span { font-weight: 400; color: #CFE0E4; margin-left: 0.4rem; }
   .waiting .w-items { font-size: 1rem; color: #CFE0E4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* A problem (Square or the program lost) is red; test mode and the demo
@@ -599,7 +610,9 @@
       </div>
     </div>
     </div>
+    <div class="xk-lights" data-xmas-lights></div>
   </div>
+  <div class="xk-snow" data-xmas-snow></div>
   <div class="alert" id="alert" hidden></div>
   <main class="board" id="board"></main>
   <div class="more" id="more" hidden></div>
@@ -610,6 +623,7 @@
     <div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"></div>
   </div>
 
+<script src="/christmas.js" data-off-key="kb-xmas-off"></script>
 <script>
 (() => {
   // How long before a ticket's header turns amber / red, in minutes.
@@ -851,6 +865,12 @@
     return t.source ? `${k} · ${t.source}` : k;
   }
 
+  // The kind line with DoorDash as its tag (kitchen.css .dd), so a DoorDash
+  // order is picked out at a glance. Same words, escaped.
+  const DD_MARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 5h4a7 7 0 0 1 0 14h-4zM13 9h1a3 3 0 0 1 0 6h-1z"/><path d="M2.5 9.5h5M4.5 14.5h3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  const ddHtml = (s) => esc(s).replace(/doordash/i, (m) => `<span class="dd">${DD_MARK}${m}</span>`);
+  const kindHtml = (t) => ddHtml(kindLabel(t));
+
   // Notes and modifiers about an allergy or a medical diet. Broad on
   // purpose: a false alarm costs a glance, a miss costs far more.
   const ALLERGY = /allerg|anaphyla|epi-?pen|gluten|celiac|coeliac|peanut|tree ?nut|\bnuts?\b|shellfish|dairy|lactose|\begg[- ]free|\bsoy\b|sesame/i;
@@ -893,7 +913,7 @@
             <span class="key">${key}</span>
             <span class="who">
               <span class="name">${esc(label(t))}${tableTag(t)}${t.addOn ? '<span class="added-tag">+ ADDED</span>' : ""}</span>
-              <span class="kind">${groupTag(t)}${t.demo ? '<span class="demo-tag">DEMO</span>' : ""}<span class="fresh-tag">NEW</span>${t.test ? '<span class="test-tag">TEST</span>' : ""}${t.unpaid ? '<span class="unpaid-tag">NOT PAID</span>' : ""}${t.toGo ? '<span class="dining">TO GO</span>' : '<span class="dining here">FOR HERE</span>'}${esc(kindLabel(t))}</span>
+              <span class="kind">${groupTag(t)}${t.demo ? '<span class="demo-tag">DEMO</span>' : ""}<span class="fresh-tag">NEW</span>${t.test ? '<span class="test-tag">TEST</span>' : ""}${t.unpaid ? '<span class="unpaid-tag">NOT PAID</span>' : ""}${t.toGo ? '<span class="dining">TO GO</span>' : '<span class="dining here">FOR HERE</span>'}${kindHtml(t)}</span>
             </span>
             <span class="timer" title="${t.pinned ? "Pinned: click to put the clock back" : "Click to pin: no clock, and it moves below the numbered rows"}"></span>
           </header>
@@ -915,6 +935,7 @@
   }
 
   function render(fresh) {
+    document.body.classList.toggle("board-empty", !tickets.length);
     if (!tickets.length) {
       board.innerHTML = `<div class="empty"><div class="brand">${wordmarkSvg}</div><p>No open orders</p>
         <p class="empty-keys keys"><b>1</b>–<b>8</b> done &nbsp; <b>⌫</b> or <b>0</b> undo &nbsp; <b>+</b> <b>−</b> scroll &nbsp; <b>⏎</b> check Square now</p></div>`;
@@ -960,7 +981,7 @@
     waitingEl.innerHTML = list.length ? `<span class="w-head">WAIT<br>UNTIL</span>` + list.map((t) => `
       <div class="w-card">
         <div class="w-until">${esc(clock(t.waitUntil))}${t.holdUntil ? "<small>or a Dasher</small>" : t.dueAt ? `<small>due ${esc(clock(t.dueAt))}</small>` : ""}</div>
-        <div class="w-who">${esc(label(t))}${(kindLabel(t) || "Counter") !== label(t) ? `<span>${esc(kindLabel(t) || "Counter")}</span>` : ""}</div>
+        <div class="w-who">${ddHtml(label(t))}${(kindLabel(t) || "Counter") !== label(t) ? `<span>${ddHtml(kindLabel(t) || "Counter")}</span>` : ""}</div>
         <div class="w-items">${t.items.map((it) => `${it.qty > 1 ? `${it.qty}×` : it.qty} ${esc(it.name)}${it.insteadOf ? ` (${esc(it.variation)})` : ""}`).join(" · ")}</div>
       </div>`).join("") : "";
     board.style.paddingBottom = list.length ? `calc(${waitingEl.offsetHeight}px + 2rem)` : "";
@@ -1418,6 +1439,7 @@
       </div>
       ${stats.topItems.length ? `<p class="top-items">Most ordered: ${stats.topItems.map((i) => `${esc(i.name)} ×${i.qty}`).join(", ")}</p>` : ""}` : ""}
       <p>Sound is <b>${soundOn ? "on" : "off"}</b>. Tap the speaker in the top bar to change it.</p>
+      ${window.Xmas && Xmas.season ? `<label class="check"><input type="checkbox" data-xmas${Xmas.enabled ? " checked" : ""}> Christmas lights on this board (and a little snow while it's empty)</label>` : ""}
       <p class="meta">Checks Square every ${pollSeconds >= 60 ? `${Math.round(pollSeconds / 60)} min` : `${pollSeconds} s`} · last good check ${esc(last)}</p>
       <div class="actions">
         <button type="button" data-demo>${demo ? "End demo" : "Demo orders"}</button>
@@ -1458,6 +1480,9 @@
     if (e.target.closest("[data-reset]")) confirmReset();
     if (e.target.closest("[data-demo]")) toggleDemo();
     if (e.target.closest("[data-keep]")) { closeAll(); setAutoOff(false); }
+  });
+  dialog.addEventListener("change", (e) => {
+    if (e.target.matches("[data-xmas]") && window.Xmas) Xmas.setEnabled(e.target.checked);
   });
 
   powerBtn.addEventListener("click", (e) => {

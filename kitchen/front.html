@@ -16,6 +16,18 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/front-icon-192.png">
 <link rel="stylesheet" href="/kitchen.css">
 <link rel="stylesheet" href="/front/manage.css">
+<link rel="stylesheet" href="/front/dark.css">
+<link rel="stylesheet" href="/christmas.css">
+<!-- Dark or light, this device's choice (Settings), put on before the page
+     draws so it never flashes white. front/dark.css has the dark look. -->
+<script>
+  (() => {
+    let t = "light";
+    try { t = localStorage.getItem("front-theme") || "light"; } catch {}
+    const dark = t === "dark" || (t === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+  })();
+</script>
 <!-- The house fonts (kitchen.css): loaded without holding the page up. -->
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:wght@700&display=swap" media="print" onload="this.media='all'">
@@ -43,6 +55,9 @@
     background: var(--brand-ground);
     color: var(--cream);
   }
+  /* Christmas (christmas.js): the lights get a strip of their own at the
+     bottom of the bar, under the buttons. */
+  .is-xmas .bar { padding-bottom: 1.5rem; }
   .bar h1 { display: flex; align-items: center; gap: 0.6rem; margin: 0; font-family: var(--font-head); font-size: 1.25rem; line-height: 1; }
   .bar h1 .wordmark { height: 1.75rem; }
   .bar h1 .wide { font-family: var(--font-body); font-size: 0.95rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
@@ -101,8 +116,8 @@
   .today .top { margin-top: 0.7rem; color: var(--muted); }
   /* Sound: a speaker, slashed through while muted (Mitch 2026-11-08). Off
      is amber as well, so a silent front page is noticed. */
-  .bar #sound { display: grid; place-items: center; width: 2.7rem; height: 2.35rem; padding: 0; }
-  .bar #sound svg { width: 1.45rem; height: 1.45rem; }
+  .bar #sound, .bar #settings { display: grid; place-items: center; width: 2.7rem; height: 2.35rem; padding: 0; }
+  .bar #sound svg, .bar #settings svg { width: 1.45rem; height: 1.45rem; }
   .bar #sound .muted-only { display: none; }
   .bar button.sound-off { border-color: var(--amber); color: var(--amber); }
   .bar #sound.sound-off .muted-only { display: inline; }
@@ -183,7 +198,7 @@
     .bar .counts { order: 1; font-size: 0.9rem; }
     .bar .clock { order: 2; margin-left: auto; font-size: 1.15rem; }
     .bar::after { content: ""; order: 2; flex-basis: 100%; }
-    .bar .undo-wrap, .bar .filter-wrap, .bar #manage, .bar #sound { order: 3; }
+    .bar .undo-wrap, .bar .filter-wrap, .bar #manage, .bar #sound, .bar #settings { order: 3; }
     .bar button { padding: 0.45rem 0.6rem; }
     .bar .undo-wrap { flex: 1 1 0; min-width: 0; }
     .bar #undo { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -421,7 +436,11 @@
         <path class="muted-only" d="M3.5 3.5l17 17"/>
       </svg>
     </button>
+    <button type="button" id="settings" aria-label="Settings: dark mode and more" title="Settings: dark mode and more">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
     <span class="clock" id="clock"></span>
+    <div class="xk-lights" data-xmas-lights></div>
   </div>
   <div class="alert" id="alert" hidden></div>
   <section class="resv" id="resv" aria-label="Reservations today" hidden></section>
@@ -440,6 +459,7 @@
   </main>
   <div class="scrim" id="scrim" hidden><div class="dialog" id="dialog" role="dialog" aria-modal="true"></div></div>
 
+<script src="/christmas.js" data-off-key="front-xmas-off"></script>
 <script>
 (() => {
   const POLL_MS = 2000;
@@ -548,6 +568,11 @@
     return o.dueAt ? `${k} · due ${fmtTime(o.dueAt)}` : k;
   }
 
+  // The kind line with DoorDash as its tag (kitchen.css .dd), so a DoorDash
+  // order is picked out at a glance. Same words, escaped.
+  const DD_MARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 5h4a7 7 0 0 1 0 14h-4zM13 9h1a3 3 0 0 1 0 6h-1z"/><path d="M2.5 9.5h5M4.5 14.5h3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  const ddHtml = (s) => esc(s).replace(/doordash/i, (m) => `<span class="dd">${DD_MARK}${m}</span>`);
+
   // prefix keeps the bag check's ticks apart from the front's ("b0", "b1"...).
   function itemsHtml(list, isFront, orderId, prefix = "") {
     return `<ul class="items">${list.map((it, i) => {
@@ -594,7 +619,7 @@
   function bagHtml(o) {
     if (!bagList(o).length) return "";
     return `<div class="section bag-band${bagToCheck(o) ? "" : " all-in"}" data-bag>
-          <div class="label">DoorDash: check the bag</div>
+          <div class="label">${ddHtml("DoorDash")}: check the bag</div>
           ${itemsHtml(bagList(o), true, o.id, "b")}
           <div class="bag-all">✓ All in the bag.</div>
         </div>`;
@@ -616,7 +641,7 @@
     return `
       <article class="order ${ready ? "ready" : "cooking"}${o.unpaid ? " unpaid" : ""}${bagToCheck(o) ? " bag-todo" : ""}${o.demo ? " demo" : ""}${o.pinned ? " pinned" : ""}${folded ? " mini" : ""}${justReady.has(o.id) ? " just-ready" : ""}" data-id="${esc(o.id)}">
         <header>
-          <span><span class="name">${esc(label(o))}${o.group || o.tableOf ? ` <span class="dining here">${[o.group ? `Group${o.group !== "1" ? ` ${o.group}` : ""}` : "", o.tableOf ? `${o.tableOf.n} of ${o.tableOf.of}` : ""].filter(Boolean).join(" · ")}</span>` : ""}${o.addOn ? '<span class="added-tag">+ added</span>' : ""}</span><span class="kind">${o.pinned ? '<span class="pin-tag" title="Pinned: stays at the top until Handed off, and never clears itself">PINNED</span>' : ""}${o.demo ? '<span class="demo-tag">DEMO</span>' : ""}${o.test ? '<span class="test-tag">TEST</span>' : ""}${esc(kindLabel(o))}${diningHtml(o)}</span></span>
+          <span><span class="name">${esc(label(o))}${o.group || o.tableOf ? ` <span class="dining here">${[o.group ? `Group${o.group !== "1" ? ` ${o.group}` : ""}` : "", o.tableOf ? `${o.tableOf.n} of ${o.tableOf.of}` : ""].filter(Boolean).join(" · ")}</span>` : ""}${o.addOn ? '<span class="added-tag">+ added</span>' : ""}</span><span class="kind">${o.pinned ? '<span class="pin-tag" title="Pinned: stays at the top until Handed off, and never clears itself">PINNED</span>' : ""}${o.demo ? '<span class="demo-tag">DEMO</span>' : ""}${o.test ? '<span class="test-tag">TEST</span>' : ""}${ddHtml(kindLabel(o))}${diningHtml(o)}</span></span>
           <span class="status" data-status></span>
           <span class="card-tools">
             <button type="button" data-pin aria-pressed="${o.pinned ? "true" : "false"}" aria-label="${o.pinned ? "Unpin" : "Pin to the top"}" title="${o.pinned ? "Unpin" : "Pin to the top: it stays until Handed off"}">${toolIcon("pin", o.pinned)}</button>
@@ -687,7 +712,7 @@
   function openFilterMenu(open) {
     if (open) {
       filterMenu.innerHTML = `<div class="f-head">Show</div>${FILTERS.map((x) => `
-        <label><input type="radio" name="show" value="${x.id}"${x.id === filter ? " checked" : ""}>${x.name}<span class="n">${orders.filter(x.test).length}</span></label>`).join("")}
+        <label><input type="radio" name="show" value="${x.id}"${x.id === filter ? " checked" : ""}>${ddHtml(x.name)}<span class="n">${orders.filter(x.test).length}</span></label>`).join("")}
         <div class="f-foot"><button type="button" class="f-clear">Clear</button><button type="button" class="f-apply">Apply</button></div>`;
     }
     filterMenu.hidden = !open;
@@ -1356,6 +1381,42 @@
     busy("Back up now", "Backing up…");
     result("Back up now", await postJson("/api/front-backup", { pin: pinValue }));
   }
+
+  // ---- Settings (Mitch 2026-12-08): this device's own look, no PIN.
+  // Dark mode (front/dark.css; put on in <head> before the page draws) and,
+  // in December, the Christmas lights.
+  const THEME_KEY = "front-theme";
+  const darkQuery = matchMedia("(prefers-color-scheme: dark)");
+  const themePref = () => { try { return localStorage.getItem(THEME_KEY) || "light"; } catch { return "light"; } };
+  function applyTheme() {
+    const t = themePref();
+    document.documentElement.dataset.theme = t === "dark" || (t === "auto" && darkQuery.matches) ? "dark" : "light";
+  }
+  darkQuery.addEventListener("change", applyTheme);
+  function showSettings() {
+    const t = themePref();
+    const opt = (v, name, sub) => `<label class="check s-opt"><input type="radio" name="s-theme" value="${v}"${t === v ? " checked" : ""}>
+      <span><b>${name}</b><small>${sub}</small></span></label>`;
+    screen({ title: "Settings", back: false,
+      body: `<fieldset class="s-group"><legend>Look on this device</legend>
+          ${opt("light", "Light", "Cream, like the website")}
+          ${opt("dark", "Dark", "Easier on the eyes in a dim room or late in the day")}
+          ${opt("auto", "Same as this device", "Dark when the phone or laptop is set to dark")}
+        </fieldset>
+        ${window.Xmas && Xmas.season ? `<fieldset class="s-group"><legend>Christmas</legend>
+          <label class="check s-opt"><input type="checkbox" data-xmas${Xmas.enabled ? " checked" : ""}>
+            <span><b>Christmas lights</b><small>Along the bottom of the top bar, December only</small></span></label>
+        </fieldset>` : ""}
+        <p class="m-note">Kept on this device only: each phone, tablet or laptop picks its own.</p>`,
+      buttons: [{ label: "Done", act: "close", kind: "primary" }] });
+  }
+  document.getElementById("settings").addEventListener("click", showSettings);
+  dialog.addEventListener("change", (e) => {
+    if (e.target.name === "s-theme") {
+      try { localStorage.setItem(THEME_KEY, e.target.value); } catch {}
+      applyTheme();
+    } else if (e.target.matches("[data-xmas]") && window.Xmas) Xmas.setEnabled(e.target.checked);
+  });
 
   setInterval(tick, 15000);
   load();
