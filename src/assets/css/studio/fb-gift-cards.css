@@ -67,6 +67,33 @@
     justify-content: center;
     gap: 16px;
     transform: rotate(-4deg);
+    position: relative;
+}
+
+.gc-card > .wordmark,
+.gc-card > .gc-card-label {
+    position: relative;
+    z-index: 1;
+}
+
+/* A gold ribbon down the card, under a bow at the top. */
+.gc-ribbon {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 89%;
+    width: 34px;
+    background: linear-gradient(90deg, #D4B05A 0%, #E8C872 50%, #D4B05A 100%);
+}
+
+.gc-bow {
+    position: absolute;
+    left: calc(89% + 17px);
+    top: -40px;
+    width: 150px;
+    height: 100px;
+    transform: translateX(-50%);
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25));
 }
 
 .gc-card-mark {

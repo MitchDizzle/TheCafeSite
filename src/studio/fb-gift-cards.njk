@@ -14,6 +14,11 @@ studioW: 1080
 studioH: 1350
 studioOrder: 26
 
+# The Christmas look (Mitch 2026-12-08): the weekly post's early-December
+# look from postThemes.json (holly, snow, lights on the red bar), with the
+# bar full of lights rather than the first week's few.
+themeDate: "2026-12-08"
+
 # The three short lines under the card. The caption
 # (fb-gift-cards.11tydata.js) says the same things in sentences.
 points:
@@ -21,26 +26,43 @@ points:
   - "Sent to their email"
   - "Spend it at the counter"
 ---
-{#- Built like the closed-day post: teal bands top and bottom and a cream
+{#- Christmas: the weekly post's look (post-theme.css), so the band's
+    colours, holly, snow and the lights on the red bar are the ones the
+    specials posts wear this month; the card has a gold ribbon and bow
+    (gold, not red: never red on teal).
+    Built like the closed-day post: teal bands top and bottom and a cream
     body, so the red can be read. The card itself is drawn, in the
     receipt logo's teal and wordmark, so it looks like the cafe's own. Every
     size is set for the ~540px a portrait post shows at on a phone. -#}
 {%- set o = site.opening %}
 {%- set opens = (o.opens.time | replace(":00", "")) + o.opens.meridiem %}
 {%- set closes = (o.closes.time | replace(":00", "")) + o.closes.meridiem %}
-<div class="canvas gc">
+{%- set theme = themeDate | postTheme(postThemes) %}
+{% include "partials/studio/post-theme-defs.njk" %}
+<div class="canvas gc wpost{% for d in theme.decor %}{% if d != "barlights-few" %} th-{{ d }}{% endif %}{% endfor %}" style="{{ theme.style }}">
 
-    <header class="gc-head">
+    <header class="gc-head wpost-head">
+        {% include "partials/studio/post-decor.njk" %}
         <div class="wordmark wordmark--light wordmark--hero gc-wordmark">
             {% inlineSvg "/assets/thecafe.svg", "", site.name %}
         </div>
-        <p class="p-label gc-range">{{ site.address.locality }}, {{ site.address.region }}</p>
+        <p class="p-label gc-range wpost-range">{{ site.address.locality }}, {{ site.address.region }}</p>
     </header>
 
     <div class="gc-body">
         <h1 class="p-display gc-title">Gift cards,<br>now online</h1>
 
         <div class="gc-card" aria-hidden="true">
+            <span class="gc-ribbon"></span>
+            <svg class="gc-bow" viewBox="0 0 120 80">
+                <path d="M60 40 C40 8 6 10 10 34 C13 52 40 50 60 40 Z" fill="#E8C872"/>
+                <path d="M60 40 C80 8 114 10 110 34 C107 52 80 50 60 40 Z" fill="#E8C872"/>
+                <path d="M56 44 L38 76 L50 72 L58 80 L62 46 Z" fill="#D4B05A"/>
+                <path d="M64 44 L82 76 L70 72 L62 80 L58 46 Z" fill="#D4B05A"/>
+                <path d="M60 40 C46 22 22 20 22 33 C22 42 44 44 60 40 Z" fill="#B8962E" opacity=".35"/>
+                <path d="M60 40 C74 22 98 20 98 33 C98 42 76 44 60 40 Z" fill="#B8962E" opacity=".35"/>
+                <circle cx="60" cy="40" r="11" fill="#D4B05A"/>
+            </svg>
             <div class="wordmark wordmark--light wordmark--hero gc-card-mark">
                 {% inlineSvg "/assets/thecafe.svg", "", site.name %}
             </div>
@@ -56,7 +78,7 @@ points:
         <p class="p-display gc-url">{{ site.social.website }}/giftcard</p>
     </div>
 
-    <footer class="gc-foot">
+    <footer class="gc-foot wpost-foot">
         <p class="p-display gc-foot-call">{{ site.phone }} <span class="dot">&middot;</span> {{ site.social.website }}</p>
         <p class="p-body gc-foot-line">{{ o.hoursDays }}, {{ opens }} &ndash; {{ closes }} &middot; {{ site.address.street }}, {{ site.address.locality }}, {{ site.address.region }}</p>
     </footer>
