@@ -50,9 +50,16 @@ pageCss: "/assets/css/menu.css"
             daily, and a regular checks it first. -#}
         {% include "partials/site/specials-today.njk" %}
 
-        {%- if site.ordering.url %}
+        {#- Gift cards beside the order button (Mitch 2026-12-08), through
+            /giftcard so Square's address lives only in site.json. -#}
+        {%- if site.ordering.url or site.giftCards.url %}
         <p class="menu-order">
+            {%- if site.ordering.url %}
             <a href="{{ site.ordering.url }}" class="btn btn-primary">{{ site.ordering.label }} for pickup</a>
+            {%- endif %}
+            {%- if site.giftCards.url %}
+            <a href="/giftcard" class="btn btn-outline">Buy a gift card</a>
+            {%- endif %}
         </p>
         {%- endif %}
 

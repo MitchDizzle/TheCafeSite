@@ -16,6 +16,7 @@
     { "label": "Gallery",  "href": "/gallery" },
     { "label": "Reserve a table", "href": "/reserve", "needsReservations": true },
     { "label": "Contact",  "href": "/contact" },
+    { "label": "Gift cards", "href": "/giftcard", "needsGiftCards": true },
     { "label": "Our feedback", "href": "/feedback", "needsFeedback": true },
     { "label": "Play Order Up", "href": "/play", "needsGame": true },
     { "label": "Privacy",  "href": "/privacy" }
