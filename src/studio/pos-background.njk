@@ -1,0 +1,27 @@
+---
+layout: layouts/piece.njk
+title: "The Café — Square checkout screen background (2328 × 1144)"
+canvasW: "2328px"
+canvasH: "1144px"
+pageCss: "/assets/css/studio/receipt-logo.css"
+
+tags: studio
+studioTitle: "Checkout screen background"
+studioCategory: "Square"
+studioSize: "2328 × 1144 px · customer-facing display"
+studioNote: "The picture on the screen customers see at the register. Square's size is 2328 × 1144, but some screens crop the sides, so everything sits in the middle 1818. Upload in the Dashboard: Account & Settings → Locations → the cafe → Branding → Point of Sale Checkout Background."
+studioW: 2328
+studioH: 1144
+studioOrder: 62
+---
+{#- Same ground and wordmark as the receipt logos, with the home page's
+    eyebrow line under it. Kept inside the middle 1818px: Square crops the
+    sides on some devices. -#}
+<div class="canvas rlogo rlogo--pos">
+    <div class="rlogo-stack">
+        <div class="wordmark wordmark--light wordmark--hero rlogo-mark">
+            {% inlineSvg "/assets/thecafe.svg", "", site.name %}
+        </div>
+        <p class="rlogo-eyebrow">Breakfast &middot; Lunch &middot; Catering</p>
+    </div>
+</div>
