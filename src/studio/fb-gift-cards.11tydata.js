@@ -10,7 +10,7 @@ module.exports = {
       const { site } = data;
       return [
         `Gift cards for The Café in ${site.address.locality}, ${site.address.region} can now be bought online. Pick an amount, and the eGift card is sent straight to their email, ready to spend at the counter.`,
-        "Easy for Christmas, a birthday or a thank-you, and no trip out to buy it.",
+        "Great for gift exchanges and supporting local businesses.",
         // The one link (Mitch 2026-12-08): Facebook caps posts with links
         // unless the Page pays for Meta Verified, and he spends one here.
         `Buy one here: https://${site.social.website}/giftcard`,
