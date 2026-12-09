@@ -1,0 +1,38 @@
+---
+layout: layouts/piece.njk
+title: "The Café — Snickerdoodle cookie labels (Avery 18262)"
+canvasW: "8.5in"
+canvasH: "11in"
+pageSize: "8.5in 11in"
+pageCss: "/assets/css/studio/label-avery.css"
+tags: studio
+studioWeekly: true
+studioTitle: "Snickerdoodle cookie labels — Avery 18262"
+studioCategory: "Labels"
+studioSize: "8.5 × 11 in · fourteen 1⅓ × 4 in labels (Avery 18262 / 5162 / 5262 / 8162)"
+studioNote: "Bag labels for the Snickerdoodle cookies (client 2026-12-09: the Triple Chocolate Chip recipe without the chocolate and brown sugar, with cream of tartar and baking powder, still on gluten-free flour, rolled in cinnamon sugar). Print at 100% (Actual size, no Fit to page) on plain paper first and hold it over a label sheet to check the line-up. Ingredients are in descending order by weight; the flour's own list is King Arthur Measure for Measure's, so check it against the bag. No chocolate, so no soy."
+studioW: 816
+studioH: 1056
+studioOrder: 62
+
+product: "Snickerdoodle Cookie"
+productSub: "Gluten Friendly"
+ingredients: "Gluten-Free Flour (Rice Flour, Brown Rice Flour, Sorghum Flour, Tapioca Starch, Potato Starch, Cellulose, Xanthan Gum), Butter, Sugar, Egg, Coffee, Cinnamon, Cream of Tartar, Baking Powder, Baking Soda, Salt."
+contains: "Milk, Egg"
+baker: "Mitch Gardner"
+kitchenNote: "Mixed and baked apart from our regular cooking, in a kitchen that also uses wheat."
+---
+{#- Avery 18262, the same sheet and markup as label-triple-chocolate-cookies.njk
+    (see its notes); only the front matter differs. -#}
+<div class="canvas avery-sheet">
+    {%- for n in range(14) %}
+    <div class="bake-label">
+        <div class="bake-head">
+            <h1 class="bake-name">{{ product }}</h1>
+        </div>
+        <p class="bake-sub">{{ productSub }} <span class="bake-from">&middot; Baked by {{ baker }} &middot; {{ site.name }}, {{ site.address.locality }}</span></p>
+        <p class="bake-ingredients"><b>Ingredients:</b> {{ ingredients }}</p>
+        <p class="bake-contains"><b>Contains: {{ contains }}.</b> {{ kitchenNote }}</p>
+    </div>
+    {%- endfor %}
+</div>
