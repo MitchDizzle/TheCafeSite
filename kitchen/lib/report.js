@@ -23,7 +23,9 @@ const days = () => stats.historyDays();
 const shift = stats.shiftDate;
 const mondayOf = (date) => shift(date, -((new Date(`${date}T12:00:00`).getDay() + 6) % 7));
 const round2 = (n) => Math.round(n * 100) / 100;
-const netOf = (r) => (r.net != null ? r.net : r.sales != null ? r.sales : 0);
+// An order's sales without any custom amount (lib/stats.js saleOf): the
+// custom amounts are on their own line.
+const netOf = stats.saleOf;
 const channelOf = (r) => (r.doordash ? "doordash" : r.online ? "online" : "counter");
 const CHANNELS = [["counter", "Counter"], ["online", "Online pickup"], ["doordash", "DoorDash"]];
 // More days than this and the day-by-day table goes by week instead.
@@ -96,12 +98,12 @@ function cashWords(r) {
   return `+ ${money(c.amount)} cash${n > 1 && c.days < n ? ` (${c.days} of ${n} days)` : ""} · ${money(round2(r.totals.tips + c.amount))} in all`;
 }
 
-// The big orders' line: "Not counted above: 1 catering / big order (over
-// $50), $412.00 net sales · Square's total $1,203.50". "" when none.
+// The custom amounts' line: "Not counted above: 1 custom amount (catering),
+// $362.25 · with it, $1,203.50 in all". "" when none.
 function bigWords(r) {
   const g = r.big;
   if (!g || !g.orders) return "";
-  return `Not counted above: ${plural(g.orders, "catering / big order")} (over ${money(g.over).replace(".00", "")}), ${money(g.sales)} net sales · with them, ${money(round2(r.totals.sales + g.sales))} in all.`;
+  return `Not counted above: ${plural(g.orders, "custom amount")} (catering), ${money(g.sales)} · with ${g.orders === 1 ? "it" : "them"}, ${money(round2(r.totals.sales + g.sales))} in all.`;
 }
 
 const feePercent = () => Math.max(0, Math.min(50, Number(cfg.doordashFeePercent) || 0));
@@ -124,7 +126,7 @@ function buildReport(from, to, all = days()) {
     // orders; amount null when none was saved. Never in `before`: the
     // comparisons stay card tips against card tips.
     cash: cashTips.cashTipsFor(dates),
-    // Catering and big orders (over cfg.bigOrderOver) are out of every
+    // Custom amounts (catering) are out of every
     // number but tips and collected, and said on a line of their own.
     big: s.big,
     channels: channels(stats.regular(records)), meals: meals(stats.regular(records)), hours: hours(stats.regular(records), dates.length),
@@ -280,16 +282,16 @@ function specialsHtml(r) {
   ]) + (sp.soupSides ? `<p class="small">Soup as the Lunch Special's side: ${sp.soupSides} cups in all, not counted as sold.</p>` : "");
 }
 
-// Catering and big orders (Mitch 2026-12-09): out of every number above,
-// so a catering order doesn't skew the day, but each one listed here with
-// what was paid, so the payment is never lost track of.
+// Custom amounts (Mitch 2026-12-09): catering keyed in as one is out of
+// every number above, so it doesn't skew the day, but each is listed here
+// with what was paid on its order, so the payment is never lost track of.
 function bigHtml(r) {
   const g = r.big;
   if (!g || !g.orders) return "";
   const sum = (k) => round2(g.list.reduce((a, o) => a + (o[k] || 0), 0));
   const when = (o) => (r.single ? clock(o.at) : `${tinyDate(localDate(new Date(o.at)))} ${clock(o.at)}`);
-  return `<h2>Catering and big orders (over ${money(g.over).replace(".00", "")}), not in the numbers above</h2>` + table(["When", "Receipt", "Items", "Net sales", "Tax", "Tip", "Paid"], [
-    ...g.list.map((o) => ({ cells: [when(o), o.receipt ? `#${esc(o.receipt)}` : "–", esc(o.items.length ? o.items.join(", ") : "Custom amount") + (o.isPaid ? "" : " <b>(not paid yet)</b>"), money(o.net), money(o.tax), money(o.tip), money(o.paid)] })),
+  return `<h2>Custom amounts (catering), not in the numbers above</h2>` + table(["When", "Receipt", "On the order", "Custom amount", "Tax", "Tip", "Paid"], [
+    ...g.list.map((o) => ({ cells: [when(o), o.receipt ? `#${esc(o.receipt)}` : "–", (o.withItems ? `Custom amount, and ${esc(o.items.join(", "))} (counted above)` : "Custom amount") + (o.isPaid ? "" : " <b>(not paid yet)</b>"), money(o.net), money(o.tax), money(o.tip), money(o.paid)] })),
     ...(g.orders > 1 ? [{ total: true, cells: [plural(g.orders, "order"), "", "", money(g.sales), money(sum("tax")), money(sum("tip")), money(sum("paid"))] }] : []),
   ], { cls: "big-orders" }) + `<p class="small">With them, net sales ${money(round2(r.totals.sales + g.sales))} in all, as on Square's Dashboard. Their tips and what was paid are in the card tips and collected.</p>`;
 }
@@ -482,7 +484,7 @@ ${big.map(([v, label, sub]) => `<tr><td style="padding:3px 0;width:42%;font-size
 ${rows.map((row) => `<tr>${row.map((v, i) => cell(esc(v), i > 0, i === 0)).join("")}</tr>`).join("")}
 </table>
 ${extra ? `<p style="margin:0 0 10px">${esc(extra)}</p>` : ""}
-${r.big && r.big.orders ? `<p style="margin:0 0 10px"><b>Catering and big orders, not in the numbers above:</b>${r.big.list.map((o) => `<br>${esc(r.single ? clock(o.at) : `${tinyDate(localDate(new Date(o.at)))} ${clock(o.at)}`)}${o.receipt ? ` #${esc(o.receipt)}` : ""}: ${money(o.net)} net, ${money(o.paid)} paid${o.isPaid ? "" : " (not paid yet)"} · ${esc(o.items.length ? o.items.join(", ") : "Custom amount")}`).join("")}<br><span style="font-size:12px;color:${muted}">With them, net sales ${money(round2(t.sales + r.big.sales))} in all, as on Square's Dashboard.</span></p>` : ""}
+${r.big && r.big.orders ? `<p style="margin:0 0 10px"><b>Custom amounts (catering), not in the numbers above:</b>${r.big.list.map((o) => `<br>${esc(r.single ? clock(o.at) : `${tinyDate(localDate(new Date(o.at)))} ${clock(o.at)}`)}${o.receipt ? ` #${esc(o.receipt)}` : ""}: ${money(o.net)}, ${money(o.paid)} paid${o.isPaid ? "" : " (not paid yet)"}${o.withItems ? ` · with ${esc(o.items.join(", "))}, counted above` : ""}`).join("")}<br><span style="font-size:12px;color:${muted}">With them, net sales ${money(round2(t.sales + r.big.sales))} in all, as on Square's Dashboard.</span></p>` : ""}
 <p style="margin:14px 0 0;padding-top:8px;border-top:1px solid ${line};font-size:12px;color:${muted}">${pdf
     ? "The whole report is attached as a PDF: open it and print, it fits one letter page."
     : "The whole report is attached as a page: open it in Chrome and print, it fits one letter page."} The kitchen board's own count; Square's Dashboard has the official sales.</p>

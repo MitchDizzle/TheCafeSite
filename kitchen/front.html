@@ -1122,8 +1122,8 @@
       cell(st.online, "online"),
       cell(st.avgMinutes != null ? `${st.avgMinutes} min` : "–", "avg in the kitchen"),
       cell(st.longestMinutes != null ? `${st.longestMinutes} min` : "–", "longest"),
-      // Catering and big orders, left out of the numbers above (lib/stats.js).
-      st.big && st.big.orders ? cell(st.big.orders, `catering / over $${st.big.over}, not counted above`) : "",
+      // Custom amounts (catering), left out of the numbers above (lib/stats.js).
+      st.big && st.big.orders ? cell(st.big.orders, "custom amount (catering), not counted above") : "",
     ].join("");
     document.getElementById("top").textContent = st.topItems.length
       ? "Most ordered: " + st.topItems.map((i) => `${i.name} ×${i.qty}`).join(", ") : "";

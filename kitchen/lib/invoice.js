@@ -34,16 +34,19 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 // ---------------------------------------------------------------- which sale
 
-// The sales to choose from, from the daily history: the catering and big
-// orders of the last 60 days, newest first, and with a date every sale
-// that day. A day the board never ran isn't there.
+// The sales to choose from, from the daily history: the custom amounts
+// (catering keyed in) and orders over BIG dollars of the last 60 days,
+// newest first, and with a date every sale that day. A day the board never
+// ran isn't there.
+const BIG = 50;
+const isCatering = (r) => stats.isCustom(r) || (r.net != null ? r.net : r.sales || 0) > BIG;
 function choices(date) {
   const days = stats.historyDays();
   const brief = (d, r) => ({ id: r.id, date: d, at: r.at, receipt: r.receipt || null, net: r.net != null ? r.net : r.sales, paid: r.sales,
-    items: (r.items || []).map((i) => `${i.qty > 1 ? `${i.qty} ` : ""}${i.name}`), big: stats.isBig(r), invoiced: !!store.orders[r.id] });
+    items: (r.items || []).map((i) => `${i.qty > 1 ? `${i.qty} ` : ""}${i.name}`), custom: stats.isCustom(r), invoiced: !!store.orders[r.id] });
   const since = (() => { const d = new Date(); d.setDate(d.getDate() - 60); return localDate(d); })();
   const big = Object.keys(days).filter((d) => d >= since).sort().reverse()
-    .flatMap((d) => days[d].orders.filter((r) => r.id && stats.isBig(r)).map((r) => brief(d, r)).reverse());
+    .flatMap((d) => days[d].orders.filter((r) => r.id && isCatering(r)).map((r) => brief(d, r)).reverse());
   const day = DAY.test(date || "") && days[date] ? days[date].orders.filter((r) => r.id).map((r) => brief(date, r)) : null;
   return { big, day, date: DAY.test(date || "") ? date : null };
 }

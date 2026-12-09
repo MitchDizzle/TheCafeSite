@@ -23,7 +23,7 @@
     screen({ title: "Paid invoice", back: true,
       body: `<p class="m-note">An invoice marked paid, for a catering sale already paid in Square (a card over the phone, say). Pick the sale; the amounts, tax and card come from Square.</p>
         ${message ? `<p class="m-error">${esc(message)}</p>` : ""}
-        <p class="r-h">Catering and big orders, last 60 days</p>
+        <p class="r-h">Custom amounts and orders over $50, last 60 days</p>
         ${r.big.length ? `<div class="inv-list">${r.big.map(item).join("")}</div>` : `<p class="m-note">None.</p>`}
         <p class="r-h">Another sale</p>
         <label class="m-field">Any day's sales<input type="date" id="inv-day" value="${esc(r.date || "")}" max="${ymd(new Date())}"></label>

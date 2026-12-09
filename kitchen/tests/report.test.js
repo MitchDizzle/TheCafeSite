@@ -154,17 +154,19 @@ test("addresses are checked before they're saved", () => {
   assert.throws(() => mail.saveSettings({ time: "25:00" }), /Pick a time/);
 });
 
-test("a catering order over $50: out of the report's numbers, listed with what was paid (Mitch 2026-12-09)", () => {
-  const all = { "2026-12-09": day([rec("2026-12-09", 8, 0, 12), rec("2026-12-09", 11, 0, 412, { tip: 40, tax: 41.2, sales: 493.2, items: [{ name: "Sandwich Tray", variation: null, qty: 4 }] })]) };
+test("a custom amount: out of the report's numbers, listed with what was paid; a big order of items counts (Mitch 2026-12-09)", () => {
+  const all = { "2026-12-09": day([rec("2026-12-09", 8, 0, 12, { custom: 0 }), rec("2026-12-09", 9, 0, 120, { custom: 0, items: [{ name: "Sandwich Tray", variation: null, qty: 2 }] }),
+    rec("2026-12-09", 11, 0, 362.25, { custom: 362.25, tip: 0, tax: 33.69, sales: 395.94, items: [] })]) };
   const r = report.buildReport("2026-12-09", "2026-12-09", all);
-  assert.equal(r.totals.sales, 12);
-  assert.equal(r.totals.orders, 1);
-  assert.equal(r.channels[0].orders, 1);
+  assert.equal(r.totals.sales, 132);
+  assert.equal(r.totals.orders, 2);
+  assert.equal(r.channels[0].orders, 2);
+  assert.equal(r.channels[0].net, 132);
   assert.equal(r.big.orders, 1);
-  assert.equal(r.big.list[0].paid, 493.2);
+  assert.equal(r.big.list[0].paid, 395.94);
   const html = report.renderHtml(r);
-  assert.match(html, /Catering and big orders/);
-  assert.match(html, /\$493\.20/);
-  assert.match(report.emailHtml(r), /Catering and big orders/);
-  assert.match(report.emailText(r), /with them, \$424\.00 in all/);
+  assert.match(html, /Custom amounts \(catering\)/);
+  assert.match(html, /\$395\.94/);
+  assert.match(report.emailHtml(r), /Custom amounts \(catering\)/);
+  assert.match(report.emailText(r), /1 custom amount \(catering\), \$362\.25 · with it, \$494\.25 in all/);
 });

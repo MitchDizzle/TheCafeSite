@@ -121,26 +121,29 @@ test("breakfast ends at 10:30, for saved days too (their meal was set at 11)", (
   assert.equal(s.lunch, 2);
 });
 
-test("summarize: a catering order over $50 is out of the numbers and counted on its own (Mitch 2026-12-09)", () => {
+test("summarize: custom amounts are out of the numbers and counted on their own; a big order of items counts (Mitch 2026-12-09)", () => {
   const list = [
-    rec("2026-12-09", 8, 0, 10, { net: 10, tip: 1 }),
-    rec("2026-12-09", 9, 0, 20, { net: 20, tip: 0 }),
-    rec("2026-12-09", 11, 0, 300, { net: 275, tip: 25, online: true, items: [{ name: "Sandwich Tray", variation: null, qty: 3 }], kitchenMinutes: 60 }),
-    rec("2026-12-09", 12, 0, 50, { net: 50 }), // exactly $50 still counts
+    rec("2026-12-09", 8, 0, 10, { net: 10, tip: 1, custom: 0 }),
+    // A big phone order of menu items: counted like any other.
+    rec("2026-12-09", 9, 0, 300, { net: 275, tip: 25, custom: 0, items: [{ name: "Sandwich Tray", variation: null, qty: 3 }], kitchenMinutes: 30 }),
+    // Catering keyed in as a custom amount, nothing else: out of every number.
+    rec("2026-12-09", 11, 0, 395.94, { net: 362.25, tip: 0, custom: 362.25, items: [], kitchenMinutes: null, online: true }),
+    // A custom amount with a Reuben: the order and the Reuben count, the custom amount doesn't.
+    rec("2026-12-09", 12, 0, 50, { net: 45, custom: 30 }),
+    // Saved before the board kept `custom`: no items reads as a custom amount.
+    rec("2026-12-09", 12, 30, 20, { net: 20, items: [] }),
   ];
   const s = summarize(list);
   assert.equal(s.orders, 3);
-  assert.equal(s.sales, 80);
-  assert.equal(s.avgTicket, 26.67);
+  assert.equal(s.sales, 300);
+  assert.equal(s.avgTicket, 100);
   assert.equal(s.online, 0);
-  assert.equal(s.lunch, 1);
-  assert.ok(!s.items.some((i) => i.name === "Sandwich Tray"));
-  assert.equal(s.longestMinutes, null);
-  // Tips and what was collected keep it: that money still came in.
+  assert.ok(s.items.some((i) => i.name === "Sandwich Tray"));
+  assert.equal(s.longestMinutes, 30);
+  // Tips and what was collected keep them: that money still came in.
   assert.equal(s.tips, 26);
-  assert.equal(s.collected, 380);
-  assert.equal(s.big.orders, 1);
-  assert.equal(s.big.sales, 275);
-  assert.equal(s.big.over, 50);
-  assert.equal(s.big.list[0].net, 275);
+  assert.equal(s.collected, 775.94);
+  assert.equal(s.big.orders, 3);
+  assert.equal(s.big.sales, 412.25);
+  assert.deepEqual(s.big.list.map((o) => [o.net, o.withItems]), [[362.25, false], [30, true], [20, false]]);
 });
