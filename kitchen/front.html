@@ -280,6 +280,8 @@
   .item-name { font-weight: 700; }
   .sub { color: var(--muted); font-size: 0.92rem; }
   .sub.allergy { color: var(--red-dark); font-weight: 800; }
+  .sub.side { margin-left: 0.9rem; color: var(--text); font-weight: 700; }
+  .sub.side span { color: var(--muted); font-weight: 400; }
 
   /* What the counter adds. Tap to tick it off while bagging; the ticks are
      kept on this device only and vanish with the order. */
@@ -580,10 +582,12 @@
       const subs = [it.variation, ...it.mods].filter(Boolean)
         .map((m) => `<div class="sub${ALLERGY.test(m) ? " allergy" : ""}">${esc(m)}</div>`).join("");
       const note = it.note ? `<div class="note${ALLERGY.test(it.note) ? " allergy" : ""}">${esc(it.note)}</div>` : "";
+      // The plate's side, last and indented (Mitch 2026-12-09).
+      const sides = (it.sides || []).map((m) => `<div class="sub side"><span>Side:</span> ${esc(m)}</div>`).join("");
       const got = isFront && ticks[orderId] && ticks[orderId][prefix + i];
       return `${split}<li${isFront ? ` data-tick="${prefix}${i}"${got ? ' class="got"' : ""}` : ""}>
         ${isFront ? '<span class="box" aria-hidden="true"></span>' : ""}<span class="qty${it.qty > 1 ? " many" : ""}">${it.qty > 1 ? `${it.qty}×` : it.qty}</span>
-        <div><div class="item-name">${esc(it.name)}</div>${subs}${note}</div>
+        <div><div class="item-name">${esc(it.name)}</div>${subs}${note}${sides}</div>
       </li>`;
     }).join("")}</ul>`;
   }

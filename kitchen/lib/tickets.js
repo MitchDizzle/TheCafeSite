@@ -3,7 +3,7 @@
 // screen. The rules the tests check (tests/tickets.test.js).
 const { cfg } = require("./config");
 const { startOfToday } = require("./util");
-const { catalog } = require("./catalog");
+const { catalog, isSideList } = require("./catalog");
 const { leadMinutes } = require("./lead");
 const { bumped, canceled, handedOff, markedReady, markedDone, sentNow, skipSets } = require("./state");
 
@@ -23,6 +23,19 @@ const itemName = (li) => li.name || li.note || "Custom amount";
 // picked as a side ("Classic Lays", "BBQ Chips"). The deli salads, the soup
 // and the special's sides come from the kitchen, on the plate.
 const CHIPS = /\b(chips|lays|lay's|cheetos|doritos|fritos|pringles|sun ?chips)\b/i;
+
+// A modifier that is the plate's side, not a topping or a change: by the
+// list it's on in Square (lib/catalog.js isSideList: the Lunch Special's
+// Side 1-3, the Hot Sandwich Side); for one Square sends without its id, or
+// whose id the catalog doesn't know yet, by its name: an option on a side
+// list, a bag of chips or "No side".
+function isSideMod(m) {
+  const name = String(m.name || "").trim();
+  if (!name) return false;
+  const list = m.catalog_object_id && catalog.modList.get(m.catalog_object_id);
+  if (list != null) return isSideList(list);
+  return catalog.sideNames.has(name.toLowerCase()) || CHIPS.test(name) || /^no side$/i.test(name);
+}
 
 // A plate that is one of two ("Cranberry Chicken or Ham Salad Croissant")
 // with the one picked as a Specials Modifier ("Cranberry Ham Salad"): the
@@ -170,10 +183,15 @@ function toTicket(order) {
   const TO_GO_NOTE = /(^|[\s,;.\-–(])(?:to|2|t)[\s\-/]?go(?=$|[\s,;.!)])/i;
   const noteToGo = (li) => TO_GO_NOTE.test(li.note || "");
   const noteWithoutToGo = (note) => note.replace(TO_GO_NOTE, "$1").replace(/^[\s,;.\-–]+|[\s,;.\-–]+$/g, "").replace(/\s*,\s*,\s*/g, ", ").replace(/\(\s*\)/g, "").trim() || null;
+  const modText = (m) => (Number(m.quantity) > 1 ? `${m.name} ×${Number(m.quantity)}` : m.name);
   const toItem = (li) => {
     const variation = li.variation_name && li.variation_name !== "Regular" ? li.variation_name : null;
-    const mods = (li.modifiers || []).filter((m) => !(isPacket(m) && !online) && !isToGoMod(m));
-    const picked = pickedVersion(li, variation, mods.map((m) => m.name));
+    const all = (li.modifiers || []).filter((m) => !(isPacket(m) && !online) && !isToGoMod(m));
+    const picked = pickedVersion(li, variation, all.map((m) => m.name));
+    // The plate's sides apart from its toppings and other modifiers (Mitch
+    // 2026-12-09), shown last on the item as "Side: ...".
+    const sides = all.filter((m) => m.name !== picked && isSideMod(m));
+    const mods = all.filter((m) => m.name !== picked && !isSideMod(m));
     return {
       qty: Number(li.quantity) || 1,
       name: itemName(li),
@@ -181,9 +199,8 @@ function toTicket(order) {
       // Not the usual meat: the usual one's name (the board highlights it).
       insteadOf: meatSwap(li),
       // An online order's packets stay on its items: the kitchen bags it all.
-      mods: mods.filter((m) => m.name !== picked).map((m) =>
-        Number(m.quantity) > 1 ? `${m.name} ×${Number(m.quantity)}` : m.name
-      ),
+      mods: mods.map(modText),
+      sides: sides.map(modText),
       note: li.name && li.note ? noteWithoutToGo(li.note) : null,
       toGo: (li.modifiers || []).some(isToGoMod) || noteToGo(li) || lineToGo.get(li.uid) === true,
     };

@@ -325,7 +325,7 @@
      order, say). Still there to read, just faded and struck through. */
   .items > li[data-mark] { cursor: pointer; }
   .items > li.marked { opacity: 0.4; }
-  .items > li.marked .item, .items > li.marked .variation, .items > li.marked .mods { text-decoration: line-through; text-decoration-thickness: 0.12rem; }
+  .items > li.marked .item, .items > li.marked .variation, .items > li.marked .mods, .items > li.marked .sides { text-decoration: line-through; text-decoration-thickness: 0.12rem; }
   /* Pinned (click the time): no clock, a plain header, below the rows. */
   .timer { cursor: pointer; }
   .ticket.pinned header { background: #566E76; color: var(--cream); }
@@ -507,6 +507,10 @@
   .mods { margin: 0.15rem 0 0; padding: 0; list-style: none; font-size: 1.1rem; font-weight: 600; }
   .mods li::before { content: "– "; color: var(--muted); }
   .mods li.neg { color: var(--red-dark); font-weight: 700; }
+  /* The plate's side, apart from its toppings (Mitch 2026-12-09): last on
+     the item, indented, after "Side:". */
+  .sides { margin: 0.2rem 0 0 1.1rem; padding: 0; list-style: none; font-size: 1.1rem; font-weight: 800; }
+  .sides li::before { content: "Side: "; font-weight: 600; color: var(--muted); }
   .note {
     margin-top: 0.3rem;
     padding: 0.25rem 0.5rem;
@@ -926,6 +930,7 @@
                   ${it.variation ? it.insteadOf ? `<div class="variation swap">${esc(it.variation)} <small>not ${esc(it.insteadOf.toLowerCase())}</small></div>` : `<div class="variation">${esc(it.variation)}</div>` : ""}
                   ${it.mods.length ? `<ul class="mods">${it.mods.map((m) => `<li${modClass(m)}>${esc(m)}</li>`).join("")}</ul>` : ""}
                   ${it.note ? noteHtml(it.note) : ""}
+                  ${(it.sides || []).length ? `<ul class="sides">${it.sides.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
                 </div>
               </li>`).join("")}
           </ul>

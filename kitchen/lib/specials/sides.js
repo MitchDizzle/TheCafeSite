@@ -384,6 +384,8 @@ async function applySides(today, day) {
       await saveExtraLists(extra),
       cfg.hotSideList ? await saveHotSides(hot, hidden) : null].filter(Boolean).join("; ");
     plan.sidesApplied[today] = { sig, at: new Date().toISOString() };
+    // The new options' ids, so the tickets know them as sides at once.
+    loadCatalog().catch(() => {});
     console.log(done.length
       ? `Today's sides put on ${cfg.sideItem} in Square (${new Date().toLocaleTimeString()}): ${done.join("; ")}${side ? `; ${side}` : ""}${hidden.size ? `; not online: ${counterOnlyFor(today).join(", ")}` : ""}.`
       : `No sides today: ${cfg.sideItem}'s side lists are off${side ? `, ${side}` : ""} (${new Date().toLocaleTimeString()}).`);

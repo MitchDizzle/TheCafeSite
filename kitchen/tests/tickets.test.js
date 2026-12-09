@@ -285,7 +285,32 @@ test("a hot sandwich's chips go first on the front's list, totalled; the kitchen
     li(1, "Iced Tea / Fountain Drink"),
   ] }));
   assert.deepEqual(t.front.map((it) => [it.qty, it.name]), [[2, "Classic Lays"], [1, "BBQ Chips"], [1, "Iced Tea / Fountain Drink"], [2, "Ketchup packet"]]);
-  assert.deepEqual(t.items[0].mods, ["Classic Lays"], "still on the kitchen ticket");
+  assert.deepEqual(t.items[0].sides, ["Classic Lays"], "still on the kitchen ticket, as its side");
+  assert.deepEqual(t.items[0].mods, []);
+});
+
+test("the plate's sides apart from its toppings, by the Square list they're on (Mitch 2026-12-09)", () => {
+  const { catalog } = require("../lib/catalog");
+  const saved = { modList: catalog.modList, sideNames: catalog.sideNames };
+  catalog.modList = new Map([["M-MASH", "Side 1"], ["M-CORN", "Side 2"], ["M-ONION", "Toppings"], ["M-CUKE", "Hot Sandwich Side"], ["M-RANCH", "Dressing on the side"]]);
+  catalog.sideNames = new Set(["green beans"]);
+  try {
+    const t = ticketOf(counter({ line_items: [
+      li(1, "Lunch Special", { variation_name: "Meatloaf", modifiers: [{ name: "Mashed Potatoes", catalog_object_id: "M-MASH" }, { name: "No Onion", catalog_object_id: "M-ONION" },
+        { name: "Corn", catalog_object_id: "M-CORN", quantity: "2" }] }),
+      li(1, "Patty Melt", { modifiers: [{ name: "Cucumber Salad", catalog_object_id: "M-CUKE" }, { name: "Extra Cheese" }, { name: "Ranch", catalog_object_id: "M-RANCH" }] }),
+      // No id: known by its name, an option on a side list.
+      li(1, "Reuben", { modifiers: [{ name: "Green Beans" }, { name: "Add Bacon" }] }),
+    ] }));
+    assert.deepEqual(t.items[0].mods, ["No Onion"]);
+    assert.deepEqual(t.items[0].sides, ["Mashed Potatoes", "Corn ×2"]);
+    assert.deepEqual(t.items[1].mods, ["Extra Cheese", "Ranch"]);
+    assert.deepEqual(t.items[1].sides, ["Cucumber Salad"]);
+    assert.deepEqual(t.items[2].mods, ["Add Bacon"]);
+    assert.deepEqual(t.items[2].sides, ["Green Beans"]);
+  } finally {
+    Object.assign(catalog, saved);
+  }
 });
 
 test("only chips are the front's: the special's sides, deli salads and soup stay with the kitchen (Mitch 2026-12-03)", () => {
