@@ -19,12 +19,17 @@ studioOrder: 26
 # bar full of lights rather than the first week's few.
 themeDate: "2026-12-08"
 
-# The three short lines under the card. The caption
+# The three lines under the card. The caption
 # (fb-gift-cards.11tydata.js) says the same things in sentences.
 points:
-  - "Buy one online, any time"
-  - "Sent to their email"
-  - "Spend it at the counter"
+  - "Buy one any time, from anywhere"
+  - "Emailed to you, ready to give"
+  - "Spend it at the counter or tap to pay"
+
+# The line under them (Mitch 2026-12-09), one string per printed line.
+tagline:
+  - "Perfect for gift exchanges,"
+  - "and a nice way to shop local"
 ---
 {#- Christmas: the weekly post's look (post-theme.css), so the band's
     colours, holly, snow and the lights on the red bar are the ones the
@@ -74,6 +79,8 @@ points:
             <li class="p-body">{{ line }}</li>
             {%- endfor %}
         </ul>
+
+        <p class="p-display gc-tagline">{{ tagline | join("<br>") | safe }}</p>
 
         <p class="p-display gc-url">{{ site.social.website }}/giftcard</p>
     </div>
