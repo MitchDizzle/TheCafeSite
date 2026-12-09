@@ -5,7 +5,7 @@
 // unpaid open checks don't.
 const fs = require("fs");
 const path = require("path");
-const { DATA, MOCK } = require("./config");
+const { DATA, MOCK, cfg } = require("./config");
 const { startOfToday, localDate } = require("./util");
 const { live } = require("./live");
 const { bumped, platesDone, offBoard, byHand, pinned, state } = require("./state");
@@ -154,9 +154,21 @@ const orderBrief = (r) => ({
   items: r.items.map((i) => `${i.qty > 1 ? `${i.qty} ` : ""}${i.name}${i.variation ? ` (${i.variation})` : ""}`),
 });
 
+// Catering and other big orders (Mitch 2026-12-09: catering rung in Square
+// skewed the front's numbers): an order whose Net sales are over
+// cfg.bigOrderOver dollars is left out of every number below (orders, sales,
+// average ticket, breakfast / lunch, counter / online, items, the kitchen's
+// times) and counted on its own in `big`. Card tips and "collected" keep
+// them: that money still came in. Square's total is sales + big.sales.
+const bigOver = () => Math.max(0, Number(cfg.bigOrderOver) || 0);
+const isBig = (r) => bigOver() > 0 && netOf(r) > bigOver();
+const regular = (records) => records.filter((r) => !isBig(r));
+
 // The numbers for a list of records: one day's (the front's Today) or any
 // range's (Reports). Same shape either way.
-function summarize(records) {
+function summarize(all) {
+  const records = regular(all);
+  const bigList = all.filter(isBig);
   const out = { orders: records.length, breakfast: 0, lunch: 0, counter: 0, online: 0, toGo: 0, forHere: 0,
     kitchenDone: 0, avgMinutes: null, longestMinutes: null, sales: 0, collected: 0, tips: 0, tipped: 0, avgTicket: null, items: [], topItems: [], byHour: {} };
   const qty = new Map();
@@ -174,13 +186,17 @@ function summarize(records) {
       if (n > 0) bySize[lead.sizeOf(n)].push(r.kitchenMinutes);
     }
     out.sales += netOf(r);
-    out.collected += r.sales || 0;
-    if (r.tip) { out.tips += r.tip; out.tipped++; }
     if (r.sales != null) priced++;
     const h = new Date(r.at).getHours();
     out.byHour[h] = (out.byHour[h] || 0) + 1;
     for (const it of r.items) qty.set(it.name, (qty.get(it.name) || 0) + it.qty);
   }
+  for (const r of all) {
+    out.collected += r.sales || 0;
+    if (r.tip) { out.tips += r.tip; out.tipped++; }
+  }
+  out.big = { over: bigOver(), orders: bigList.length, sales: Math.round(bigList.reduce((a, r) => a + netOf(r), 0) * 100) / 100,
+    list: [...bigList].sort((a, b) => Date.parse(a.at) - Date.parse(b.at)).map((r) => ({ ...orderBrief(r), net: netOf(r) })) };
   out.sales = Math.round(out.sales * 100) / 100;
   out.collected = Math.round(out.collected * 100) / 100;
   out.tips = Math.round(out.tips * 100) / 100;
@@ -233,8 +249,8 @@ function summarize(records) {
 // The full item list stays out: the screens poll this every few seconds
 // and show only the top five.
 function statsToday() {
-  const { items, slowest, dishes, hours, handoff, ...today } = summarize(dayRecords());
-  return today;
+  const { items, slowest, dishes, hours, handoff, big, ...today } = summarize(dayRecords());
+  return { ...today, big: { over: big.over, orders: big.orders, sales: big.sales } };
 }
 
 // ---------------------------------------------------------------- daily history
@@ -332,7 +348,7 @@ function historyReport(from, to, withOrders, days = history.days) {
   const dates = datesIn(from, to);
   const records = dates.flatMap((d) => days[d].orders);
   const out = { from, to, first: Object.keys(days).sort()[0] || null,
-    days: dates.map((date) => { const { slowest, dishes, hours, handoff, ...s } = summarize(days[date].orders); return { date, ...s, cashTips: cashTips.cashTipsOn(date) }; }),
+    days: dates.map((date) => { const { slowest, dishes, hours, handoff, big, ...s } = summarize(days[date].orders); return { date, ...s, big: { orders: big.orders, sales: big.sales }, cashTips: cashTips.cashTipsOn(date) }; }),
     // The tip jar (Manage -> Cash tips) over these days: { amount, days }.
     cash: cashTips.cashTipsFor(dates),
     total: summarize(records), lead: lead.leadTable(), specials: specialsSold(dates.map((date) => ({ date, orders: days[date].orders }))) };
@@ -345,7 +361,7 @@ function historyReport(from, to, withOrders, days = history.days) {
     const s = summarize(before.flatMap((d) => days[d].orders));
     out.before = { ...prev, days: before.length, orders: s.orders, sales: s.sales, tips: s.tips, avgMinutes: s.avgMinutes, avgTicket: s.avgTicket };
   }
-  if (withOrders) out.orders = dates.flatMap((date) => days[date].orders.map((r) => ({ date, ...r, meal: mealOf(r.at) })));
+  if (withOrders) out.orders = dates.flatMap((date) => days[date].orders.map((r) => ({ date, ...r, meal: mealOf(r.at), big: isBig(r) })));
   return out;
 }
 
@@ -476,4 +492,4 @@ function todayView(now = new Date(), records = dayRecords(), days = history.days
 // The saved days themselves, for the emailed report (lib/report.js).
 const historyDays = () => history.days;
 
-module.exports = { statsToday, recordHistory, recordHistoryNow, historyReport, todayView, summarize, netSales, soupSidesOf, previousRange, specialsSold, historyDays, mealOf, shiftDate, BREAKFAST_ENDS };
+module.exports = { regular, isBig, statsToday, recordHistory, recordHistoryNow, historyReport, todayView, summarize, netSales, soupSidesOf, previousRange, specialsSold, historyDays, mealOf, shiftDate, BREAKFAST_ENDS };

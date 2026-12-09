@@ -120,3 +120,27 @@ test("breakfast ends at 10:30, for saved days too (their meal was set at 11)", (
   assert.equal(s.breakfast, 1);
   assert.equal(s.lunch, 2);
 });
+
+test("summarize: a catering order over $50 is out of the numbers and counted on its own (Mitch 2026-12-09)", () => {
+  const list = [
+    rec("2026-12-09", 8, 0, 10, { net: 10, tip: 1 }),
+    rec("2026-12-09", 9, 0, 20, { net: 20, tip: 0 }),
+    rec("2026-12-09", 11, 0, 300, { net: 275, tip: 25, online: true, items: [{ name: "Sandwich Tray", variation: null, qty: 3 }], kitchenMinutes: 60 }),
+    rec("2026-12-09", 12, 0, 50, { net: 50 }), // exactly $50 still counts
+  ];
+  const s = summarize(list);
+  assert.equal(s.orders, 3);
+  assert.equal(s.sales, 80);
+  assert.equal(s.avgTicket, 26.67);
+  assert.equal(s.online, 0);
+  assert.equal(s.lunch, 1);
+  assert.ok(!s.items.some((i) => i.name === "Sandwich Tray"));
+  assert.equal(s.longestMinutes, null);
+  // Tips and what was collected keep it: that money still came in.
+  assert.equal(s.tips, 26);
+  assert.equal(s.collected, 380);
+  assert.equal(s.big.orders, 1);
+  assert.equal(s.big.sales, 275);
+  assert.equal(s.big.over, 50);
+  assert.equal(s.big.list[0].net, 275);
+});

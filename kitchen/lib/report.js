@@ -68,7 +68,7 @@ const brief = (s) => ({ orders: s.orders, sales: s.sales, avgTicket: s.avgTicket
 // `dates`: the days it covers, for the cash tips saved on them.
 function row(label, date, list, dates) {
   const s = stats.summarize(list);
-  const ch = channels(list);
+  const ch = channels(stats.regular(list));
   return { label, date, orders: s.orders, sales: s.sales, avgTicket: s.avgTicket, tips: s.tips, cashTips: cashTips.cashTipsFor(dates).amount, breakfast: s.breakfast, lunch: s.lunch,
     counter: ch[0].orders, online: ch[1].orders, doordash: ch[2].orders, avgMinutes: s.avgMinutes };
 }
@@ -96,6 +96,14 @@ function cashWords(r) {
   return `+ ${money(c.amount)} cash${n > 1 && c.days < n ? ` (${c.days} of ${n} days)` : ""} · ${money(round2(r.totals.tips + c.amount))} in all`;
 }
 
+// The big orders' line: "Not counted above: 1 catering / big order (over
+// $50), $412.00 net sales · Square's total $1,203.50". "" when none.
+function bigWords(r) {
+  const g = r.big;
+  if (!g || !g.orders) return "";
+  return `Not counted above: ${plural(g.orders, "catering / big order")} (over ${money(g.over).replace(".00", "")}), ${money(g.sales)} net sales · with them, ${money(round2(r.totals.sales + g.sales))} in all.`;
+}
+
 const feePercent = () => Math.max(0, Math.min(50, Number(cfg.doordashFeePercent) || 0));
 
 // The report for the days from..to (one day when they're the same): null
@@ -116,7 +124,10 @@ function buildReport(from, to, all = days()) {
     // orders; amount null when none was saved. Never in `before`: the
     // comparisons stay card tips against card tips.
     cash: cashTips.cashTipsFor(dates),
-    channels: channels(records), meals: meals(records), hours: hours(records, dates.length),
+    // Catering and big orders (over cfg.bigOrderOver) are out of every
+    // number but tips and collected, and said on a line of their own.
+    big: s.big,
+    channels: channels(stats.regular(records)), meals: meals(stats.regular(records)), hours: hours(stats.regular(records), dates.length),
     doordash: { ...(s.handoff ? s.handoff.doordash : {}), fee: feePercent(), tax: ddTax }, online: s.handoff ? s.handoff.online : null,
     kitchen: { avgMinutes: s.avgMinutes, longestMinutes: s.longestMinutes, done: s.kitchenDone, bySize: s.bySize.filter((b) => b.orders), slowest: s.slowest },
     toGo: s.toGo, forHere: s.forHere,
@@ -373,6 +384,7 @@ function renderHtml(r, { bw = false } = {}) {
     r.single && r.usual ? `A usual ${weekday(r.from)} (last ${r.usual.weeks} weeks): ${r.usual.orders} orders, ${money(r.usual.sales)}.` : "",
     !r.single && b ? `${esc(b.label[0].toUpperCase() + b.label.slice(1))}: ${b.orders} orders, ${money(b.sales)}.` : "",
     r.reservations.tables ? `Reservations: ${plural(r.reservations.tables, "table")}, ${plural(r.reservations.people, "person", "people")}.` : "",
+    esc(bigWords(r)),
   ].filter(Boolean).join(" ");
   const big = [[money(t.sales), "net sales", cmp[0]], [t.orders, "orders", cmp[1]], [money(t.avgTicket), "average ticket", cmp[2]],
     [money(t.tips), `card tips${t.tipped ? `, on ${plural(t.tipped, "order")}` : ""}`, (cmp[3] || "") + `<em>${esc(cashWords(r))}</em>`]];
@@ -443,6 +455,7 @@ function emailHtml(r, { pdf = true } = {}) {
     k.avgMinutes != null ? `Kitchen: ${mins(k.avgMinutes)} average, longest ${mins(k.longestMinutes)}.` : "",
     r.doordash.waitMinutes != null ? `Dashers waited ${mins(r.doordash.waitMinutes)} at the counter (median).` : "",
     r.reservations.tables ? `Reservations: ${plural(r.reservations.tables, "table")}.` : "",
+    bigWords(r),
   ].filter(Boolean).join(" ");
   return `<div style="max-width:560px;margin:0 auto;font-family:Lato,'Segoe UI',Arial,sans-serif;font-size:14px;line-height:1.4;color:${ink}">
 <p style="margin:0;font-family:Georgia,serif;font-size:22px;font-weight:700;color:${head}">The Café</p>
@@ -467,7 +480,7 @@ function emailText(r) {
   const { kind, when } = titleOf(r);
   return [`The Café · ${kind}, ${when}`, "",
     `Net sales ${money(t.sales)} · ${plural(t.orders, "order")} · average ${money(t.avgTicket)} · card tips ${money(t.tips)} · ${cashWords(r)}`,
-    b ? `${b.label[0].toUpperCase() + b.label.slice(1)}: ${money(b.sales)}, ${plural(b.orders, "order")}` : "", "",
+    b ? `${b.label[0].toUpperCase() + b.label.slice(1)}: ${money(b.sales)}, ${plural(b.orders, "order")}` : "", bigWords(r), "",
     ...r.channels.map((c) => `${c.name}: ${c.orders} orders, ${money(c.net)} (${c.share}%)`),
     ...r.meals.map((m) => `${m.meal === "breakfast" ? "Breakfast" : "Lunch"}: ${m.orders} orders, ${money(m.net)}`), "",
     "The whole report is attached, to print."].filter((l, i, a) => l !== "" || a[i - 1] !== "").join("\n");

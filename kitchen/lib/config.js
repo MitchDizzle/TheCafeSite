@@ -172,6 +172,12 @@ const DEFAULTS = {
   // DoorDash's commission, in percent, for the printed report's "about $X
   // to DoorDash" line (lib/report.js). 0 leaves the line out.
   doordashFeePercent: 0,
+  // An order whose Net sales are over this many dollars (a catering order
+  // rung in Square) is left out of the numbers on the front page, /today,
+  // Reports and the printed and emailed report, and shown on a line of its
+  // own, so one big order doesn't skew a day (Mitch 2026-12-09). 0 counts
+  // every order as before.
+  bigOrderOver: 50,
 };
 
 // Settings that are the cafe's own and have no meaningful default: never
