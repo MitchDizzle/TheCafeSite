@@ -308,13 +308,16 @@ async function saveExtraLists(names) {
   return `${names.length ? names.join(", ") : "no extra lists"} on ${cfg.sideItem}`;
 }
 
-// The special's own sides on `day`, for the hot sandwiches' list: each side
-// and each half of an "or" side ("Mac & Cheese", "Green Beans", "Corn").
-function hotSideWords(day) {
+// The day's sides for the hot sandwiches' list: each of the special's own
+// sides and each half of an "or" side ("Mac & Cheese", "Green Beans",
+// "Corn"), then the day's extra sides, the website's and those typed in
+// Specials (Mitch 2026-12-09: the extras typed on the board that morning
+// weren't offered).
+function hotSideWords(day, date) {
   const out = [];
-  for (const slot of sideSlots(day)) {
-    for (const w of [slot.pick, ...slot.also]) if (w && !out.some((x) => x.toLowerCase() === w.toLowerCase())) out.push(w);
-  }
+  const add = (w) => { if (w && !out.some((x) => x.toLowerCase() === w.toLowerCase())) out.push(w); };
+  for (const slot of sideSlots(day)) [slot.pick, ...slot.also].forEach(add);
+  if (date) extrasOn(date).forEach(add);
   return out;
 }
 
@@ -356,7 +359,7 @@ async function applySides(today, day) {
   const mods = cfg.modifiersList ? modifierOptions(today, day) : [];
   const extra = listsFor(today, day).lists;
   const hidden = counterOnlyOn(today);
-  const hot = cfg.hotSideList ? hotSideWords(day) : [];
+  const hot = cfg.hotSideList ? hotSideWords(day, today) : [];
   // `v`: bumped when the way the lists are written changes, so today's are
   // rewritten after an update (2: required, 2026-10-13; 3: the Special Side
   // too, 2026-10-15; 4: Leave Off, 2026-10-18; 5: the pick marked on the
@@ -367,8 +370,9 @@ async function applySides(today, day) {
   // extra sides on the Special Side, no lists by a sandwich's name, 2026-10-29;
   // 11: Specials Modifiers at the top, 2026-11-03; 12: the plate's other
   // sides on each list, 2026-11-12; 13: the special's sides on the hot
-  // sandwiches' list, 2026-12-02).
-  const sig = JSON.stringify({ v: 13, slots, swaps, special, mods, extra, hot, hidden: [...hidden] });
+  // sandwiches' list, 2026-12-02; 14: the day's extra sides there too,
+  // 2026-12-09).
+  const sig = JSON.stringify({ v: 14, slots, swaps, special, mods, extra, hot, hidden: [...hidden] });
   const last = plan.sidesApplied[today];
   if (last && last.sig === sig && (last.at || Date.now() - Date.parse(last.failedAt) < RETRY_MINUTES * 6e4)) return last;
   if (!slots.length && !mods.length && !extra.length && !special.length && !Object.values(plan.sidesApplied).some((a) => a.at)) return null;
