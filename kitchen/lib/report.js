@@ -289,7 +289,7 @@ function bigHtml(r) {
   const sum = (k) => round2(g.list.reduce((a, o) => a + (o[k] || 0), 0));
   const when = (o) => (r.single ? clock(o.at) : `${tinyDate(localDate(new Date(o.at)))} ${clock(o.at)}`);
   return `<h2>Catering and big orders (over ${money(g.over).replace(".00", "")}), not in the numbers above</h2>` + table(["When", "Receipt", "Items", "Net sales", "Tax", "Tip", "Paid"], [
-    ...g.list.map((o) => ({ cells: [when(o), o.receipt ? `#${esc(o.receipt)}` : "–", esc(o.items.join(", ")) + (o.isPaid ? "" : " <b>(not paid yet)</b>"), money(o.net), money(o.tax), money(o.tip), money(o.paid)] })),
+    ...g.list.map((o) => ({ cells: [when(o), o.receipt ? `#${esc(o.receipt)}` : "–", esc(o.items.length ? o.items.join(", ") : "Custom amount") + (o.isPaid ? "" : " <b>(not paid yet)</b>"), money(o.net), money(o.tax), money(o.tip), money(o.paid)] })),
     ...(g.orders > 1 ? [{ total: true, cells: [plural(g.orders, "order"), "", "", money(g.sales), money(sum("tax")), money(sum("tip")), money(sum("paid"))] }] : []),
   ], { cls: "big-orders" }) + `<p class="small">With them, net sales ${money(round2(r.totals.sales + g.sales))} in all, as on Square's Dashboard. Their tips and what was paid are in the card tips and collected.</p>`;
 }
@@ -482,7 +482,7 @@ ${big.map(([v, label, sub]) => `<tr><td style="padding:3px 0;width:42%;font-size
 ${rows.map((row) => `<tr>${row.map((v, i) => cell(esc(v), i > 0, i === 0)).join("")}</tr>`).join("")}
 </table>
 ${extra ? `<p style="margin:0 0 10px">${esc(extra)}</p>` : ""}
-${r.big && r.big.orders ? `<p style="margin:0 0 10px"><b>Catering and big orders, not in the numbers above:</b>${r.big.list.map((o) => `<br>${esc(r.single ? clock(o.at) : `${tinyDate(localDate(new Date(o.at)))} ${clock(o.at)}`)}${o.receipt ? ` #${esc(o.receipt)}` : ""}: ${money(o.net)} net, ${money(o.paid)} paid${o.isPaid ? "" : " (not paid yet)"} · ${esc(o.items.join(", "))}`).join("")}<br><span style="font-size:12px;color:${muted}">With them, net sales ${money(round2(t.sales + r.big.sales))} in all, as on Square's Dashboard.</span></p>` : ""}
+${r.big && r.big.orders ? `<p style="margin:0 0 10px"><b>Catering and big orders, not in the numbers above:</b>${r.big.list.map((o) => `<br>${esc(r.single ? clock(o.at) : `${tinyDate(localDate(new Date(o.at)))} ${clock(o.at)}`)}${o.receipt ? ` #${esc(o.receipt)}` : ""}: ${money(o.net)} net, ${money(o.paid)} paid${o.isPaid ? "" : " (not paid yet)"} · ${esc(o.items.length ? o.items.join(", ") : "Custom amount")}`).join("")}<br><span style="font-size:12px;color:${muted}">With them, net sales ${money(round2(t.sales + r.big.sales))} in all, as on Square's Dashboard.</span></p>` : ""}
 <p style="margin:14px 0 0;padding-top:8px;border-top:1px solid ${line};font-size:12px;color:${muted}">${pdf
     ? "The whole report is attached as a PDF: open it and print, it fits one letter page."
     : "The whole report is attached as a page: open it in Chrome and print, it fits one letter page."} The kitchen board's own count; Square's Dashboard has the official sales.</p>

@@ -196,7 +196,7 @@ function summarize(all) {
     if (r.tip) { out.tips += r.tip; out.tipped++; }
   }
   out.big = { over: bigOver(), orders: bigList.length, sales: Math.round(bigList.reduce((a, r) => a + netOf(r), 0) * 100) / 100,
-    list: [...bigList].sort((a, b) => Date.parse(a.at) - Date.parse(b.at)).map((r) => ({ ...orderBrief(r), net: netOf(r), tax: r.tax == null ? null : r.tax, tip: r.tip || 0, paid: r.sales == null ? null : r.sales, isPaid: r.paid !== false })) };
+    list: [...bigList].sort((a, b) => Date.parse(a.at) - Date.parse(b.at)).map((r) => ({ ...orderBrief(r), id: r.id || null, net: netOf(r), tax: r.tax == null ? null : r.tax, tip: r.tip || 0, paid: r.sales == null ? null : r.sales, isPaid: r.paid !== false })) };
   out.sales = Math.round(out.sales * 100) / 100;
   out.collected = Math.round(out.collected * 100) / 100;
   out.tips = Math.round(out.tips * 100) / 100;

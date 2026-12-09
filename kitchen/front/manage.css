@@ -452,3 +452,20 @@
 .dialog .s-opt { align-items: center; gap: 0.7rem; padding: 0.45rem 0; font-size: 1.05rem; }
 .dialog .s-opt input { width: 1.3rem; height: 1.3rem; margin: 0; flex: none; accent-color: var(--teal); }
 .s-opt small { display: block; color: var(--muted); font-size: 0.9rem; }
+
+/* Paid invoice (front/invoice.js). */
+.inv-list { display: grid; gap: 0.45rem; margin-bottom: 0.6rem; }
+.inv-sale { margin-bottom: 0.4rem; display: grid; gap: 0.15rem; padding: 0.7rem 0.9rem; border: 1px solid var(--line); border-radius: 0.55rem; background: var(--hover); }
+.inv-sale b { font-size: 1.2rem; }
+.inv-sale span { color: var(--muted); font-size: 0.95rem; }
+.inv-form { display: grid; gap: 0.6rem; }
+.inv-form .m-field input, .inv-form .m-field textarea { width: 100%; box-sizing: border-box; }
+.inv-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.inv-line { display: grid; grid-template-columns: minmax(0, 1fr) 5rem 7rem; gap: 0.5rem; align-items: start; padding-bottom: 0.5rem; border-bottom: 1px solid var(--line); }
+.inv-add { justify-self: start; font: inherit; font-size: 0.9rem; font-weight: 700; padding: 0.3rem 0.75rem; border: 1.5px solid var(--action); border-radius: 999px; background: transparent; color: var(--action-dark); cursor: pointer; }
+.r-table-wrap .m-mini, .m-note .m-mini { font: inherit; font-size: 0.85rem; font-weight: 700; padding: 0.15rem 0.6rem; margin-left: 0.3rem; border: 1.5px solid var(--action); border-radius: 999px; background: transparent; color: var(--action-dark); cursor: pointer; }
+@media (max-width: 40rem) {
+  .inv-two { grid-template-columns: minmax(0, 1fr); }
+  .inv-line { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .inv-line .m-field:first-child { grid-column: 1 / -1; }
+}

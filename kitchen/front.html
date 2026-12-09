@@ -1332,10 +1332,11 @@
           ${tile("cash-tips", "Cash tips", "The tip jar's count for the day")}
           ${tile("tax-exempt", "Tax exempt", lastTaxFree.length ? `${lastTaxFree.length} need${lastTaxFree.length === 1 ? "s" : ""} a number` : "Veterans' exemption numbers", lastTaxFree.length)}
         </div>
-        ${section("numbers", "Numbers", "Today's report · Print a report · Reports · Survey", [
+        ${section("numbers", "Numbers", "Today's report · Print a report · Reports · Paid invoice · Survey", [
           row("today", "Today's report", "Sales so far against last week, and what's selling"),
           row("print-report", "Print a report", "A day, a week or any dates, on one page. Emailed every day"),
           row("report", "Reports", "Sales, kitchen times and items, any days"),
+          row("invoice", "Paid invoice", "For a catering sale paid in Square, to print or email"),
           row("survey", "Survey", "Answers, comments, the website's summary"),
         ])}
         ${section("tools", "Tools", "Kitchen tickets · Saved photos · Backup · Updates · Reset", [
@@ -1437,5 +1438,6 @@
 <script src="/front/signs.js"></script>
 <script src="/front/tax-exempt.js"></script>
 <script src="/front/cash-tips.js"></script>
+<script src="/front/invoice.js"></script>
 </body>
 </html>

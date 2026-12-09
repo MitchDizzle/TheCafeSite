@@ -104,7 +104,7 @@
       </div>
       <div class="r-more" id="r-more" hidden></div>
       ${t.big && t.big.orders ? `<p class="m-note"><b>Not counted above: ${t.big.orders} catering / big order${t.big.orders === 1 ? "" : "s"}</b> (over $${t.big.over}), ${money(t.big.sales)} net sales. With them, ${money(t.sales + t.big.sales)} in all, as on Square's Dashboard.
-        ${t.big.list.map((o) => `<br>${esc(new Date(o.at).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }))}${o.receipt ? ` #${esc(o.receipt)}` : ""}: ${money(o.net)}, ${esc(o.items.slice(0, 4).join(", "))}${o.items.length > 4 ? "…" : ""}`).join("")}</p>` : ""}
+        ${t.big.list.map((o) => `<br>${esc(new Date(o.at).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }))}${o.receipt ? ` #${esc(o.receipt)}` : ""}: ${money(o.net)}, ${esc(o.items.length ? o.items.slice(0, 4).join(", ") : "custom amount")}${o.items.length > 4 ? "…" : ""}${o.id ? ` <button type="button" class="m-mini" data-inv-open="${esc(o.id)}">Paid invoice</button>` : ""}`).join("")}</p>` : ""}
       ${b4 ? `<p class="m-note r-vs-note">▲ ▼ compare with ${esc(b4.label)} (${esc(dayName(b4.from))} – ${esc(dayName(b4.to))}, ${b4.days} day${b4.days === 1 ? "" : "s"} saved).</p>` : ""}
       <p class="r-h">By day</p>
       <div class="r-table-wrap"><table class="r-table">
@@ -148,6 +148,7 @@
 
     // The stat's detail: a tap keeps it open (another tap closes it); a
     // mouse hovering shows it while it's over the stat.
+    for (const b of out.querySelectorAll("[data-inv-open]")) b.addEventListener("click", () => Front.openInvoice(b.dataset.invOpen));
     const panel = document.getElementById("r-more");
     let pinned = null;
     const show = (key) => {

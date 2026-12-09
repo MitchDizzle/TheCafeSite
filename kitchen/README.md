@@ -501,6 +501,18 @@ It always fills one letter page, edge to edge: the type grows when there's room 
 
 Made from the daily history, so it counts what Reports and Today's report count; Square's Dashboard has the official sales. A day the board never ran isn't in it.
 
+## Paid invoice (Manage on the front page)
+
+**A paid invoice for a catering sale already paid in Square** (Mitch 2026-12-09: a catering order paid over the phone by card, rung as a custom amount; Square's receipt says only "Custom amount" and has no customer). **Manage → Numbers → Paid invoice**, or the **Paid invoice** button beside a catering order in Reports:
+
+1. Pick the sale: the catering and big orders of the last 60 days, or any day's sales (from the daily history, so a day the board never ran isn't there).
+2. Type who it's for (name or company, and email, phone, address if wanted), the event date and their PO if any, and what it was for: the lines start as Square's own (a custom amount as "Catering"); amounts on them are optional, and the screen warns when they don't add up to Square's subtotal.
+3. **Make the invoice**, then **Download PDF** (made by the kitchen PC's Chrome) to attach to an email to the customer, or **Print**.
+
+The money is always read from Square's order and payment: subtotal, discount, tax, tip, total, the card's brand and last 4, the day it was paid, Square's receipt number, "Taken over the phone" for a keyed-in card. Nothing typed changes it, and the invoice says PAID with a balance of $0.00 (NOT PAID for an open order). Its number is the day paid and the receipt number (`20261209-AB12`), the same every time. It's headed **The Café Catering** (catering.json `brand` adds a second name) with the cafe's address, phone and email from `site.json`.
+
+What's typed is kept in `data\invoices.json` by the order's id, so the sale shows "invoiced ✓" and opens on its invoice to print again (Edit changes it). Customers' names and addresses: copied to `backupDir` with the day's backup, never to the GitHub backup. Never make a Square invoice for a sale already paid and mark it paid: Square would count the sale twice.
+
 ### Emailed every day
 
 **The day's report is emailed at 2:10pm** on every day with orders (Mitch 2026-11-10: so Terry can print it when he needs it). It goes to the cafe's email (theabcafe@gmail.com) and up to five more addresses: the email is a short summary to read on a phone (net sales, orders, average, tips against last week; counter, online, DoorDash, breakfast, lunch; kitchen time), and **the page above is attached as a PDF**, so printing it from a phone or any PC gives the same one letter page. A day with no orders (closed) sends nothing.
