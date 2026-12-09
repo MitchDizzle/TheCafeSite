@@ -187,7 +187,7 @@ for i in cats["sides"]["items"]:
         # Deli Salads: one row on the menu, but an item per kind in Square, as
         # they were before the menu folded them together (2026-10-08), named
         # exactly as listed. A Tossed Salad carries the Dressing list, so
-        # it opens its detail screen (none on the menu since 2026-11-19: Deli Salad of the Day).
+        # it opens its detail screen (none on the menu since 2026-11-19).
         for v in i["choices"]:
             one(v, SD, i["price"], skip_detail=False if v == "Tossed Salad" else None)
     else:

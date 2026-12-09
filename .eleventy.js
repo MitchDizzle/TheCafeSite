@@ -97,7 +97,7 @@ module.exports = function (eleventyConfig) {
   // The newest week of specials.json's `days`, for the printed and posted
   // pieces: `specials.days | latestWeek`. See _lib/specials-caption.js.
   // A Deli Salads row's choices as the specials offer them: without the ones
-  // in its notOnSpecials (Deli Salad of the Day, Mitch 2026-11-30).
+  // in its notOnSpecials (none now; Deli Salad of the Day 2026-11-30 to 2026-12-09).
   eleventyConfig.addFilter("specialSwaps", (row) => {
     if (!row || !Array.isArray(row.choices)) return [];
     const skip = new Set((row.notOnSpecials || []).map((c) => String(c).toLowerCase()));
