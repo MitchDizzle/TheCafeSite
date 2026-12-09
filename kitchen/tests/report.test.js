@@ -153,3 +153,18 @@ test("addresses are checked before they're saved", () => {
   assert.throws(() => mail.saveSettings({ to: "terry@example" }), /doesn't look like an email/);
   assert.throws(() => mail.saveSettings({ time: "25:00" }), /Pick a time/);
 });
+
+test("a catering order over $50: out of the report's numbers, listed with what was paid (Mitch 2026-12-09)", () => {
+  const all = { "2026-12-09": day([rec("2026-12-09", 8, 0, 12), rec("2026-12-09", 11, 0, 412, { tip: 40, tax: 41.2, sales: 493.2, items: [{ name: "Sandwich Tray", variation: null, qty: 4 }] })]) };
+  const r = report.buildReport("2026-12-09", "2026-12-09", all);
+  assert.equal(r.totals.sales, 12);
+  assert.equal(r.totals.orders, 1);
+  assert.equal(r.channels[0].orders, 1);
+  assert.equal(r.big.orders, 1);
+  assert.equal(r.big.list[0].paid, 493.2);
+  const html = report.renderHtml(r);
+  assert.match(html, /Catering and big orders/);
+  assert.match(html, /\$493\.20/);
+  assert.match(report.emailHtml(r), /Catering and big orders/);
+  assert.match(report.emailText(r), /with them, \$424\.00 in all/);
+});

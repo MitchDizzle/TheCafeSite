@@ -7,7 +7,7 @@
 .scrim { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 1rem; background: rgba(10, 25, 30, 0.6); }
 .scrim[hidden] { display: none; }
 .dialog {
-  width: min(38rem, 100%);
+  width: min(50rem, 100%); /* 38rem until Mitch 2026-12-09: a bit wider */
   max-height: min(46rem, 92vh);
   display: flex;
   flex-direction: column;
@@ -59,12 +59,16 @@
 .m-lock .check { align-items: center; margin-top: 0.3rem; color: var(--muted); }
 .m-lock .check input { width: 1.2rem; height: 1.2rem; margin: 0; }
 
-/* The menu: the four everyday jobs as tiles, two across even on a phone,
-   then Numbers and Tools folded (front.html, showMenu). */
+/* The menu: the everyday jobs as tiles, three across (Mitch 2026-12-09),
+   two on a phone, then Numbers and Tools folded, their rows three across
+   too (front.html, showMenu). */
 .m-menu { display: grid; gap: 0.7rem; }
-.m-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
-/* An odd one out (Signs, the fifth) takes the whole row. */
-.m-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.m-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+@media (max-width: 40rem) {
+  .m-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* An odd one out takes the whole row. */
+  .m-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
 .m-tile {
   display: grid;
   align-content: start;
@@ -97,7 +101,8 @@
 .m-sec > summary b { display: block; font-size: 1.12rem; }
 .m-sec > summary small { display: block; color: var(--muted); font-size: 0.9rem; margin-top: 0.05rem; }
 .m-sec[open] > summary small { display: none; }
-.m-sec-rows { display: grid; gap: 0.45rem; padding: 0 0.6rem 0.6rem; }
+.m-sec-rows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.45rem; padding: 0 0.6rem 0.6rem; }
+@media (max-width: 40rem) { .m-sec-rows { grid-template-columns: minmax(0, 1fr); } }
 .m-sec .m-row { padding: 0.7rem 0.85rem; background: #FBFAF7; }
 .m-row {
   display: flex;

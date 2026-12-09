@@ -280,6 +280,20 @@ function specialsHtml(r) {
   ]) + (sp.soupSides ? `<p class="small">Soup as the Lunch Special's side: ${sp.soupSides} cups in all, not counted as sold.</p>` : "");
 }
 
+// Catering and big orders (Mitch 2026-12-09): out of every number above,
+// so a catering order doesn't skew the day, but each one listed here with
+// what was paid, so the payment is never lost track of.
+function bigHtml(r) {
+  const g = r.big;
+  if (!g || !g.orders) return "";
+  const sum = (k) => round2(g.list.reduce((a, o) => a + (o[k] || 0), 0));
+  const when = (o) => (r.single ? clock(o.at) : `${tinyDate(localDate(new Date(o.at)))} ${clock(o.at)}`);
+  return `<h2>Catering and big orders (over ${money(g.over).replace(".00", "")}), not in the numbers above</h2>` + table(["When", "Receipt", "Items", "Net sales", "Tax", "Tip", "Paid"], [
+    ...g.list.map((o) => ({ cells: [when(o), o.receipt ? `#${esc(o.receipt)}` : "–", esc(o.items.join(", ")) + (o.isPaid ? "" : " <b>(not paid yet)</b>"), money(o.net), money(o.tax), money(o.tip), money(o.paid)] })),
+    ...(g.orders > 1 ? [{ total: true, cells: [plural(g.orders, "order"), "", "", money(g.sales), money(sum("tax")), money(sum("tip")), money(sum("paid"))] }] : []),
+  ], { cls: "big-orders" }) + `<p class="small">With them, net sales ${money(round2(r.totals.sales + g.sales))} in all, as on Square's Dashboard. Their tips and what was paid are in the card tips and collected.</p>`;
+}
+
 function rowsHtml(r) {
   const t = r.totals;
   return `<h2>${r.byWeek ? "Week by week" : "Day by day"}</h2>` + table(["", "Orders", "Net sales", "Avg", "Card tips", "Cash tips", "Bkfst / lunch", "Counter", "Online", "DoorDash", "Kitchen"], [
@@ -329,6 +343,7 @@ table { width: 100%; border-collapse: collapse; margin: 0 0 4px; }
 th { padding: 2px 4px; border-bottom: 1.5px solid #1F4552; font-size: 9px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #5B6B72; text-align: right; }
 td { padding: 2px 4px; border-bottom: 1px solid #E8E2D8; text-align: right; vertical-align: top; }
 th:first-child, td:first-child, table.left td, table.left th { text-align: left; }
+.big-orders th:nth-child(-n+3), .big-orders td:nth-child(-n+3) { text-align: left; }
 table.left td:first-child { white-space: nowrap; }
 tr.total td { font-weight: 700; border-top: 1px solid #1F4552; }
 table.hours td:last-child { width: 38%; vertical-align: middle; }
@@ -384,7 +399,6 @@ function renderHtml(r, { bw = false } = {}) {
     r.single && r.usual ? `A usual ${weekday(r.from)} (last ${r.usual.weeks} weeks): ${r.usual.orders} orders, ${money(r.usual.sales)}.` : "",
     !r.single && b ? `${esc(b.label[0].toUpperCase() + b.label.slice(1))}: ${b.orders} orders, ${money(b.sales)}.` : "",
     r.reservations.tables ? `Reservations: ${plural(r.reservations.tables, "table")}, ${plural(r.reservations.people, "person", "people")}.` : "",
-    esc(bigWords(r)),
   ].filter(Boolean).join(" ");
   const big = [[money(t.sales), "net sales", cmp[0]], [t.orders, "orders", cmp[1]], [money(t.avgTicket), "average ticket", cmp[2]],
     [money(t.tips), `card tips${t.tipped ? `, on ${plural(t.tipped, "order")}` : ""}`, (cmp[3] || "") + `<em>${esc(cashWords(r))}</em>`]];
@@ -395,6 +409,7 @@ function renderHtml(r, { bw = false } = {}) {
 </header>
 <div class="big">${big.map(([v, label, sub]) => `<div><b>${v}</b><span>${label}</span>${sub || ""}</div>`).join("")}</div>
 ${notes ? `<p class="usual">${notes}</p>` : ""}
+${bigHtml(r)}
 ${r.single ? "" : rowsHtml(r)}
 <div class="cols">
   <div>${channelHtml(r)}${doordashHtml(r)}${r.single ? "" : kitchenHtml(r)}</div>
@@ -455,7 +470,6 @@ function emailHtml(r, { pdf = true } = {}) {
     k.avgMinutes != null ? `Kitchen: ${mins(k.avgMinutes)} average, longest ${mins(k.longestMinutes)}.` : "",
     r.doordash.waitMinutes != null ? `Dashers waited ${mins(r.doordash.waitMinutes)} at the counter (median).` : "",
     r.reservations.tables ? `Reservations: ${plural(r.reservations.tables, "table")}.` : "",
-    bigWords(r),
   ].filter(Boolean).join(" ");
   return `<div style="max-width:560px;margin:0 auto;font-family:Lato,'Segoe UI',Arial,sans-serif;font-size:14px;line-height:1.4;color:${ink}">
 <p style="margin:0;font-family:Georgia,serif;font-size:22px;font-weight:700;color:${head}">The Café</p>
@@ -468,6 +482,7 @@ ${big.map(([v, label, sub]) => `<tr><td style="padding:3px 0;width:42%;font-size
 ${rows.map((row) => `<tr>${row.map((v, i) => cell(esc(v), i > 0, i === 0)).join("")}</tr>`).join("")}
 </table>
 ${extra ? `<p style="margin:0 0 10px">${esc(extra)}</p>` : ""}
+${r.big && r.big.orders ? `<p style="margin:0 0 10px"><b>Catering and big orders, not in the numbers above:</b>${r.big.list.map((o) => `<br>${esc(r.single ? clock(o.at) : `${tinyDate(localDate(new Date(o.at)))} ${clock(o.at)}`)}${o.receipt ? ` #${esc(o.receipt)}` : ""}: ${money(o.net)} net, ${money(o.paid)} paid${o.isPaid ? "" : " (not paid yet)"} · ${esc(o.items.join(", "))}`).join("")}<br><span style="font-size:12px;color:${muted}">With them, net sales ${money(round2(t.sales + r.big.sales))} in all, as on Square's Dashboard.</span></p>` : ""}
 <p style="margin:14px 0 0;padding-top:8px;border-top:1px solid ${line};font-size:12px;color:${muted}">${pdf
     ? "The whole report is attached as a PDF: open it and print, it fits one letter page."
     : "The whole report is attached as a page: open it in Chrome and print, it fits one letter page."} The kitchen board's own count; Square's Dashboard has the official sales.</p>
