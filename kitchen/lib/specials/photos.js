@@ -27,7 +27,7 @@ const path = require("path");
 const crypto = require("crypto");
 const { DIR, MOCK, cfg } = require("../config");
 const { API, SQUARE_VERSION } = require("../square");
-const { catalog, loadCatalog, readItem, writeItem } = require("../catalog");
+const { catalog, readyCatalog, readItem, writeItem } = require("../catalog");
 const { nextMockId } = require("../mock");
 const { PHOTO_DIR } = require("../photo-post");
 const { REPO } = require("../offsite");
@@ -143,7 +143,7 @@ async function applyPhotos(today, day) {
   // Nothing to show and never shown one: nothing to take off either.
   if (!Object.values(want).some(Boolean) && !Object.keys(plan.squareImages).length) return null;
   try {
-    await loadCatalog();
+    await readyCatalog();
     const ours = new Set(Object.values(plan.squareImages));
     const done = [];
     for (const name of cfg.dailyItems) {
@@ -218,7 +218,7 @@ async function applyItemPhotosOnce() {
   if (!want.length) return;
   const done = [];
   try {
-    await loadCatalog();
+    await readyCatalog();
     for (const [key, p] of want) {
       const id = catalog.itemIds.get(key);
       if (!id) { // not in Square (renamed or deleted): left, and tried again with its next photo

@@ -119,6 +119,18 @@ async function loadCatalog() {
   return catalog;
 }
 
+// loadCatalog for anything that writes to Square or finds items by name:
+// it refuses while the item list has never been read (Mitch 2026-12-10: the
+// board started while the network was down, so Lunch Special wasn't found,
+// and the morning's name, words and photo were counted as done without
+// being written; only the sides, which already refused, went in once
+// Square answered). A later failed read keeps the last good list, as before.
+async function readyCatalog() {
+  await loadCatalog();
+  if (!catalog.loadedAt) throw new Error(`Square's item list couldn't be read yet (${catalog.error || "no answer"})`);
+  return catalog;
+}
+
 // One item (or any object) as Square has it now, with its version.
 async function readItem(id) {
   if (MOCK) return structuredClone(mockItems.get(id));
@@ -204,4 +216,4 @@ async function deleteObjects(ids) {
   await square("POST", "/catalog/batch-delete", { object_ids: ids });
 }
 
-module.exports = { isSideList, CATALOG_MINUTES, deleteObjects, catalog, loadCatalog, readItem, writeItem, readObject, writeObject, modifierListsByName, upsertObject };
+module.exports = { isSideList, CATALOG_MINUTES, deleteObjects, catalog, loadCatalog, readyCatalog, readItem, writeItem, readObject, writeObject, modifierListsByName, upsertObject };

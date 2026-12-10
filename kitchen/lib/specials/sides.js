@@ -34,7 +34,7 @@
 const { MOCK, cfg } = require("../config");
 const { cleanText } = require("../util");
 const { square } = require("../square");
-const { catalog, loadCatalog, readObject, modifierListsByName, upsertObject } = require("../catalog");
+const { catalog, loadCatalog, readyCatalog, readObject, modifierListsByName, upsertObject } = require("../catalog");
 const { plan, savePlan, RETRY_MINUTES, listsFor, modsFor, modOption, extrasOn, counterOnlyFor } = require("./plan");
 
 // The item's own word for its options in a list (Square's 2025-05-21, which
@@ -120,7 +120,7 @@ async function writeOptions(list, name, key, words, where, selection = "SINGLE",
 // slots: from sideSlots. swaps: the swap sides. hidden: counterOnlyOn.
 // Returns words for the log.
 async function saveSides(slots, swaps, hidden) {
-  await loadCatalog();
+  await readyCatalog();
   const itemId = catalog.itemIds.get(cfg.sideItem.trim().toLowerCase());
   if (!itemId) throw Object.assign(new Error(`${cfg.sideItem} isn't in Square.`), { plain: true });
   const lists = await modifierListsByName();
@@ -191,7 +191,7 @@ function specialSideOptions(day, date) {
 // (hidden) is left out online here too. Returns words for the log, or null
 // when the item isn't in Square.
 async function saveSpecialSide(options, hidden) {
-  await loadCatalog();
+  await readyCatalog();
   const itemId = catalog.itemIds.get(cfg.specialSideItem.trim().toLowerCase());
   if (!itemId) return null;
   const name = cfg.specialSideList;
@@ -243,7 +243,7 @@ function modifierOptions(date, day) {
 async function saveOptionList(name, key, options) {
   let list = (await modifierListsByName()).get(name.trim().toLowerCase()) || null;
   if (!list && !options.length) return null;
-  await loadCatalog();
+  await readyCatalog();
   const itemId = catalog.itemIds.get(cfg.sideItem.trim().toLowerCase());
   if (!itemId) return null;
   const item = await readObject(itemId);
@@ -281,7 +281,7 @@ async function saveOptionList(name, key, options) {
 async function saveExtraLists(names) {
   const managed = [...new Set([...plan.listsUsed, ...cfg.sandwichLists, ...names])];
   if (!managed.length) return null;
-  await loadCatalog();
+  await readyCatalog();
   const itemId = catalog.itemIds.get(cfg.sideItem.trim().toLowerCase());
   if (!itemId) return null;
   const lists = await modifierListsByName();

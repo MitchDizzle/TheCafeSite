@@ -24,7 +24,7 @@
 // Square's version, like Specials.
 const { MOCK, cfg } = require("./config");
 const { API, SQUARE_VERSION } = require("./square");
-const { catalog, loadCatalog, readObject, writeObject, upsertObject, deleteObjects } = require("./catalog");
+const { catalog, readyCatalog, readObject, writeObject, upsertObject, deleteObjects } = require("./catalog");
 const { readCounts, setCounts } = require("./inventory");
 const { mockImages } = require("./mock");
 
@@ -61,7 +61,7 @@ function setTracked(v, on) {
 }
 
 async function dessertItems() {
-  await loadCatalog();
+  await readyCatalog();
   const tabs = posTabIds();
   const out = [];
   for (const name of dessertNames()) {
@@ -292,7 +292,7 @@ async function savePos(changes) {
 }
 
 async function saveDesserts({ kinds, lists, pos } = {}) {
-  await loadCatalog();
+  await readyCatalog();
   const done = [...(await saveKinds(kinds)), ...(await saveLists(lists)), ...(await savePos(pos))];
   if (done.length) console.log(`Desserts changed from the front page (${new Date().toLocaleTimeString()}): ${done.join(", ")}.`);
   return done;
@@ -303,7 +303,7 @@ async function saveDesserts({ kinds, lists, pos } = {}) {
 // It copies the categories (so it's on the same iPad screens), tax, sales
 // channels and online settings of the dessert on the most channels.
 async function newDessert({ name, price, count } = {}) {
-  await loadCatalog();
+  await readyCatalog();
   const clean = cleanName(name);
   if (!clean) throw plain("Give the new dessert a name.");
   if (catalog.itemIds.has(clean.toLowerCase())) throw plain(`There's already an item called ${clean} in Square.`);
@@ -340,7 +340,7 @@ async function newDessert({ name, price, count } = {}) {
     },
   });
   if (left !== null) await setCounts([{ id: item.item_data.variations[0].id, count: left }]);
-  await loadCatalog();
+  await readyCatalog();
   console.log(`New dessert from the front page (${new Date().toLocaleTimeString()}): ${clean}, $${(cents / 100).toFixed(2)}.`);
   return clean;
 }

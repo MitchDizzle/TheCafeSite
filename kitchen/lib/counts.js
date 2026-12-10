@@ -19,7 +19,7 @@ const fs = require("fs");
 const path = require("path");
 const { DATA, MOCK, cfg } = require("./config");
 const { localDate } = require("./util");
-const { catalog, loadCatalog, readObject, upsertObject } = require("./catalog");
+const { catalog, readyCatalog, readObject, upsertObject } = require("./catalog");
 const { setCounts } = require("./inventory");
 
 const FILE = path.join(DATA, MOCK ? "counts-mock.json" : "counts.json");
@@ -65,7 +65,7 @@ async function newDayCheck() {
 // The dish's sizes in Square: [{ id, name }]. Throws a plain error when the
 // dish isn't there.
 async function sizesInSquare(p) {
-  await loadCatalog();
+  await readyCatalog();
   const id = [...catalog.itemIds].find(([name]) => norm(name) === norm(p.item));
   if (!id) throw Object.assign(new Error(`${p.item} isn't in Square under that name.`), { plain: true });
   const item = await readObject(id[1]);

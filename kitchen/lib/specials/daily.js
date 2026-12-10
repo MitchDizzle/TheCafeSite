@@ -16,7 +16,7 @@
 // the Dashboard meanwhile is never overwritten: Square refuses the save
 // instead, and the front is told to try again.
 const { cfg } = require("../config");
-const { catalog, loadCatalog, readItem, writeItem } = require("../catalog");
+const { catalog, readyCatalog, readItem, writeItem } = require("../catalog");
 
 const dollars = (m) => (m && m.amount != null ? (m.amount / 100).toFixed(2) : "");
 const TODAY_SEP = " · ";
@@ -33,7 +33,7 @@ function todayOf(vars) {
 }
 
 async function dailyItems() {
-  await loadCatalog();
+  await readyCatalog();
   const out = [];
   for (const name of cfg.dailyItems) {
     const id = catalog.itemIds.get(name.trim().toLowerCase());
@@ -105,7 +105,7 @@ async function saveDaily(changes, who = "the front page") {
   }
   if (done.length) {
     console.log(`Specials changed in Square from ${who} (${new Date().toLocaleTimeString()}): ${done.join(", ")}.`);
-    await loadCatalog();
+    await readyCatalog();
   }
   return done;
 }
