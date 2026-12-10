@@ -58,6 +58,11 @@ const DEFAULTS = {
   // 2026-10-21: a Dasher can take up to an hour). 0 shows them at once.
   // One scheduled for later goes by its time instead, like a pickup.
   dasherWaitMinutes: 15,
+  // A counter sale whose ticket name has this in it ("*", "* Bob") goes on
+  // neither screen (Mitch 2026-12-10): rung on the POS for something the
+  // kitchen doesn't make or already made. Still counted in the day's sales.
+  // "" turns it off.
+  noKitchenMark: "*",
   openLookbackDays: 14, // how far back to look for pre-ordered pickups
   skipItems: [], // the skip list to start from; after that it's edited live on /front (Manage)
   frontOnNetwork: true, // serve /front to other devices on the wifi; false = this PC only

@@ -138,6 +138,17 @@ test("a ticket named TEST is marked as a practice order", () => {
   assert.equal(ticketOf(counter({ ticket_name: "Testa" })).test, false);
 });
 
+test("a * in a counter ticket's name keeps the sale off both screens", () => {
+  for (const name of ["*", "* Bob", "Bob*", "*5"]) {
+    const { ticket, reason } = toTicket(counter({ ticket_name: name }));
+    assert.equal(ticket, undefined, name);
+    assert.match(reason, /not for the kitchen/);
+  }
+  assert.ok(toTicket(counter({ ticket_name: "Bob" })).ticket);
+  // An online order's name is the customer's, never a mark.
+  assert.ok(toTicket(online({}, { pickup_details: { pickup_at: minutesFromNow(10), recipient: { display_name: "Pat*" } } })).ticket);
+});
+
 // ---------------------------------------------------------------- to go or for here
 
 test("an item whose note says to go goes under the TO GO line on a For Here ticket", () => {

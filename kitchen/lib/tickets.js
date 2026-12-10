@@ -155,6 +155,15 @@ function toTicket(order) {
     return { reason: `front already marked it ${f.state.toLowerCase()}` };
   }
 
+  // A counter sale marked in its ticket name as not for the kitchen
+  // (noKitchenMark, "*" unless config.json says otherwise; Mitch 2026-12-10):
+  // rung on the POS for something already made or handed over, so it goes
+  // on neither screen. Its sale still counts in the day's numbers.
+  const mark = String(cfg.noKitchenMark || "").trim();
+  if (!online && mark && (order.ticket_name || "").includes(mark)) {
+    return { reason: `"${mark}" in the ticket name: not for the kitchen` };
+  }
+
   const lines = order.line_items || [];
   // Condiment packets ("Ketchup packet") are chosen as modifiers in Square
   // but go in the bag, not on the food: on a counter sale they come off the
