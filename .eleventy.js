@@ -101,7 +101,9 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter("specialSwaps", (row) => {
     if (!row || !Array.isArray(row.choices)) return [];
     const skip = new Set((row.notOnSpecials || []).map((c) => String(c).toLowerCase()));
-    return row.choices.filter((c) => !skip.has(String(c).toLowerCase()));
+    // alsoOnSpecials: sides sold on their own rows that are swaps too
+    // (Fruit Side and Chips, Mitch 2026-12-10).
+    return [...row.choices, ...(row.alsoOnSpecials || [])].filter((c) => !skip.has(String(c).toLowerCase()));
   });
   eleventyConfig.addFilter("latestWeek", require("./src/_lib/specials-caption.js").latestWeek);
   // "with your choice of side" / "with A and B": see specialSides there.
