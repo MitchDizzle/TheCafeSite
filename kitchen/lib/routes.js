@@ -15,7 +15,7 @@ const taxExempt = require("./tax-exempt");
 const cashTips = require("./cash-tips");
 const { dessertItems, saveDesserts, saveDessertPhoto, newDessert } = require("./desserts");
 const { RETRY_MINUTES, pullSite, planView, savePlanDays } = require("./specials/plan");
-const { applyToday } = require("./specials/today");
+const { applyToday, recheckToday } = require("./specials/today");
 const { plan } = require("./specials/plan");
 
 // The days just saved on Specials, checked against the website's spelling
@@ -408,7 +408,7 @@ async function handle(req, res) {
       require("./square-cache").markStale();
       let message = `Saved: ${dates.map(dayWords).join(", ")}.`;
       if (saved.days.includes(localDate()) || saved.photos.includes(localDate()) || saved.lists.includes(localDate())) {
-        const r = await applyToday();
+        const r = await recheckToday();
         message += r && r.error ? ` Today's didn't go into Square yet (${r.error}); the board tries again in ${RETRY_MINUTES} minutes.`
           : " Today's is in Square now.";
       }
@@ -419,7 +419,7 @@ async function handle(req, res) {
       if (saved.days.length && cfg.backupRepo) {
         pushOffsite();
         message += " The website gets them this afternoon (after 2pm) or by the end of the day.";
-      }
+      } else if (saved.photos.length && cfg.backupRepo) pushOffsite(); // the pick backed up too
       // Words the website's spelling check doesn't know (Mitch 2026-12-02:
       // "Califlower" got printed), said before anything is printed from them.
       const spelling = spellingOf(saved.days);
