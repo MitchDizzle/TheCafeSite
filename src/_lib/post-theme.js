@@ -71,4 +71,19 @@ function resolve(id, data) {
   return { id, name: t.name || id, layout: t.layout || "center", decor: t.decor || [], vars, style };
 }
 
-module.exports = { postTheme, mondayOf };
+// A day's own drawings (postThemes.json `days`, Mitch 2026-12-10):
+// { decor[], note } for a YYYY-MM-DD date, or null when it has none. The
+// full date's entry (one year only) comes before the month-day's (every
+// year), and its note wins.
+function dayDecor(date, data) {
+  data = data || DATA;
+  const days = data.days || {};
+  if (!date) return null;
+  const hits = [days[date], days[md(date)]].filter(Boolean);
+  if (!hits.length) return null;
+  const decor = [...new Set(hits.flatMap((h) => h.decor || []))];
+  const note = (hits.find((h) => h.note) || {}).note || "";
+  return decor.length || note ? { decor, note } : null;
+}
+
+module.exports = { postTheme, mondayOf, dayDecor };

@@ -233,3 +233,91 @@
     width: 170px;
     height: 131px;
 }
+
+/* ── A day's own drawing (postThemes.json `days`, Mitch 2026-12-10) ──
+   A round badge (post-day-decor.njk) in that day's slot: in the margin
+   beside the day on fb-weekly-specials, in the photo's top left corner on
+   fb-weekly-combo and fb-weekly-photos. Never over the words. */
+
+.pd-day {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    gap: 6px;
+    pointer-events: none;
+}
+
+.pd-day-badge {
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 3px 5px rgba(6, 18, 12, 0.35));
+}
+
+/* fb-weekly-specials: in the left margin beside its row, so the week is
+   no taller (it is often full: see --fit). In a week with one, every day's
+   name moves right a little to make room, and the plates give up as much. */
+.wpost .wk-row--decor {
+    position: relative;
+}
+
+.wk:has(.wk-row--decor) .wk-grid {
+    --day-w: 142px;
+}
+
+.wk:has(.wk-row--decor) .wk-dayname {
+    padding-left: 32px;
+}
+
+.wk-row .pd-day {
+    left: -50px;
+    top: 50%;
+    transform: translateY(-50%);
+    flex-direction: column;
+}
+
+.wk-row .pd-day-badge {
+    width: 72px;
+    height: 72px;
+}
+
+.wpost .wc-day,
+.wpost .wp-tile {
+    position: relative;
+}
+
+.wc-day .pd-day {
+    top: 12px;
+    left: 12px;
+}
+
+.wc-day .pd-day-badge {
+    width: 86px;
+    height: 86px;
+}
+
+/* No photo of the plate: the drawing fills the tile, the wordmark's place. */
+.wc-photo--decor {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.wc-photo--decor .pd-day {
+    position: static;
+}
+
+.wc-photo--decor .pd-day-badge {
+    width: 128px;
+    height: 128px;
+}
+
+.wp-tile .pd-day {
+    top: 16px;
+    left: 16px;
+}
+
+.wp-tile .pd-day-badge {
+    width: 104px;
+    height: 104px;
+}

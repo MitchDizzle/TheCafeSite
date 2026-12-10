@@ -127,6 +127,8 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter("weeklyFeed", require("./src/_lib/weekly-feed.js").weeklyFeed);
   // The weekly post's look for the week holding a date (src/_data/postThemes.json).
   eleventyConfig.addFilter("postTheme", require("./src/_lib/post-theme.js").postTheme);
+  // A day's own drawings and note on the weekly post (postThemes.json `days`).
+  eleventyConfig.addFilter("dayDecor", require("./src/_lib/post-theme.js").dayDecor);
   eleventyConfig.addFilter("cateringGuide",require("./src/_lib/catering.js").cateringGuide);
 
   // Narrow a list to the items whose `key` equals `value`.

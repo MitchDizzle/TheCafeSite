@@ -66,9 +66,18 @@ studioOrder: 24
         <div class="wc-days">
             {%- for d in days %}{% if not d.closed %}
             {%- set sides = d | specialSides(true) %}
+            {%- set dd = d.date | dayDecor(postThemes) %}
             <article class="wc-day">
+                {#- The day's drawing (postThemes.json `days`): in the photo's
+                    corner, or, with no photo, big in the tile in place of
+                    the wordmark. -#}
                 {%- if d.photo %}
+                {% include "partials/studio/post-day-decor.njk" %}
                 <img class="wc-photo" src="{{ d.photo.file }}" alt="{{ d.photo.alt }}">
+                {%- elif dd and dd.decor.length %}
+                <div class="wc-photo wc-photo--none wc-photo--decor" aria-hidden="true">
+                    {% include "partials/studio/post-day-decor.njk" %}
+                </div>
                 {%- else %}
                 <div class="wc-photo wc-photo--none" aria-hidden="true">
                     <div class="wordmark wordmark--light wc-photo-mark">{% inlineSvg "/assets/thecafe.svg", "", site.name %}</div>
