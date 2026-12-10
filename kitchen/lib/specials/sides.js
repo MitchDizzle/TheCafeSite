@@ -68,7 +68,11 @@ function sideSlots(day) {
 function swapsFor(date, day) {
   const soupItem = Object.keys((day && day.items) || {}).find((n) => /soup/i.test(n));
   const soup = plan.soupSide && soupItem && cleanText(day.items[soupItem].today);
-  return [...extrasOn(date), ...plan.swapSides, ...(soup ? ["Soup of the Day"] : [])];
+  // A swap side with kinds (Chips) goes in as its kinds, so an online order
+  // says which (Mitch 2026-12-10); the signs keep the one word.
+  const kinds = new Map(Object.entries(plan.swapKinds || {}).map(([s, l]) => [s.toLowerCase(), l]));
+  const swaps = plan.swapSides.flatMap((s) => kinds.get(s.toLowerCase()) || [s]);
+  return [...extrasOn(date), ...swaps, ...(soup ? ["Soup of the Day"] : [])];
 }
 
 // One list's options, in this order: made the first time it's needed (list

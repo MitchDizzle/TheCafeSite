@@ -57,6 +57,7 @@ const PLAN_DAYS = 14; // how far ahead Specials reaches
 //            in Specials for that day (applyPhotos), instead of the dish's next one. Kept
 //            apart from `days` like the notes, so picking one leaves a website day the website's.
 // swapSides: the sides any side can be swapped for, as the website last listed them
+// swapKinds: a swap side Square lists by its kinds instead ({ Chips: ["Classic Lays", ...] })
 // extraSides: { "YYYY-MM-DD": [...] }, sides added to the swap list that day only (the
 //            website's day `extraSides`). Kept apart from `days`, so the website can add
 //            them to today, or to a day set on the front page, without touching its names.
@@ -91,7 +92,7 @@ const PLAN_DAYS = 14; // how far ahead Specials reaches
 // soupSide: a cup of the day's soup can be picked as a side, as the website last said
 // includesDrink: every lunch special includes a drink, as the website last said
 // site:    the last read of the website, for the front to show
-const plan = { days: {}, notes: {}, applied: {}, sidesApplied: {}, descApplied: {}, photoApplied: {}, squareImages: {}, photoTurn: {}, photoPick: {}, dayLists: {}, dishLists: {}, listsUsed: [], dayMods: {}, dishMods: {}, siteMods: {}, frontExtra: {}, swapSides: [], extraSides: {}, leaveOff: {}, counterOnly: {}, siteNotes: {}, siteSoupNotes: {}, soupSide: false, includesDrink: false, hotSidesAdded: [], site: { checkedAt: null, error: null } };
+const plan = { days: {}, notes: {}, applied: {}, sidesApplied: {}, descApplied: {}, photoApplied: {}, squareImages: {}, photoTurn: {}, photoPick: {}, dayLists: {}, dishLists: {}, listsUsed: [], dayMods: {}, dishMods: {}, siteMods: {}, frontExtra: {}, swapSides: [], swapKinds: {}, extraSides: {}, leaveOff: {}, counterOnly: {}, siteNotes: {}, siteSoupNotes: {}, soupSide: false, includesDrink: false, hotSidesAdded: [], site: { checkedAt: null, error: null } };
 try {
   Object.assign(plan, JSON.parse(fs.readFileSync(PLAN_FILE, "utf8")));
 } catch {}
@@ -254,6 +255,19 @@ async function pullSite() {
     // The sides any side can be swapped for (menu.json's Deli Salads).
     // Kept from the last read that had them, so a website without the field
     // never empties the lists in Square.
+    // A swap side Square lists by its kinds ("Chips": Classic Lays, ...),
+    // kept from the last read that had it, like swapSides.
+    if (json.swapKinds && typeof json.swapKinds === "object" && !Array.isArray(json.swapKinds)) {
+      const kinds = {};
+      for (const [side, list] of Object.entries(json.swapKinds)) {
+        const clean = Array.isArray(list) ? [...new Set(list.map(cleanText).filter(Boolean))].slice(0, 8) : [];
+        if (cleanText(side) && clean.length) kinds[cleanText(side)] = clean;
+      }
+      if (JSON.stringify(kinds) !== JSON.stringify(plan.swapKinds || {})) {
+        plan.swapKinds = kinds;
+        console.log(`Swap sides by kind from the website: ${Object.entries(kinds).map(([s, l]) => `${s} (${l.join(", ")})`).join("; ") || "none"}.`);
+      }
+    }
     if (Array.isArray(json.swapSides)) {
       const swaps = [...new Set(json.swapSides.map(cleanText).filter(Boolean))].slice(0, 12);
       if (swaps.length && JSON.stringify(swaps) !== JSON.stringify(plan.swapSides)) {
