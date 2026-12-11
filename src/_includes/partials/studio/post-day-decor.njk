@@ -1,0 +1,11 @@
+{#- A day's own drawings on the weekly post (postThemes.json `days`): a round
+    badge each, in that day's slot. Needs `dd`, the dayDecor filter's answer
+    for the day (nothing drawn when it is null). Where the badge sits is up to
+    each piece (post-theme.css, .pd-day). -#}
+{%- if dd and dd.decor.length %}
+<span class="pd-day pd-day--{{ dd.decor.length }}" aria-hidden="true">
+    {%- for k in dd.decor %}
+    <svg class="pd-day-badge" viewBox="-50 -50 100 100"><use href="#pd-day-{{ k }}" x="-50" y="-50" width="100" height="100"/></svg>
+    {%- endfor %}
+</span>
+{%- endif %}

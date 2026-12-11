@@ -6,6 +6,7 @@
 // _lib/specials-caption.js.
 
 const { weekRange, dayLines, latestWeek, withClosed } = require("../_lib/specials-caption.js");
+const { dayDecor } = require("../_lib/post-theme.js");
 
 module.exports = {
   eleventyComputed: {
@@ -43,7 +44,10 @@ module.exports = {
         // A day that costs something else says so on its own line.
         // A closed day (site.json closedDays) gets its own "Closed for" line.
         // Each day carries its soup too (dayLines): one list of days.
-        ...((rows) => dayLines(rows).map((line, i) => (rows[i].price && rows[i].price !== data.specials.price ? `${line} (${dollars(rows[i].price)})` : line)))(withClosed(week, site.closedDays)),
+        // A day's note from postThemes.json `days` ("The Cold Moon is full
+        // tonight") after its line, as the picture has it under the plate.
+        ...((rows) => dayLines(rows).map((line, i) => (rows[i].price && rows[i].price !== data.specials.price ? `${line} (${dollars(rows[i].price)})` : line))
+          .map((line, i) => { const n = (dayDecor(rows[i].date, data.postThemes) || {}).note; return n ? `${line} · ${n}` : line; }))(withClosed(week, site.closedDays)),
         ...[choiceLine].filter(Boolean),
         [
           `${site.address.street}, ${site.address.locality}, ${site.address.region}`,

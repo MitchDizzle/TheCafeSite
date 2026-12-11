@@ -16,6 +16,9 @@ module.exports = {
       const out = [];
       for (const day of latestWeek(data.specials.days)) {
         const want = key(day.special);
+        // A closed day has no plate: without this it matched any photo with
+        // no title or item of its own (2026-12-10).
+        if (!want) continue;
         const photo = photos.find((p) => key(p.title) === want || key(p.item) === want);
         if (photo) out.push({ date: day.date, special: day.special, file: photo.file, alt: photo.alt });
       }

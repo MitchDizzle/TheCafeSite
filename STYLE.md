@@ -273,6 +273,12 @@ dessert bars and the drinks. Use those for those jobs.
   us (`partials/studio/post-decor.njk`). Pin a week to a look in `weeks`; the
   plan for the coming weeks, and how to add a look, are the file's notes;
   try one with `?theme=<name>` on the piece.
+- **A day can have its own drawing** (Mitch 2026-12-10): a round badge in
+  that day's slot (beside the day name, or in its photo's corner), from
+  `days` in the same file, by month-day every year or by a full date (a full
+  moon), with an optional short note after the day's sides and in the
+  caption. It never makes the week taller. The Cold Moon on Wed Dec 23 2026,
+  a star on Christmas Eve, a present on Christmas Day.
 
 **A holiday closure** (`fb-closed`, door sign `sign-closed-bw`): the holiday is
 the biggest thing on it, never "We're closed" (client 2026-10-31: a quick look

@@ -3,7 +3,7 @@
   "brand": "",
   "_note_brand": "Empty = sold as The Café Catering only (Mitch 2026-11-30: D-Ray Catering is on hold until Mitch asks Dalton whether he wants to keep that name). To bring it back, put \"D-Ray Catering\" here (pronounced 'Dee Ray'; his guide spells it 'Dray'): the tri-fold and the catering sheet then say \"The Café Catering & D-Ray Catering\" again. This is the only place it is written.",
   "email": "draycatering@gmail.com",
-  "_note_email": "Dalton's catering address. Shown on the emailed sheet only: the tri-fold gives just the cafe's own (site.email) since Mitch 2026-12-01. The /catering form still sends to the cafe's.",
+  "_note_email": "Dalton's catering address. Not shown on either piece: the tri-fold gives just the cafe's own (site.email) since Mitch 2026-12-01, the emailed sheet since 2026-12-11. The /catering form still sends to the cafe's.",
   "howItWorks": [
     "Prices are per person, plus sales tax.",
     "Fewer than 40 guests: we drop it off, ready to serve. 40 to 100: drop-off or a served buffet. More than 100: a served buffet.",

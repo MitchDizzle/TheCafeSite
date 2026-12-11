@@ -48,7 +48,9 @@ studioOrder: 23
 
     <div class="wp-grid wp-grid--{{ tiles.length }}">
         {%- for t in tiles %}
+        {%- set dd = t.date | dayDecor(postThemes) %}
         <figure class="wp-tile">
+            {% include "partials/studio/post-day-decor.njk" %}
             <img class="wp-photo" src="{{ t.file }}" alt="{{ t.alt }}">
             <figcaption class="wp-label">
                 <span class="p-label wp-day">{{ t.date | dayDate("weekday") }}</span>
