@@ -295,9 +295,54 @@
       "special": "Meatloaf",
       "sides": [
         "Mashed Potatoes & Gravy",
-        "Vegetable of the Day"
+        "Green Bean"
       ],
-      "boardSavedAt": "2026-12-02T18:37:31.596Z"
+      "boardSavedAt": "2026-12-10T20:22:56.941Z"
+    },
+    {
+      "date": "2026-12-14",
+      "soup": "Chicken Dumpling",
+      "special": "Meatball Sub Sandwich",
+      "anySide": true,
+      "boardSavedAt": "2026-12-10T19:13:26.806Z"
+    },
+    {
+      "date": "2026-12-15",
+      "soup": "Italian Wedding",
+      "special": "Pot Roast",
+      "sides": [
+        "Green Beans"
+      ],
+      "boardSavedAt": "2026-12-10T19:13:26.807Z"
+    },
+    {
+      "date": "2026-12-16",
+      "soup": "Turkey Chili",
+      "special": "BBQ Ribs",
+      "sides": [
+        "Cheesy Potatos",
+        "Corn"
+      ],
+      "boardSavedAt": "2026-12-10T19:13:26.807Z"
+    },
+    {
+      "date": "2026-12-17",
+      "soup": "Broccoli Cheese",
+      "special": "Pork Tenderloin",
+      "sides": [
+        "Oven Browned Potatoes"
+      ],
+      "boardSavedAt": "2026-12-10T19:15:08.023Z"
+    },
+    {
+      "date": "2026-12-18",
+      "soup": "Potato Cheese",
+      "special": "Chicken Fried Chicken",
+      "sides": [
+        "Mashed Potatoes & White Gravy",
+        "Greenbeans"
+      ],
+      "boardSavedAt": "2026-12-10T19:13:26.807Z"
     }
   ]
 }
