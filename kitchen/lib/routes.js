@@ -15,7 +15,7 @@ const taxExempt = require("./tax-exempt");
 const cashTips = require("./cash-tips");
 const { dessertItems, saveDesserts, saveDessertPhoto, newDessert } = require("./desserts");
 const { RETRY_MINUTES, pullSite, planView, savePlanDays } = require("./specials/plan");
-const { applyToday } = require("./specials/today");
+const { applyToday, recheckToday } = require("./specials/today");
 const { plan } = require("./specials/plan");
 
 // The days just saved on Specials, checked against the website's spelling
@@ -97,7 +97,7 @@ function isLocal(req) {
 
 // What another device on the wifi (or the owner's phone over Tailscale) may
 // reach: the front page, the phone page (/today) and their own actions. With frontKey set, it must also carry ?key=<frontKey>.
-const NETWORK_PATHS = new Set(["/front", "/today", "/api/front", "/api/front-today", "/api/handoff", "/api/cancel-unpaid", "/api/send-to-kitchen", "/api/front-skip", "/api/front-skip-save", "/api/front-unlock", "/api/front-desserts", "/api/front-desserts-save", "/api/front-dessert-photo", "/api/front-dessert-new", "/api/handoff-undo", "/api/unhandoff", "/api/front-update", "/api/front-reset", "/api/front-plan", "/api/front-plan-save", "/api/front-report", "/api/front-survey", "/api/front-survey-import", "/api/front-survey-remove", "/api/front-survey-website", "/api/front-photo", "/api/front-photo-save", "/api/front-saved-photos", "/api/front-saved-photo", "/api/front-saved-photos-delete", "/api/front-saved-photos-clear", "/api/front-photo-file", "/api/front-backup", "/api/front-reservations", "/api/front-reservation-save", "/api/front-reservation-act", "/api/reservation-seated", "/api/front-pin", "/api/front-print-report", "/api/front-signs", "/api/front-signs-post", "/api/front-mail-report", "/api/front-mail-report-save", "/api/front-mail-report-send", "/api/front-tax-exempt", "/api/front-tax-exempt-save", "/api/front-tax-exempt-not", "/api/front-tax-exempt-add", "/api/front-tax-exempt-remove", "/api/front-cash-tips", "/api/front-cash-tips-save", "/api/front-counts", "/api/front-counts-save"]);
+const NETWORK_PATHS = new Set(["/front", "/today", "/api/front", "/api/front-today", "/api/handoff", "/api/cancel-unpaid", "/api/send-to-kitchen", "/api/front-skip", "/api/front-skip-save", "/api/front-unlock", "/api/front-desserts", "/api/front-desserts-save", "/api/front-dessert-photo", "/api/front-dessert-new", "/api/handoff-undo", "/api/unhandoff", "/api/front-update", "/api/front-reset", "/api/front-plan", "/api/front-plan-save", "/api/front-report", "/api/front-survey", "/api/front-survey-import", "/api/front-survey-remove", "/api/front-survey-website", "/api/front-photo", "/api/front-photo-save", "/api/front-saved-photos", "/api/front-saved-photo", "/api/front-saved-photos-delete", "/api/front-saved-photos-clear", "/api/front-photo-file", "/api/front-backup", "/api/front-reservations", "/api/front-reservation-save", "/api/front-reservation-act", "/api/reservation-seated", "/api/front-pin", "/api/front-print-report", "/api/front-signs", "/api/front-signs-post", "/api/front-mail-report", "/api/front-mail-report-save", "/api/front-mail-report-send", "/api/front-tax-exempt", "/api/front-tax-exempt-save", "/api/front-tax-exempt-not", "/api/front-tax-exempt-add", "/api/front-tax-exempt-remove", "/api/front-cash-tips", "/api/front-cash-tips-save", "/api/front-counts", "/api/front-counts-save", "/api/front-invoice-list", "/api/front-invoice", "/api/front-invoice-save", "/api/front-invoice-pdf"]);
 // The front page's home-screen icon and app manifest: what a phone fetches to
 // put /front on its home screen. Nothing in them is private, and a phone
 // fetches the icons without the page's ?key=, so they never need it.
@@ -115,7 +115,10 @@ const APP_FILES = {
 // Never cached: after an update the pages get the new ones straight away.
 const STATIC = {
   "/kitchen.css": "kitchen.css",
+  "/christmas.css": "christmas.css",
+  "/christmas.js": "christmas.js",
   "/front/manage.css": "front/manage.css",
+  "/front/dark.css": "front/dark.css",
   "/front/specials.js": "front/specials.js",
   "/front/photo-post.js": "front/photo-post.js",
   "/front/reports.js": "front/reports.js",
@@ -129,6 +132,7 @@ const STATIC = {
   "/front/signs.js": "front/signs.js",
   "/front/tax-exempt.js": "front/tax-exempt.js",
   "/front/cash-tips.js": "front/cash-tips.js",
+  "/front/invoice.js": "front/invoice.js",
 };
 
 // Wrong update PINs from /front: after 5 in 10 minutes, refuse for 10.
@@ -404,7 +408,7 @@ async function handle(req, res) {
       require("./square-cache").markStale();
       let message = `Saved: ${dates.map(dayWords).join(", ")}.`;
       if (saved.days.includes(localDate()) || saved.photos.includes(localDate()) || saved.lists.includes(localDate())) {
-        const r = await applyToday();
+        const r = await recheckToday();
         message += r && r.error ? ` Today's didn't go into Square yet (${r.error}); the board tries again in ${RETRY_MINUTES} minutes.`
           : " Today's is in Square now.";
       }
@@ -415,7 +419,7 @@ async function handle(req, res) {
       if (saved.days.length && cfg.backupRepo) {
         pushOffsite();
         message += " The website gets them this afternoon (after 2pm) or by the end of the day.";
-      }
+      } else if (saved.photos.length && cfg.backupRepo) pushOffsite(); // the pick backed up too
       // Words the website's spelling check doesn't know (Mitch 2026-12-02:
       // "Califlower" got printed), said before anything is printed from them.
       const spelling = spellingOf(saved.days);
@@ -615,6 +619,44 @@ async function handle(req, res) {
     if (!r) return send(res, 200, { ok: false, ...base, message: from === to ? "No orders saved that day." : "No orders saved in those days." });
     const t = report.titleOf(r);
     return send(res, 200, { ok: true, ...base, title: `${t.kind}, ${t.when}`, html: report.renderHtml(r) });
+  }
+  // Manage -> Numbers -> Paid invoice, behind the PIN (lib/invoice.js): the
+  // sales to pick from, one sale from Square with what's been typed for it,
+  // saving that and the page, and the page as a PDF made by this PC's Chrome.
+  if (req.method === "POST" && url.pathname.startsWith("/api/front-invoice")) {
+    const invoice = require("./invoice");
+    const body = await readBody(req);
+    const refused = pinRefusal(body.pin);
+    if (refused) return send(res, 200, { ok: false, message: refused });
+    try {
+      if (url.pathname === "/api/front-invoice-list") {
+        recordHistoryNow();
+        return send(res, 200, { ok: true, ...invoice.choices(body.date) });
+      }
+      const id = typeof body.id === "string" && /^[\w-]{1,64}$/.test(body.id) ? body.id : null;
+      if (!id) return send(res, 200, { ok: false, message: "Pick a sale." });
+      const sale = await invoice.sale(id);
+      const saved = invoice.saved(id);
+      const page = (d) => ({ html: invoice.renderInvoice(sale, d), number: invoice.numberOf(sale), check: invoice.linesCheck(d, sale) });
+      if (url.pathname === "/api/front-invoice") {
+        const details = saved || { billTo: {}, eventDate: "", reference: "", lines: invoice.startingLines(sale), notes: "" };
+        return send(res, 200, { ok: true, sale, details, saved: !!saved, ...(saved ? page(saved) : {}) });
+      }
+      if (url.pathname === "/api/front-invoice-save") {
+        const c = invoice.clean(body.details);
+        if (!c.ok) return send(res, 200, c);
+        return send(res, 200, { ok: true, sale, details: invoice.saveDetails(id, c.details), saved: true, ...page(c.details) });
+      }
+      if (url.pathname === "/api/front-invoice-pdf") {
+        if (!saved) return send(res, 200, { ok: false, message: "Save it first." });
+        const pdf = await require("./report-mail").makePdf(invoice.renderInvoice(sale, saved));
+        if (!pdf) return send(res, 200, { ok: false, message: "No PDF: Chrome wasn't found on the kitchen PC. Use Print, then Save as PDF." });
+        return send(res, 200, { ok: true, name: `Invoice ${invoice.numberOf(sale)}.pdf`, pdfBase64: pdf.toString("base64") });
+      }
+    } catch (err) {
+      console.error(`Invoice: ${err.message}`);
+      return send(res, 200, { ok: false, message: err.plain ? err.message : `Couldn't read the sale from Square: ${err.message}` });
+    }
   }
   // Print a report's "Emailed every day", behind the PIN: when it goes and
   // to whom (and saving that), and emailing the report shown now

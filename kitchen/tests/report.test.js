@@ -153,3 +153,20 @@ test("addresses are checked before they're saved", () => {
   assert.throws(() => mail.saveSettings({ to: "terry@example" }), /doesn't look like an email/);
   assert.throws(() => mail.saveSettings({ time: "25:00" }), /Pick a time/);
 });
+
+test("a custom amount: out of the report's numbers, listed with what was paid; a big order of items counts (Mitch 2026-12-09)", () => {
+  const all = { "2026-12-09": day([rec("2026-12-09", 8, 0, 12, { custom: 0 }), rec("2026-12-09", 9, 0, 120, { custom: 0, items: [{ name: "Sandwich Tray", variation: null, qty: 2 }] }),
+    rec("2026-12-09", 11, 0, 362.25, { custom: 362.25, tip: 0, tax: 33.69, sales: 395.94, items: [] })]) };
+  const r = report.buildReport("2026-12-09", "2026-12-09", all);
+  assert.equal(r.totals.sales, 132);
+  assert.equal(r.totals.orders, 2);
+  assert.equal(r.channels[0].orders, 2);
+  assert.equal(r.channels[0].net, 132);
+  assert.equal(r.big.orders, 1);
+  assert.equal(r.big.list[0].paid, 395.94);
+  const html = report.renderHtml(r);
+  assert.match(html, /Custom amounts \(catering\)/);
+  assert.match(html, /\$395\.94/);
+  assert.match(report.emailHtml(r), /Custom amounts \(catering\)/);
+  assert.match(report.emailText(r), /1 custom amount \(catering\), \$362\.25 · with it, \$494\.25 in all/);
+});

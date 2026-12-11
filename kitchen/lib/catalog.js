@@ -2,7 +2,7 @@
 // and Photo post), and reading and writing single objects for the few things
 // the board changes in Square (Specials, Desserts, the day's sides, words and
 // photos). In test mode every read and write goes to mock.js's stand-in.
-const { MOCK } = require("./config");
+const { MOCK, cfg } = require("./config");
 const { square } = require("./square");
 const { mockItems, mockCatalog, nextMockId } = require("./mock");
 // What Signs keeps from Square: dropped on every write here, so a change
@@ -16,9 +16,32 @@ const { forget } = require("./square-cache");
 // today can be picked without a restart.
 const CATALOG_MINUTES = 10;
 // The same object for as long as the program runs: loadCatalog fills it in.
-const catalog = { byVariation: new Map(), byName: new Map(), firstVariation: new Map(), itemIds: new Map(), categories: [], menuItems: [], menuCategories: [], loadedAt: null, error: null };
+const catalog = { modList: new Map(), sideNames: new Set(), byVariation: new Map(), byName: new Map(), firstVariation: new Map(), itemIds: new Map(), categories: [], menuItems: [], menuCategories: [], loadedAt: null, error: null };
+
+// A side list (Mitch 2026-12-09: a plate's side on its own line on the
+// ticket): the Lunch Special's Side 1, 2, 3, the Hot Sandwich Side, and any
+// other list whose name ends in Side or Sides ("Kids Side", "Side 2"), but
+// not "on the side".
+function isSideList(name) {
+  const n = String(name || "").trim().toLowerCase();
+  if (!n) return false;
+  if ([...(cfg.sideLists || []), cfg.hotSideList].some((x) => x && x.trim().toLowerCase() === n)) return true;
+  return /(^|\s)sides?(\s*\d+)?$/.test(n) && !/(^|\s)on the side$/.test(n);
+}
 
 function buildCatalog(objects) {
+  // Each modifier's list, and the options on the side lists by name (for
+  // an order's modifier Square sends without its id).
+  const modList = new Map(); // modifier id -> its list's name
+  const sideNames = new Set(); // lower case
+  for (const o of objects) {
+    if (o.type !== "MODIFIER_LIST" || o.is_deleted) continue;
+    const d = o.modifier_list_data || {};
+    for (const m of d.modifiers || []) {
+      modList.set(m.id, d.name || "");
+      if (isSideList(d.name)) sideNames.add(String((m.modifier_data || {}).name || "").trim().toLowerCase());
+    }
+  }
   // Ordinary categories only. The Restaurants POS also keeps MENU categories
   // (the Breakfast and Lunch screens and their tabs), with some of the same
   // names; skipping "Breakfast" must not mean the whole breakfast screen.
@@ -71,7 +94,7 @@ function buildCatalog(objects) {
   const menuCategories = objects
     .filter((o) => o.type === "CATEGORY" && !o.is_deleted && (o.category_data || {}).category_type === "MENU_CATEGORY")
     .map((o) => ({ id: o.id, name: (o.category_data || {}).name || "" }));
-  return { byVariation, byName, firstVariation, itemIds, categories, menuItems, menuCategories };
+  return { modList, sideNames, byVariation, byName, firstVariation, itemIds, categories, menuItems, menuCategories };
 }
 
 async function loadCatalog() {
@@ -81,7 +104,7 @@ async function loadCatalog() {
     else {
       let cursor;
       do {
-        const q = `/catalog/list?types=ITEM,CATEGORY${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`;
+        const q = `/catalog/list?types=ITEM,CATEGORY,MODIFIER_LIST${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`;
         const json = await square("GET", q);
         objects = objects.concat(json.objects || []);
         cursor = json.cursor;
@@ -93,6 +116,18 @@ async function loadCatalog() {
     if (catalog.error !== err.message) console.error(`Square catalog: ${err.message}`);
     catalog.error = err.message;
   }
+  return catalog;
+}
+
+// loadCatalog for anything that writes to Square or finds items by name:
+// it refuses while the item list has never been read (Mitch 2026-12-10: the
+// board started while the network was down, so Lunch Special wasn't found,
+// and the morning's name, words and photo were counted as done without
+// being written; only the sides, which already refused, went in once
+// Square answered). A later failed read keeps the last good list, as before.
+async function readyCatalog() {
+  await loadCatalog();
+  if (!catalog.loadedAt) throw new Error(`Square's item list couldn't be read yet (${catalog.error || "no answer"})`);
   return catalog;
 }
 
@@ -181,4 +216,4 @@ async function deleteObjects(ids) {
   await square("POST", "/catalog/batch-delete", { object_ids: ids });
 }
 
-module.exports = { CATALOG_MINUTES, deleteObjects, catalog, loadCatalog, readItem, writeItem, readObject, writeObject, modifierListsByName, upsertObject };
+module.exports = { isSideList, CATALOG_MINUTES, deleteObjects, catalog, loadCatalog, readyCatalog, readItem, writeItem, readObject, writeObject, modifierListsByName, upsertObject };

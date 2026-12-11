@@ -34,7 +34,7 @@
 const { MOCK, cfg } = require("../config");
 const { cleanText } = require("../util");
 const { square } = require("../square");
-const { catalog, loadCatalog, readObject, modifierListsByName, upsertObject } = require("../catalog");
+const { catalog, loadCatalog, readyCatalog, readObject, modifierListsByName, upsertObject } = require("../catalog");
 const { plan, savePlan, RETRY_MINUTES, listsFor, modsFor, modOption, extrasOn, counterOnlyFor } = require("./plan");
 
 // The item's own word for its options in a list (Square's 2025-05-21, which
@@ -68,7 +68,11 @@ function sideSlots(day) {
 function swapsFor(date, day) {
   const soupItem = Object.keys((day && day.items) || {}).find((n) => /soup/i.test(n));
   const soup = plan.soupSide && soupItem && cleanText(day.items[soupItem].today);
-  return [...extrasOn(date), ...plan.swapSides, ...(soup ? ["Soup of the Day"] : [])];
+  // A swap side with kinds (Chips) goes in as its kinds, so an online order
+  // says which (Mitch 2026-12-10); the signs keep the one word.
+  const kinds = new Map(Object.entries(plan.swapKinds || {}).map(([s, l]) => [s.toLowerCase(), l]));
+  const swaps = plan.swapSides.flatMap((s) => kinds.get(s.toLowerCase()) || [s]);
+  return [...extrasOn(date), ...swaps, ...(soup ? ["Soup of the Day"] : [])];
 }
 
 // One list's options, in this order: made the first time it's needed (list
@@ -120,7 +124,7 @@ async function writeOptions(list, name, key, words, where, selection = "SINGLE",
 // slots: from sideSlots. swaps: the swap sides. hidden: counterOnlyOn.
 // Returns words for the log.
 async function saveSides(slots, swaps, hidden) {
-  await loadCatalog();
+  await readyCatalog();
   const itemId = catalog.itemIds.get(cfg.sideItem.trim().toLowerCase());
   if (!itemId) throw Object.assign(new Error(`${cfg.sideItem} isn't in Square.`), { plain: true });
   const lists = await modifierListsByName();
@@ -191,7 +195,7 @@ function specialSideOptions(day, date) {
 // (hidden) is left out online here too. Returns words for the log, or null
 // when the item isn't in Square.
 async function saveSpecialSide(options, hidden) {
-  await loadCatalog();
+  await readyCatalog();
   const itemId = catalog.itemIds.get(cfg.specialSideItem.trim().toLowerCase());
   if (!itemId) return null;
   const name = cfg.specialSideList;
@@ -243,7 +247,7 @@ function modifierOptions(date, day) {
 async function saveOptionList(name, key, options) {
   let list = (await modifierListsByName()).get(name.trim().toLowerCase()) || null;
   if (!list && !options.length) return null;
-  await loadCatalog();
+  await readyCatalog();
   const itemId = catalog.itemIds.get(cfg.sideItem.trim().toLowerCase());
   if (!itemId) return null;
   const item = await readObject(itemId);
@@ -281,7 +285,7 @@ async function saveOptionList(name, key, options) {
 async function saveExtraLists(names) {
   const managed = [...new Set([...plan.listsUsed, ...cfg.sandwichLists, ...names])];
   if (!managed.length) return null;
-  await loadCatalog();
+  await readyCatalog();
   const itemId = catalog.itemIds.get(cfg.sideItem.trim().toLowerCase());
   if (!itemId) return null;
   const lists = await modifierListsByName();
@@ -308,13 +312,16 @@ async function saveExtraLists(names) {
   return `${names.length ? names.join(", ") : "no extra lists"} on ${cfg.sideItem}`;
 }
 
-// The special's own sides on `day`, for the hot sandwiches' list: each side
-// and each half of an "or" side ("Mac & Cheese", "Green Beans", "Corn").
-function hotSideWords(day) {
+// The day's sides for the hot sandwiches' list: each of the special's own
+// sides and each half of an "or" side ("Mac & Cheese", "Green Beans",
+// "Corn"), then the day's extra sides, the website's and those typed in
+// Specials (Mitch 2026-12-09: the extras typed on the board that morning
+// weren't offered).
+function hotSideWords(day, date) {
   const out = [];
-  for (const slot of sideSlots(day)) {
-    for (const w of [slot.pick, ...slot.also]) if (w && !out.some((x) => x.toLowerCase() === w.toLowerCase())) out.push(w);
-  }
+  const add = (w) => { if (w && !out.some((x) => x.toLowerCase() === w.toLowerCase())) out.push(w); };
+  for (const slot of sideSlots(day)) [slot.pick, ...slot.also].forEach(add);
+  if (date) extrasOn(date).forEach(add);
   return out;
 }
 
@@ -356,7 +363,7 @@ async function applySides(today, day) {
   const mods = cfg.modifiersList ? modifierOptions(today, day) : [];
   const extra = listsFor(today, day).lists;
   const hidden = counterOnlyOn(today);
-  const hot = cfg.hotSideList ? hotSideWords(day) : [];
+  const hot = cfg.hotSideList ? hotSideWords(day, today) : [];
   // `v`: bumped when the way the lists are written changes, so today's are
   // rewritten after an update (2: required, 2026-10-13; 3: the Special Side
   // too, 2026-10-15; 4: Leave Off, 2026-10-18; 5: the pick marked on the
@@ -367,8 +374,9 @@ async function applySides(today, day) {
   // extra sides on the Special Side, no lists by a sandwich's name, 2026-10-29;
   // 11: Specials Modifiers at the top, 2026-11-03; 12: the plate's other
   // sides on each list, 2026-11-12; 13: the special's sides on the hot
-  // sandwiches' list, 2026-12-02).
-  const sig = JSON.stringify({ v: 13, slots, swaps, special, mods, extra, hot, hidden: [...hidden] });
+  // sandwiches' list, 2026-12-02; 14: the day's extra sides there too,
+  // 2026-12-09).
+  const sig = JSON.stringify({ v: 14, slots, swaps, special, mods, extra, hot, hidden: [...hidden] });
   const last = plan.sidesApplied[today];
   if (last && last.sig === sig && (last.at || Date.now() - Date.parse(last.failedAt) < RETRY_MINUTES * 6e4)) return last;
   if (!slots.length && !mods.length && !extra.length && !special.length && !Object.values(plan.sidesApplied).some((a) => a.at)) return null;
@@ -380,6 +388,8 @@ async function applySides(today, day) {
       await saveExtraLists(extra),
       cfg.hotSideList ? await saveHotSides(hot, hidden) : null].filter(Boolean).join("; ");
     plan.sidesApplied[today] = { sig, at: new Date().toISOString() };
+    // The new options' ids, so the tickets know them as sides at once.
+    loadCatalog().catch(() => {});
     console.log(done.length
       ? `Today's sides put on ${cfg.sideItem} in Square (${new Date().toLocaleTimeString()}): ${done.join("; ")}${side ? `; ${side}` : ""}${hidden.size ? `; not online: ${counterOnlyFor(today).join(", ")}` : ""}.`
       : `No sides today: ${cfg.sideItem}'s side lists are off${side ? `, ${side}` : ""} (${new Date().toLocaleTimeString()}).`);

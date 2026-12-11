@@ -5,7 +5,7 @@
 const path = require("path");
 const { DIR, cfg } = require("../config");
 const { cleanText } = require("../util");
-const { catalog, loadCatalog, readItem, writeItem } = require("../catalog");
+const { catalog, readyCatalog, readItem, writeItem } = require("../catalog");
 const { plan, savePlan, siteFieldFor, RETRY_MINUTES } = require("./plan");
 const { sideSlots, counterOnlyOn } = require("./sides");
 
@@ -64,7 +64,7 @@ async function applyDescriptions(today, day) {
   const last = plan.descApplied[today];
   if (last && last.sig === sig && (last.at || Date.now() - Date.parse(last.failedAt) < RETRY_MINUTES * 6e4)) return last;
   try {
-    await loadCatalog();
+    await readyCatalog();
     const done = [];
     for (const name of names) {
       const id = catalog.itemIds.get(name.trim().toLowerCase());

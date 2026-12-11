@@ -17,6 +17,18 @@ function applyToday() {
   return applying;
 }
 
+// After a save of today on the front page: every part of today checked
+// against Square again, not only the parts whose words changed (Mitch
+// 2026-12-10: a photo picked again after a morning that only looked done
+// matched what the board had noted, so it never went in). Each part still
+// writes only what differs from Square.
+async function recheckToday() {
+  if (applying) await applying.catch(() => {});
+  const today = localDate();
+  for (const key of ["applied", "sidesApplied", "descApplied", "photoApplied"]) if (plan[key]) delete plan[key][today];
+  return applyToday();
+}
+
 async function applyTodayOnce() {
   const today = localDate();
   // A closed day (Mitch 2026-11-18) is put into Square as a day with nothing
@@ -66,4 +78,4 @@ async function applySpecials(today, day) {
   return plan.applied[today];
 }
 
-module.exports = { applyToday };
+module.exports = { applyToday, recheckToday };

@@ -67,7 +67,7 @@
 
 const http = require("http");
 const { MOCK, MUTE, cfg } = require("./lib/config");
-const { CATALOG_MINUTES, loadCatalog } = require("./lib/catalog");
+const { CATALOG_MINUTES, catalog, loadCatalog } = require("./lib/catalog");
 const { poll } = require("./lib/orders");
 const { syncSquare } = require("./lib/square-status");
 const { SITE_MINUTES, pullSite, plan } = require("./lib/specials/plan");
@@ -122,7 +122,7 @@ function start() {
     // The start log: how long the item list and the first orders took, then
     // the log goes to the GitHub backup, so a slow update can be read there.
     loadCatalog().finally(() => {
-      startlog.note("Square item list loaded");
+      startlog.note(catalog.loadedAt ? "Square item list loaded" : `Square item list not read: ${catalog.error}`);
       poll().then(() => {
         startlog.note(live.lastOkAt ? "first orders from Square: the board is ready" : `first check with Square failed: ${live.lastError}`);
         pushOffsite();

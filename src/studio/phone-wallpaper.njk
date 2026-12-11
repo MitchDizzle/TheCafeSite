@@ -1,0 +1,31 @@
+---
+layout: layouts/piece.njk
+title: "The Café — Phone Wallpaper (1290 × 2796)"
+canvasW: "1290px"
+canvasH: "2796px"
+pageCss: "/assets/css/studio/phone-wallpaper.css"
+
+tags: studio
+studioTitle: "Phone Wallpaper, with our number"
+studioCategory: "Phone"
+studioSize: "1290 × 2796 px · iPhone and Android, lock and home screen"
+studioNote: "The cafe's number big in the middle, so it's there whenever the phone is picked up (Mitch 2026-12-08). Save the PNG on the phone, then iPhone: Settings → Wallpaper → Add New → Photos, pick it, Add, Set as Wallpaper Pair; Android: long-press the home screen → Wallpaper → My photos → Home and lock screen. The top third is left empty for the clock, the bottom for the lock screen's buttons; on the home screen keep the middle row of icons clear, or the number is under them."
+studioW: 1290
+studioH: 2796
+studioOrder: 10
+---
+<div class="canvas wall">
+
+    <div class="wall-content">
+        <div class="wordmark wordmark--light wordmark--hero wall-wordmark">
+            {% inlineSvg "/assets/thecafe.svg", "", site.name %}
+        </div>
+        <div class="wall-filigree">
+            {% include "partials/studio/filigree.njk" %}
+        </div>
+        <p class="p-eyebrow wall-eyebrow">Call The Café</p>
+        <p class="wall-phone">{{ site.phone }}</p>
+        <p class="wall-web">{{ site.social.website }}</p>
+    </div>
+
+</div>

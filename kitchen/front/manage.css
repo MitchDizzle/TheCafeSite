@@ -7,7 +7,7 @@
 .scrim { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 1rem; background: rgba(10, 25, 30, 0.6); }
 .scrim[hidden] { display: none; }
 .dialog {
-  width: min(38rem, 100%);
+  width: min(50rem, 100%); /* 38rem until Mitch 2026-12-09: a bit wider */
   max-height: min(46rem, 92vh);
   display: flex;
   flex-direction: column;
@@ -59,12 +59,16 @@
 .m-lock .check { align-items: center; margin-top: 0.3rem; color: var(--muted); }
 .m-lock .check input { width: 1.2rem; height: 1.2rem; margin: 0; }
 
-/* The menu: the four everyday jobs as tiles, two across even on a phone,
-   then Numbers and Tools folded (front.html, showMenu). */
+/* The menu: the everyday jobs as tiles, three across (Mitch 2026-12-09),
+   two on a phone, then Numbers and Tools folded, their rows three across
+   too (front.html, showMenu). */
 .m-menu { display: grid; gap: 0.7rem; }
-.m-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
-/* An odd one out (Signs, the fifth) takes the whole row. */
-.m-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.m-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+@media (max-width: 40rem) {
+  .m-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* An odd one out takes the whole row. */
+  .m-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
 .m-tile {
   display: grid;
   align-content: start;
@@ -97,7 +101,8 @@
 .m-sec > summary b { display: block; font-size: 1.12rem; }
 .m-sec > summary small { display: block; color: var(--muted); font-size: 0.9rem; margin-top: 0.05rem; }
 .m-sec[open] > summary small { display: none; }
-.m-sec-rows { display: grid; gap: 0.45rem; padding: 0 0.6rem 0.6rem; }
+.m-sec-rows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.45rem; padding: 0 0.6rem 0.6rem; }
+@media (max-width: 40rem) { .m-sec-rows { grid-template-columns: minmax(0, 1fr); } }
 .m-sec .m-row { padding: 0.7rem 0.85rem; background: #FBFAF7; }
 .m-row {
   display: flex;
@@ -440,3 +445,27 @@
 .m-shares { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin: 0.3rem 0; }
 .m-share { display: inline-flex; align-items: center; gap: 0.35rem; }
 .m-share input { width: 2.6rem; padding: 0.2rem 0.3rem; text-align: center; font-size: 1rem; }
+
+/* Settings (front.html): this device's look. */
+.s-group { margin: 0 0 1rem; padding: 0.4rem 0.8rem 0.6rem; border: 1px solid var(--line); border-radius: 0.55rem; }
+.s-group legend { padding: 0 0.3rem; font-weight: 800; font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.dialog .s-opt { align-items: center; gap: 0.7rem; padding: 0.45rem 0; font-size: 1.05rem; }
+.dialog .s-opt input { width: 1.3rem; height: 1.3rem; margin: 0; flex: none; accent-color: var(--teal); }
+.s-opt small { display: block; color: var(--muted); font-size: 0.9rem; }
+
+/* Paid invoice (front/invoice.js). */
+.inv-list { display: grid; gap: 0.45rem; margin-bottom: 0.6rem; }
+.inv-sale { margin-bottom: 0.4rem; display: grid; gap: 0.15rem; padding: 0.7rem 0.9rem; border: 1px solid var(--line); border-radius: 0.55rem; background: var(--hover); }
+.inv-sale b { font-size: 1.2rem; }
+.inv-sale span { color: var(--muted); font-size: 0.95rem; }
+.inv-form { display: grid; gap: 0.6rem; }
+.inv-form .m-field input, .inv-form .m-field textarea { width: 100%; box-sizing: border-box; }
+.inv-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.inv-line { display: grid; grid-template-columns: minmax(0, 1fr) 5rem 7rem; gap: 0.5rem; align-items: start; padding-bottom: 0.5rem; border-bottom: 1px solid var(--line); }
+.inv-add { justify-self: start; font: inherit; font-size: 0.9rem; font-weight: 700; padding: 0.3rem 0.75rem; border: 1.5px solid var(--action); border-radius: 999px; background: transparent; color: var(--action-dark); cursor: pointer; }
+.r-table-wrap .m-mini, .m-note .m-mini { font: inherit; font-size: 0.85rem; font-weight: 700; padding: 0.15rem 0.6rem; margin-left: 0.3rem; border: 1.5px solid var(--action); border-radius: 999px; background: transparent; color: var(--action-dark); cursor: pointer; }
+@media (max-width: 40rem) {
+  .inv-two { grid-template-columns: minmax(0, 1fr); }
+  .inv-line { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .inv-line .m-field:first-child { grid-column: 1 / -1; }
+}

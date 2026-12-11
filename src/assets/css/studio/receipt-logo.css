@@ -3,7 +3,8 @@
    Pieces: src/studio/receipt-logo-full.njk (1280 × 648),
            receipt-logo-small.njk (400 × 400),
            receipt-logo-print.njk (400 × 200, black and white;
-           drawn at 800 × 400).
+           drawn at 800 × 400),
+           pos-background.njk (2328 × 1144, the checkout screen).
    ============================================================ */
 
 .rlogo {
@@ -13,7 +14,8 @@
 
 /* Digital: the site hero's teal ground, cream wordmark. */
 .rlogo--full,
-.rlogo--small {
+.rlogo--small,
+.rlogo--pos {
     background: linear-gradient(135deg, var(--teal-dark) 0%, var(--teal) 55%, #3C7183 100%);
 }
 
@@ -23,6 +25,30 @@
 
 .rlogo--small .rlogo-mark {
     --mark-w: 660px;
+}
+
+/* Checkout screen: everything inside the middle 1818px, which Square
+   doesn't crop on any screen. */
+.rlogo-stack {
+    display: grid;
+    justify-items: center;
+    gap: 56px;
+    max-width: 1818px;
+}
+
+.rlogo--pos .rlogo-mark {
+    --mark-w: 1300px;
+}
+
+.rlogo-eyebrow {
+    margin: 0;
+    font-family: 'Lato', sans-serif;
+    font-weight: 300;
+    font-size: 52px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--cream);
+    opacity: 0.8;
 }
 
 /* Printed: black on solid white, every pixel one or the other. */

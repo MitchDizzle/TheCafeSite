@@ -85,6 +85,9 @@
 
 .menu-order {
     margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
 }
 
 .diet-filter {

@@ -89,7 +89,7 @@ function mockOrders() {
       ticket_name: "Bob",
       fulfillments: [{ type: "PICKUP", state: "COMPLETED", pickup_details: { schedule_type: "ASAP" } }],
       line_items: [
-        li(2, "Cheeseburger", { variation_name: "Chicken", modifiers: [{ name: "Add bacon" }, { name: "No onion" }, { name: "Ketchup packet", quantity: "2" }] }),
+        li(2, "Cheeseburger", { variation_name: "Chicken", modifiers: [{ name: "Add bacon" }, { name: "Cucumber Salad", catalog_object_id: "MOD-Hot-2" }, { name: "No onion" }, { name: "Ketchup packet", quantity: "2" }] }),
         li(1, "Cordon Bleu Sandwich", { variation_name: "Beef" }),
       ],
     },
@@ -365,7 +365,7 @@ function mockCatalog() {
     out.push(mockItems.get(item.id));
   }
   // Items made from the front since (a new dessert).
-  for (const o of mockItems.values()) if (o.type === "ITEM" && !out.some((x) => x.id === o.id)) out.push(o);
+  for (const o of mockItems.values()) if ((o.type === "ITEM" || o.type === "MODIFIER_LIST") && !out.some((x) => x.id === o.id)) out.push(o);
   return out;
 }
 

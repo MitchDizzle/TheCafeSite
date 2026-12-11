@@ -97,11 +97,13 @@ module.exports = function (eleventyConfig) {
   // The newest week of specials.json's `days`, for the printed and posted
   // pieces: `specials.days | latestWeek`. See _lib/specials-caption.js.
   // A Deli Salads row's choices as the specials offer them: without the ones
-  // in its notOnSpecials (Deli Salad of the Day, Mitch 2026-11-30).
+  // in its notOnSpecials (none now; Deli Salad of the Day 2026-11-30 to 2026-12-09).
   eleventyConfig.addFilter("specialSwaps", (row) => {
     if (!row || !Array.isArray(row.choices)) return [];
     const skip = new Set((row.notOnSpecials || []).map((c) => String(c).toLowerCase()));
-    return row.choices.filter((c) => !skip.has(String(c).toLowerCase()));
+    // alsoOnSpecials: sides sold on their own rows that are swaps too
+    // (Fruit Side and Chips, Mitch 2026-12-10).
+    return [...row.choices, ...(row.alsoOnSpecials || [])].filter((c) => !skip.has(String(c).toLowerCase()));
   });
   eleventyConfig.addFilter("latestWeek", require("./src/_lib/specials-caption.js").latestWeek);
   // "with your choice of side" / "with A and B": see specialSides there.
@@ -125,6 +127,8 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter("weeklyFeed", require("./src/_lib/weekly-feed.js").weeklyFeed);
   // The weekly post's look for the week holding a date (src/_data/postThemes.json).
   eleventyConfig.addFilter("postTheme", require("./src/_lib/post-theme.js").postTheme);
+  // A day's own drawings and note on the weekly post (postThemes.json `days`).
+  eleventyConfig.addFilter("dayDecor", require("./src/_lib/post-theme.js").dayDecor);
   eleventyConfig.addFilter("cateringGuide",require("./src/_lib/catering.js").cateringGuide);
 
   // Narrow a list to the items whose `key` equals `value`.

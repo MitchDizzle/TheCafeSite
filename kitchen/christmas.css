@@ -1,0 +1,88 @@
+/* A little Christmas on the kitchen board and the front page (Mitch
+   2026-12-08). Which days, and how it stays out of the way: christmas.js.
+   Drawn like the website's lights (src/assets/css/christmas.css), smaller,
+   and still: each bulb keeps its colour, only the glow breathes slowly. */
+
+.xk-lights, .xk-snow { display: none; }
+.is-xmas .xk-lights, .is-xmas .xk-snow { display: block; }
+
+/* Along the bottom of a top bar, inside it: the bar is given the room
+   (each page's .is-xmas .bar), so the lights never sit on anything. */
+.xk-lights {
+  --gap: 2.2rem;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.15rem;
+  overflow: hidden;
+  pointer-events: none;
+}
+.xk-string {
+  display: flex;
+  height: 100%;
+  /* The wire: one shallow scallop per bulb. */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='8'%3E%3Cpath d='M0 2 Q20 7 40 2' fill='none' stroke='%230A1A20' stroke-opacity='.7' stroke-width='1.6'/%3E%3C/svg%3E") repeat-x 0 0 / var(--gap) 0.35rem;
+}
+.xk-bulb {
+  position: relative;
+  flex: 0 0 var(--gap);
+  display: flex;
+  justify-content: center;
+  padding-top: 0.12rem;
+}
+.xk-bulb svg {
+  position: relative;
+  width: 0.5rem;
+  height: 0.8rem;
+  transform: rotate(var(--tilt));
+  transform-origin: 50% 0;
+}
+.xk-glow {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 1.3rem;
+  height: 1.3rem;
+  margin-left: -0.65rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, currentColor 0%, transparent 68%);
+  opacity: 0.3;
+  animation: xk-glow 4.5s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.35s);
+}
+@keyframes xk-glow { 50% { opacity: 0.6; } }
+
+/* Snow: a few flakes behind everything, only where the page shows the
+   layer (the kitchen board while it's empty). */
+.xk-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.xk-flake {
+  position: absolute;
+  top: -1rem;
+  width: var(--s);
+  height: var(--s);
+  opacity: var(--o);
+  animation: xk-fall var(--fall) linear infinite;
+  animation-delay: var(--delay);
+}
+.xk-flake::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FAF7F2 0%, rgba(250, 247, 242, 0.6) 45%, transparent 72%);
+  animation: xk-sway var(--sway) ease-in-out infinite alternate;
+}
+@keyframes xk-fall { to { transform: translateY(calc(100vh + 2rem)); } }
+@keyframes xk-sway { from { translate: -0.7rem 0; } to { translate: 0.7rem 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .xk-glow { animation: none; opacity: 0.45; }
+  .xk-snow { display: none !important; }
+}

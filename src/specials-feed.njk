@@ -6,7 +6,8 @@
 # special (a day may carry its own); the kitchen PC puts it into Square.
 # `swapSides` is the Deli Salads row's `choices` in menu.json: the sides
 # that can be picked on a choice-of-side day or swapped in on any special.
-# The kitchen PC lists them under Side 1 / Side 2 on Lunch Special in Square.
+# The kitchen PC lists them under Side 1 / Side 2 on Lunch Special in Square,
+# a side in `swapKinds` (Chips) by its kinds there instead.
 # `soupSide` (the file's own flag) adds a cup of the day's soup to those
 # lists, and a day's `extraSides` adds to them for that day only. A day's
 # `leaveOff` ("Bacon") and `modifiers` ("Add Mayo", "Extra Cheese +$1") become
@@ -20,4 +21,4 @@ eleventyExcludeFromCollections: true
 ---
 {%- set sidesCat = (menu.categories | where("id", "sides"))[0] %}
 {%- set deli = (sidesCat.items | selectattr("choices") | first) if sidesCat else null %}
-{{ { days: specials.days, swapSides: (deli | specialSwaps) if deli else [], includesDrink: specials.includesDrink === true, soupSide: specials.soupSide === true, price: specials.price } | dump(2) | safe }}
+{{ { days: specials.days, swapSides: (deli | specialSwaps) if deli else [], swapKinds: (deli.squareKinds or {}) if deli else {}, includesDrink: specials.includesDrink === true, soupSide: specials.soupSide === true, price: specials.price } | dump(2) | safe }}

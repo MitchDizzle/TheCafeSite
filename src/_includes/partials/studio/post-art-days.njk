@@ -1,0 +1,116 @@
+{#- A day's own drawing on the weekly post (postThemes.json `days`, Mitch
+    2026-12-10), as SVG symbols inside post-theme-defs.njk's <defs>, after
+    the Christmas and seasonal drawings, whose gradients they borrow. Each is
+    a round badge with its own dark ground and a ring, so it reads on the
+    cream body and on a food photo alike. viewBox -50 -50 100 100. -#}
+
+<clipPath id="pd-day-clip"><circle r="46"/></clipPath>
+<radialGradient id="pd-day-night" cx=".5" cy=".38" r=".7">
+    <stop offset="0" stop-color="#2A5566"/>
+    <stop offset=".6" stop-color="#16323C"/>
+    <stop offset="1" stop-color="#0B1820"/>
+</radialGradient>
+<radialGradient id="pd-day-pine" cx=".5" cy=".38" r=".7">
+    <stop offset="0" stop-color="#2F7A4E"/>
+    <stop offset=".6" stop-color="#1D4635"/>
+    <stop offset="1" stop-color="#0F2519"/>
+</radialGradient>
+<linearGradient id="pd-day-silver" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FFFFFF"/>
+    <stop offset=".5" stop-color="#C9D3D6"/>
+    <stop offset="1" stop-color="#7E8E94"/>
+</linearGradient>
+<radialGradient id="pd-day-moonface" cx=".4" cy=".36" r=".7">
+    <stop offset="0" stop-color="#FFFDF4"/>
+    <stop offset=".6" stop-color="#F1EAD6"/>
+    <stop offset="1" stop-color="#C9BFA6"/>
+</radialGradient>
+<radialGradient id="pd-day-moonglow">
+    <stop offset=".45" stop-color="#FFF8E0" stop-opacity=".55"/>
+    <stop offset="1" stop-color="#FFF8E0" stop-opacity="0"/>
+</radialGradient>
+
+{#- A few small stars on a night ground. [x, y, size, opacity] -#}
+{%- macro twinkles(list) %}
+{%- for s in list %}
+<use href="#pd-star" x="{{ s[0] - s[2] / 2 }}" y="{{ s[1] - s[2] / 2 }}" width="{{ s[2] }}" height="{{ s[2] }}" color="#FAF7F2" opacity="{{ s[3] }}"/>
+{%- endfor %}
+{%- endmacro %}
+
+{#- The full moon (the Cold Moon, December's): night sky, a soft halo, the
+    moon with its grey seas, a silver ring. -#}
+<symbol id="pd-day-moon" viewBox="-50 -50 100 100">
+    <g clip-path="url(#pd-day-clip)">
+        <circle r="46" fill="url(#pd-day-night)"/>
+        {{ twinkles([[-30,-18,9,0.8],[-20,26,6,0.6],[28,-30,7,0.7],[33,20,9,0.8],[-6,-36,5,0.5],[14,34,5,0.5]]) }}
+        <circle cx="0" cy="-2" r="34" fill="url(#pd-day-moonglow)"/>
+        <circle cx="0" cy="-2" r="21" fill="url(#pd-day-moonface)"/>
+        <g fill="#A79E88" opacity=".45">
+            <ellipse cx="-7" cy="-9" rx="7" ry="5" transform="rotate(-20 -7 -9)"/>
+            <ellipse cx="6" cy="-4" rx="5" ry="6.5"/>
+            <ellipse cx="-3" cy="7" rx="6" ry="4" transform="rotate(15 -3 7)"/>
+            <circle cx="9" cy="10" r="2.6"/>
+            <circle cx="-12" cy="2" r="2"/>
+        </g>
+        <path d="M-12 -17 A21 21 0 0 1 14 -16" fill="none" stroke="#FFFFFF" stroke-width="1.6" opacity=".55" transform="translate(0 -2)"/>
+    </g>
+    <circle r="46" fill="none" stroke="url(#pd-day-silver)" stroke-width="3.5"/>
+</symbol>
+
+{#- Christmas Eve: the one bright star over a snowy hill at night, a gold ring. -#}
+<symbol id="pd-day-star" viewBox="-50 -50 100 100">
+    <g clip-path="url(#pd-day-clip)">
+        <circle r="46" fill="url(#pd-day-night)"/>
+        {{ twinkles([[-30,-22,7,0.7],[-34,6,5,0.5],[30,-26,6,0.6],[34,2,8,0.7],[-14,-36,5,0.5],[18,-8,4,0.5]]) }}
+        <use href="#pd-topstar" x="-36" y="-48" width="72" height="72"/>
+        <path d="M-50 30 Q-18 14 12 24 Q32 30 50 20 V50 H-50Z" fill="#E7EEF0"/>
+        <path d="M-50 38 Q-10 26 22 34 Q38 38 50 32 V50 H-50Z" fill="#FAF7F2"/>
+    </g>
+    <circle r="46" fill="none" stroke="url(#pd-gold)" stroke-width="3.5"/>
+</symbol>
+
+{#- Christmas Day: a wrapped present on evergreen, snow falling, a gold ring. -#}
+<symbol id="pd-day-present" viewBox="-50 -50 100 100">
+    <g clip-path="url(#pd-day-clip)">
+        <circle r="46" fill="url(#pd-day-pine)"/>
+        {%- for f in [[-32,-20,10,0.55],[30,-24,12,0.6],[-34,16,8,0.45],[34,14,9,0.5],[-14,-36,7,0.4],[16,-38,6,0.4]] %}
+        <use href="#pd-flake" x="{{ f[0] - f[2] / 2 }}" y="{{ f[1] - f[2] / 2 }}" width="{{ f[2] }}" height="{{ f[2] }}" opacity="{{ f[3] }}"/>
+        {%- endfor %}
+        <ellipse cx="0" cy="31" rx="30" ry="4" fill="#06120C" opacity=".4"/>
+        <g filter="url(#pd-shadow)">
+            <rect x="-23" y="-6" width="46" height="36" rx="2" fill="url(#pd-ball-r)"/>
+            <rect x="-26" y="-14" width="52" height="11" rx="2" fill="url(#pd-ball-r)"/>
+            <rect x="-26" y="-3" width="52" height="2.5" fill="#000" opacity=".2"/>
+            <rect x="-4" y="-14" width="8" height="44" fill="url(#pd-ball-y)"/>
+            <rect x="-23" y="9" width="46" height="7" fill="url(#pd-ball-y)"/>
+            <g transform="translate(0 -14)">
+                <path d="M0 0 C-8 -16 -24 -14 -19 -3 C-15 4 -5 1 0 0Z M0 0 C8 -16 24 -14 19 -3 C15 4 5 1 0 0Z" fill="url(#pd-ball-y)"/>
+                <path d="M0 0 L-8 12 M0 0 L8 12" stroke="url(#pd-ball-y)" stroke-width="4" stroke-linecap="round"/>
+                <circle r="4" fill="url(#pd-ball-y)"/>
+            </g>
+        </g>
+    </g>
+    <circle r="46" fill="none" stroke="url(#pd-gold)" stroke-width="3.5"/>
+</symbol>
+
+{#- Holly: the top band's sprig, on evergreen. -#}
+<symbol id="pd-day-holly" viewBox="-50 -50 100 100">
+    <g clip-path="url(#pd-day-clip)">
+        <circle r="46" fill="url(#pd-day-pine)"/>
+        <use href="#pd-holly" x="-38" y="-27" width="76" height="54"/>
+    </g>
+    <circle r="46" fill="none" stroke="url(#pd-gold)" stroke-width="3.5"/>
+</symbol>
+
+{#- A heart (Valentine's), on a deep wine ground. -#}
+<radialGradient id="pd-day-wine" cx=".5" cy=".38" r=".7">
+    <stop offset="0" stop-color="#7A2A33"/>
+    <stop offset="1" stop-color="#3A1218"/>
+</radialGradient>
+<symbol id="pd-day-heart" viewBox="-50 -50 100 100">
+    <g clip-path="url(#pd-day-clip)">
+        <circle r="46" fill="url(#pd-day-wine)"/>
+        <use href="#pd-heart-pink" x="-28" y="-24" width="56" height="52"/>
+    </g>
+    <circle r="46" fill="none" stroke="url(#pd-gold)" stroke-width="3.5"/>
+</symbol>

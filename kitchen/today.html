@@ -165,6 +165,7 @@
         <div class="sub" id="hero-sub"></div>
         <span class="delta" id="hero-delta"></span>
         <div class="muted small" id="later" hidden></div>
+        <div class="muted small" id="big" hidden></div>
       </section>
       <div class="tiles" id="tiles"></div>
 
@@ -279,6 +280,10 @@
     $("hero-sub").textContent = `${n.orders} order${n.orders === 1 ? "" : "s"} · ${money(n.avgTicket)} average ticket · ${money(t.tips)} card tips · ${v.cashTips != null ? `${money(v.cashTips)} cash tips (${money(t.tips + v.cashTips)} in all)` : "cash tips not entered yet"}`;
     $("later").hidden = !v.later;
     if (v.later) $("later").textContent = `+ ${v.later.orders} pickup${v.later.orders === 1 ? "" : "s"} due later today (${money(v.later.sales)})`;
+    // Custom amounts (catering) are left out of every number here (lib/stats.js).
+    const g = t.big;
+    $("big").hidden = !(g && g.orders);
+    if (g && g.orders) $("big").textContent = `Not counted: ${g.orders} custom amount${g.orders === 1 ? "" : "s"} (catering), ${money(g.sales)} · with ${g.orders === 1 ? "it" : "them"}, ${money(t.sales + g.sales)} today`;
     const ref = v.lastWeek ? [v.lastWeek.byNow, `last ${day} by now`] : v.usual ? [v.usual.byNow, `a usual ${day} by now`] : null;
     const d = ref ? delta(v.byNow.sales, ref[0].sales, ref[1], true) : { cls: "same", text: "Nothing to compare with yet: the history has no earlier " + day + "." };
     $("hero-delta").className = `delta ${d.cls}`;

@@ -23,7 +23,9 @@ const days = () => stats.historyDays();
 const shift = stats.shiftDate;
 const mondayOf = (date) => shift(date, -((new Date(`${date}T12:00:00`).getDay() + 6) % 7));
 const round2 = (n) => Math.round(n * 100) / 100;
-const netOf = (r) => (r.net != null ? r.net : r.sales != null ? r.sales : 0);
+// An order's sales without any custom amount (lib/stats.js saleOf): the
+// custom amounts are on their own line.
+const netOf = stats.saleOf;
 const channelOf = (r) => (r.doordash ? "doordash" : r.online ? "online" : "counter");
 const CHANNELS = [["counter", "Counter"], ["online", "Online pickup"], ["doordash", "DoorDash"]];
 // More days than this and the day-by-day table goes by week instead.
@@ -68,7 +70,7 @@ const brief = (s) => ({ orders: s.orders, sales: s.sales, avgTicket: s.avgTicket
 // `dates`: the days it covers, for the cash tips saved on them.
 function row(label, date, list, dates) {
   const s = stats.summarize(list);
-  const ch = channels(list);
+  const ch = channels(stats.regular(list));
   return { label, date, orders: s.orders, sales: s.sales, avgTicket: s.avgTicket, tips: s.tips, cashTips: cashTips.cashTipsFor(dates).amount, breakfast: s.breakfast, lunch: s.lunch,
     counter: ch[0].orders, online: ch[1].orders, doordash: ch[2].orders, avgMinutes: s.avgMinutes };
 }
@@ -96,6 +98,14 @@ function cashWords(r) {
   return `+ ${money(c.amount)} cash${n > 1 && c.days < n ? ` (${c.days} of ${n} days)` : ""} · ${money(round2(r.totals.tips + c.amount))} in all`;
 }
 
+// The custom amounts' line: "Not counted above: 1 custom amount (catering),
+// $362.25 · with it, $1,203.50 in all". "" when none.
+function bigWords(r) {
+  const g = r.big;
+  if (!g || !g.orders) return "";
+  return `Not counted above: ${plural(g.orders, "custom amount")} (catering), ${money(g.sales)} · with ${g.orders === 1 ? "it" : "them"}, ${money(round2(r.totals.sales + g.sales))} in all.`;
+}
+
 const feePercent = () => Math.max(0, Math.min(50, Number(cfg.doordashFeePercent) || 0));
 
 // The report for the days from..to (one day when they're the same): null
@@ -116,7 +126,10 @@ function buildReport(from, to, all = days()) {
     // orders; amount null when none was saved. Never in `before`: the
     // comparisons stay card tips against card tips.
     cash: cashTips.cashTipsFor(dates),
-    channels: channels(records), meals: meals(records), hours: hours(records, dates.length),
+    // Custom amounts (catering) are out of every
+    // number but tips and collected, and said on a line of their own.
+    big: s.big,
+    channels: channels(stats.regular(records)), meals: meals(stats.regular(records)), hours: hours(stats.regular(records), dates.length),
     doordash: { ...(s.handoff ? s.handoff.doordash : {}), fee: feePercent(), tax: ddTax }, online: s.handoff ? s.handoff.online : null,
     kitchen: { avgMinutes: s.avgMinutes, longestMinutes: s.longestMinutes, done: s.kitchenDone, bySize: s.bySize.filter((b) => b.orders), slowest: s.slowest },
     toGo: s.toGo, forHere: s.forHere,
@@ -269,6 +282,20 @@ function specialsHtml(r) {
   ]) + (sp.soupSides ? `<p class="small">Soup as the Lunch Special's side: ${sp.soupSides} cups in all, not counted as sold.</p>` : "");
 }
 
+// Custom amounts (Mitch 2026-12-09): catering keyed in as one is out of
+// every number above, so it doesn't skew the day, but each is listed here
+// with what was paid on its order, so the payment is never lost track of.
+function bigHtml(r) {
+  const g = r.big;
+  if (!g || !g.orders) return "";
+  const sum = (k) => round2(g.list.reduce((a, o) => a + (o[k] || 0), 0));
+  const when = (o) => (r.single ? clock(o.at) : `${tinyDate(localDate(new Date(o.at)))} ${clock(o.at)}`);
+  return `<h2>Custom amounts (catering), not in the numbers above</h2>` + table(["When", "Receipt", "On the order", "Custom amount", "Tax", "Tip", "Paid"], [
+    ...g.list.map((o) => ({ cells: [when(o), o.receipt ? `#${esc(o.receipt)}` : "–", (o.withItems ? `Custom amount, and ${esc(o.items.join(", "))} (counted above)` : "Custom amount") + (o.isPaid ? "" : " <b>(not paid yet)</b>"), money(o.net), money(o.tax), money(o.tip), money(o.paid)] })),
+    ...(g.orders > 1 ? [{ total: true, cells: [plural(g.orders, "order"), "", "", money(g.sales), money(sum("tax")), money(sum("tip")), money(sum("paid"))] }] : []),
+  ], { cls: "big-orders" }) + `<p class="small">With them, net sales ${money(round2(r.totals.sales + g.sales))} in all, as on Square's Dashboard. Their tips and what was paid are in the card tips and collected.</p>`;
+}
+
 function rowsHtml(r) {
   const t = r.totals;
   return `<h2>${r.byWeek ? "Week by week" : "Day by day"}</h2>` + table(["", "Orders", "Net sales", "Avg", "Card tips", "Cash tips", "Bkfst / lunch", "Counter", "Online", "DoorDash", "Kitchen"], [
@@ -318,6 +345,7 @@ table { width: 100%; border-collapse: collapse; margin: 0 0 4px; }
 th { padding: 2px 4px; border-bottom: 1.5px solid #1F4552; font-size: 9px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #5B6B72; text-align: right; }
 td { padding: 2px 4px; border-bottom: 1px solid #E8E2D8; text-align: right; vertical-align: top; }
 th:first-child, td:first-child, table.left td, table.left th { text-align: left; }
+.big-orders th:nth-child(-n+3), .big-orders td:nth-child(-n+3) { text-align: left; }
 table.left td:first-child { white-space: nowrap; }
 tr.total td { font-weight: 700; border-top: 1px solid #1F4552; }
 table.hours td:last-child { width: 38%; vertical-align: middle; }
@@ -383,6 +411,7 @@ function renderHtml(r, { bw = false } = {}) {
 </header>
 <div class="big">${big.map(([v, label, sub]) => `<div><b>${v}</b><span>${label}</span>${sub || ""}</div>`).join("")}</div>
 ${notes ? `<p class="usual">${notes}</p>` : ""}
+${bigHtml(r)}
 ${r.single ? "" : rowsHtml(r)}
 <div class="cols">
   <div>${channelHtml(r)}${doordashHtml(r)}${r.single ? "" : kitchenHtml(r)}</div>
@@ -455,6 +484,7 @@ ${big.map(([v, label, sub]) => `<tr><td style="padding:3px 0;width:42%;font-size
 ${rows.map((row) => `<tr>${row.map((v, i) => cell(esc(v), i > 0, i === 0)).join("")}</tr>`).join("")}
 </table>
 ${extra ? `<p style="margin:0 0 10px">${esc(extra)}</p>` : ""}
+${r.big && r.big.orders ? `<p style="margin:0 0 10px"><b>Custom amounts (catering), not in the numbers above:</b>${r.big.list.map((o) => `<br>${esc(r.single ? clock(o.at) : `${tinyDate(localDate(new Date(o.at)))} ${clock(o.at)}`)}${o.receipt ? ` #${esc(o.receipt)}` : ""}: ${money(o.net)}, ${money(o.paid)} paid${o.isPaid ? "" : " (not paid yet)"}${o.withItems ? ` · with ${esc(o.items.join(", "))}, counted above` : ""}`).join("")}<br><span style="font-size:12px;color:${muted}">With them, net sales ${money(round2(t.sales + r.big.sales))} in all, as on Square's Dashboard.</span></p>` : ""}
 <p style="margin:14px 0 0;padding-top:8px;border-top:1px solid ${line};font-size:12px;color:${muted}">${pdf
     ? "The whole report is attached as a PDF: open it and print, it fits one letter page."
     : "The whole report is attached as a page: open it in Chrome and print, it fits one letter page."} The kitchen board's own count; Square's Dashboard has the official sales.</p>
@@ -467,7 +497,7 @@ function emailText(r) {
   const { kind, when } = titleOf(r);
   return [`The Café · ${kind}, ${when}`, "",
     `Net sales ${money(t.sales)} · ${plural(t.orders, "order")} · average ${money(t.avgTicket)} · card tips ${money(t.tips)} · ${cashWords(r)}`,
-    b ? `${b.label[0].toUpperCase() + b.label.slice(1)}: ${money(b.sales)}, ${plural(b.orders, "order")}` : "", "",
+    b ? `${b.label[0].toUpperCase() + b.label.slice(1)}: ${money(b.sales)}, ${plural(b.orders, "order")}` : "", bigWords(r), "",
     ...r.channels.map((c) => `${c.name}: ${c.orders} orders, ${money(c.net)} (${c.share}%)`),
     ...r.meals.map((m) => `${m.meal === "breakfast" ? "Breakfast" : "Lunch"}: ${m.orders} orders, ${money(m.net)}`), "",
     "The whole report is attached, to print."].filter((l, i, a) => l !== "" || a[i - 1] !== "").join("\n");

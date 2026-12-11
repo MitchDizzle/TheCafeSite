@@ -43,6 +43,7 @@ function dayRecords() {
     const food = (o.line_items || []).filter((li) => !NOT_FOOD.has(li.item_type));
     const net = netSales(o);
     if (!food.length && !net) continue;
+    const custom = customSales(o);
     const online = isOnline(o, f);
     const t = tickets.get(o.id);
     // Time in the kitchen: from when it went on the kitchen board to Done,
@@ -84,6 +85,8 @@ function dayRecords() {
       // What the customer paid, tax and tip in, and Square's Net sales.
       sales: o.total_money && o.total_money.amount != null ? o.total_money.amount / 100 : null,
       net,
+      // The part of net that was a custom amount (keyed in, no item).
+      custom,
       tip: tipOf(o),
       // The sales tax on it: 0 on a sale rung with the tax taken off (a
       // veteran's exemption, Manage -> Tax exempt, lib/tax-exempt.js).
@@ -127,6 +130,15 @@ function netSales(o) {
   return Math.round(cents) / 100;
 }
 
+// The custom amounts on an order (Mitch 2026-12-09: catering is often
+// rung as one), after discounts: a payment, not a plate.
+function customSales(o) {
+  const cents = (o.line_items || [])
+    .filter((li) => li.item_type === "CUSTOM_AMOUNT")
+    .reduce((a, li) => a + ((li.gross_sales_money && li.gross_sales_money.amount) || 0) - ((li.total_discount_money && li.total_discount_money.amount) || 0), 0);
+  return Math.round(cents) / 100;
+}
+
 const tipOf = (o) => ((o.total_tip_money && o.total_tip_money.amount) || 0) / 100;
 const taxOf = (o) => (o.total_money ? ((o.total_tax_money && o.total_tax_money.amount) || 0) / 100 : null);
 
@@ -154,9 +166,27 @@ const orderBrief = (r) => ({
   items: r.items.map((i) => `${i.qty > 1 ? `${i.qty} ` : ""}${i.name}${i.variation ? ` (${i.variation})` : ""}`),
 });
 
+// Custom amounts (Mitch 2026-12-09: catering keyed in as a custom amount
+// skewed the front's numbers; a big order of real items, over the phone or
+// not, counts like any other). A custom amount is left out of the sales and
+// average ticket, and an order that's nothing but one is left out of every
+// number below (orders, breakfast / lunch, counter / online, the kitchen's
+// times); each is counted on its own in `big`. Card tips and "collected"
+// keep them: that money still came in. Square's total is sales + big.sales.
+// A day saved before the board kept `custom` reads an order with no items
+// as all custom amount (fillNet fills the rest in from Square).
+const customOf = (r) => (r.custom != null ? r.custom : !(r.items || []).length ? netOf(r) : 0);
+const isCustom = (r) => customOf(r) > 0;
+const customOnly = (r) => isCustom(r) && !(r.items || []).length;
+const regular = (records) => records.filter((r) => !customOnly(r));
+// An order's sales without its custom amount.
+const saleOf = (r) => Math.round((netOf(r) - customOf(r)) * 100) / 100;
+
 // The numbers for a list of records: one day's (the front's Today) or any
 // range's (Reports). Same shape either way.
-function summarize(records) {
+function summarize(all) {
+  const records = regular(all);
+  const bigList = all.filter(isCustom);
   const out = { orders: records.length, breakfast: 0, lunch: 0, counter: 0, online: 0, toGo: 0, forHere: 0,
     kitchenDone: 0, avgMinutes: null, longestMinutes: null, sales: 0, collected: 0, tips: 0, tipped: 0, avgTicket: null, items: [], topItems: [], byHour: {} };
   const qty = new Map();
@@ -173,14 +203,18 @@ function summarize(records) {
       const n = lead.itemsOf(r);
       if (n > 0) bySize[lead.sizeOf(n)].push(r.kitchenMinutes);
     }
-    out.sales += netOf(r);
-    out.collected += r.sales || 0;
-    if (r.tip) { out.tips += r.tip; out.tipped++; }
+    out.sales += saleOf(r);
     if (r.sales != null) priced++;
     const h = new Date(r.at).getHours();
     out.byHour[h] = (out.byHour[h] || 0) + 1;
     for (const it of r.items) qty.set(it.name, (qty.get(it.name) || 0) + it.qty);
   }
+  for (const r of all) {
+    out.collected += r.sales || 0;
+    if (r.tip) { out.tips += r.tip; out.tipped++; }
+  }
+  out.big = { orders: bigList.length, sales: Math.round(bigList.reduce((a, r) => a + customOf(r), 0) * 100) / 100,
+    list: [...bigList].sort((a, b) => Date.parse(a.at) - Date.parse(b.at)).map((r) => ({ ...orderBrief(r), id: r.id || null, net: customOf(r), withItems: !customOnly(r), tax: r.tax == null ? null : r.tax, tip: r.tip || 0, paid: r.sales == null ? null : r.sales, isPaid: r.paid !== false })) };
   out.sales = Math.round(out.sales * 100) / 100;
   out.collected = Math.round(out.collected * 100) / 100;
   out.tips = Math.round(out.tips * 100) / 100;
@@ -233,8 +267,8 @@ function summarize(records) {
 // The full item list stays out: the screens poll this every few seconds
 // and show only the top five.
 function statsToday() {
-  const { items, slowest, dishes, hours, handoff, ...today } = summarize(dayRecords());
-  return today;
+  const { items, slowest, dishes, hours, handoff, big, ...today } = summarize(dayRecords());
+  return { ...today, big: { orders: big.orders, sales: big.sales } };
 }
 
 // ---------------------------------------------------------------- daily history
@@ -279,7 +313,7 @@ async function fillNet() {
   const special = (r) => (r.items || []).some((i) => /^lunch special$/i.test(i.name));
   for (const day of Object.values(history.days)) for (const r of day.orders) {
     if (r.soupSides === undefined && !special(r)) r.soupSides = 0; // nothing to look up
-    if ((r.net === undefined || r.tip === undefined || r.soupSides === undefined || r.tax === undefined) && r.id) todo.set(r.id, r);
+    if ((r.net === undefined || r.tip === undefined || r.soupSides === undefined || r.tax === undefined || r.custom === undefined) && r.id) todo.set(r.id, r);
   }
   if (!todo.size) return;
   const ids = [...todo.keys()];
@@ -287,12 +321,13 @@ async function fillNet() {
   let filled = 0;
   for (let i = 0; i < ids.length; i += 100) {
     const { orders = [] } = await square("POST", "/orders/batch-retrieve", { location_id, order_ids: ids.slice(i, i + 100) });
-    for (const o of orders) Object.assign(todo.get(o.id), { net: netSales(o), tip: tipOf(o), soupSides: soupSidesOf(o), tax: taxOf(o) }), filled++;
+    for (const o of orders) Object.assign(todo.get(o.id), { net: netSales(o), tip: tipOf(o), soupSides: soupSidesOf(o), tax: taxOf(o), custom: customSales(o) }), filled++;
   }
   for (const r of todo.values()) {
     if (r.net === undefined) Object.assign(r, { net: null, tip: null });
     if (r.soupSides === undefined) r.soupSides = null; // Square couldn't find it: not counted
     if (r.tax === undefined) r.tax = null; // not known: never flagged tax-free
+    if (r.custom === undefined) r.custom = null; // not known: customOf guesses
   }
   writeHistory();
   console.log(`Stats history: Net sales, tips, soup sides and tax filled in for ${filled} earlier order(s)`);
@@ -332,7 +367,7 @@ function historyReport(from, to, withOrders, days = history.days) {
   const dates = datesIn(from, to);
   const records = dates.flatMap((d) => days[d].orders);
   const out = { from, to, first: Object.keys(days).sort()[0] || null,
-    days: dates.map((date) => { const { slowest, dishes, hours, handoff, ...s } = summarize(days[date].orders); return { date, ...s, cashTips: cashTips.cashTipsOn(date) }; }),
+    days: dates.map((date) => { const { slowest, dishes, hours, handoff, big, ...s } = summarize(days[date].orders); return { date, ...s, big: { orders: big.orders, sales: big.sales }, cashTips: cashTips.cashTipsOn(date) }; }),
     // The tip jar (Manage -> Cash tips) over these days: { amount, days }.
     cash: cashTips.cashTipsFor(dates),
     total: summarize(records), lead: lead.leadTable(), specials: specialsSold(dates.map((date) => ({ date, orders: days[date].orders }))) };
@@ -345,7 +380,7 @@ function historyReport(from, to, withOrders, days = history.days) {
     const s = summarize(before.flatMap((d) => days[d].orders));
     out.before = { ...prev, days: before.length, orders: s.orders, sales: s.sales, tips: s.tips, avgMinutes: s.avgMinutes, avgTicket: s.avgTicket };
   }
-  if (withOrders) out.orders = dates.flatMap((date) => days[date].orders.map((r) => ({ date, ...r, meal: mealOf(r.at) })));
+  if (withOrders) out.orders = dates.flatMap((date) => days[date].orders.map((r) => ({ date, ...r, meal: mealOf(r.at), custom: customOf(r) })));
   return out;
 }
 
@@ -476,4 +511,4 @@ function todayView(now = new Date(), records = dayRecords(), days = history.days
 // The saved days themselves, for the emailed report (lib/report.js).
 const historyDays = () => history.days;
 
-module.exports = { statsToday, recordHistory, recordHistoryNow, historyReport, todayView, summarize, netSales, soupSidesOf, previousRange, specialsSold, historyDays, mealOf, shiftDate, BREAKFAST_ENDS };
+module.exports = { regular, isCustom, customOf, saleOf, statsToday, recordHistory, recordHistoryNow, historyReport, todayView, summarize, netSales, soupSidesOf, previousRange, specialsSold, historyDays, mealOf, shiftDate, BREAKFAST_ENDS };

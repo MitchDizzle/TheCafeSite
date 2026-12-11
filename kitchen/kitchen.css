@@ -77,3 +77,24 @@ body {
 .wordmark { display: block; height: 1.7rem; width: auto; overflow: visible; }
 .wordmark path { fill: var(--cream); stroke: var(--teal-dark); stroke-width: 2.1; paint-order: stroke; }
 .wordmark { filter: drop-shadow(1.2px 1.6px 0 #C0392F); }
+
+/* DoorDash, picked out at a glance (Mitch 2026-12-08): a white tag with a
+   red mark wherever an order is DoorDash's, on the board and the front.
+   Our own mark (a "D" with speed lines), not DoorDash's logo. White behind
+   it, so it never reads as the board's red for late. Drawn by each page's
+   kindHtml(); the words stay, so the tag says what it is. */
+.dd {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  padding: 0 0.45em 0 0.3em;
+  border-radius: 0.3rem;
+  background: #fff;
+  color: #C21200;
+  box-shadow: inset 0 0 0 0.1em #C21200;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+.dd svg { width: 1.2em; height: 1.2em; flex: none; }

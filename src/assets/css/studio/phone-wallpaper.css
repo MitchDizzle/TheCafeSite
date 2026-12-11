@@ -1,0 +1,69 @@
+/* ============================================================
+   Phone Wallpaper — 1290 × 2796 px (iPhone Pro Max, 9 : 19.5)
+   Piece: src/studio/phone-wallpaper.njk
+
+   The cafe's number where it's seen every time the phone is picked up.
+   A phone puts the clock over the top third of the lock screen and its
+   buttons over the bottom eighth, and an Android phone (about 9 : 20)
+   trims a little off each side, so everything sits in a centred band
+   from about 40% to 70% of the height, well inside the sides.
+   ============================================================ */
+
+.wall {
+    /* The hero's teal ground, as on the profile picture. */
+    background: linear-gradient(160deg, var(--teal-dark) 0%, var(--teal) 55%, #3C7183 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.wall-content {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 40%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    color: var(--cream);
+}
+
+.wall-wordmark {
+    --mark-w: 760px;
+}
+
+.wall-filigree {
+    width: 420px;
+    margin-top: 44px;
+    color: var(--mint);
+    opacity: 0.85;
+}
+
+.wall-eyebrow {
+    font-size: 44px;
+    opacity: 0.85;
+    margin-top: 70px;
+}
+
+/* The point of the piece: Lato Black, lining figures, as big as fits with
+   room to spare on a phone that trims the sides. */
+.wall-phone {
+    font-family: 'Lato', sans-serif;
+    font-weight: 900;
+    font-size: 150px;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    font-variant-numeric: lining-nums tabular-nums;
+    white-space: nowrap;
+    margin-top: 24px;
+}
+
+.wall-web {
+    font-family: 'Lato', sans-serif;
+    font-weight: 400;
+    font-size: 46px;
+    letter-spacing: 0.04em;
+    color: var(--mint);
+    margin-top: 40px;
+}
