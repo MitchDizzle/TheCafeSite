@@ -32,7 +32,7 @@ headExtra: '<meta name="referrer" content="no-referrer">'
     <div id="wp-actions" hidden>
       <label id="wp-photos-row" class="wp-tick" hidden><input type="checkbox" id="wp-photos" checked> Post the food photos too (the second picture)</label>
       <div class="wp-buttons">
-        <button type="button" class="wp-go" data-act="approve">Post it</button>
+        <button type="button" class="wp-go" id="wp-approve" data-act="approve">Post it</button>
         <button type="button" data-act="reject">Don't post</button>
         <button type="button" id="wp-fix-open">Fix something</button>
       </div>
@@ -40,6 +40,7 @@ headExtra: '<meta name="referrer" content="no-referrer">'
     <p id="wp-msg" class="wp-msg" role="alert"></p>
     <div id="wp-pics"></div>
     <p id="wp-caption" class="wp-caption"></p>
+    <p id="wp-copy-row" hidden><button type="button" id="wp-copy">Copy the caption</button></p>
     <form id="wp-fix" hidden>
       <h2>Fix something</h2>
       <p>Change what's wrong and press Send the fix. It goes on the website and the kitchen board, the post is remade, and a new email comes in about 15 minutes.</p>
@@ -100,7 +101,11 @@ headExtra: '<meta name="referrer" content="no-referrer">'
     }
     $("wp-body").hidden = false;
     $("wp-actions").hidden = !d.open;
-    $("wp-photos-row").hidden = !(d.open && d.images.length > 1);
+    // Posting by hand (POST_BY_HAND in Code.gs, Mitch 2026-12-11): the
+    // pictures to save and the caption to copy, and "I posted it".
+    $("wp-approve").textContent = d.byHand ? "I posted it" : "Post it";
+    $("wp-photos-row").hidden = !(d.open && d.images.length > 1 && !d.byHand);
+    $("wp-copy-row").hidden = !d.byHand;
     $("wp-check").hidden = !(d.open && d.problems.length);
     var ul = $("wp-problems"); ul.textContent = "";
     d.problems.forEach(function (p) { var li = document.createElement("li"); li.textContent = p; ul.appendChild(li); });
@@ -111,7 +116,12 @@ headExtra: '<meta name="referrer" content="no-referrer">'
       var el = document.createElement("img");
       el.src = img.png; el.alt = "Picture " + (i + 1);
       fig.appendChild(el);
-      if (i > 0) { var c = document.createElement("figcaption"); c.textContent = "Picture " + (i + 1) + ": left off if the tick above is cleared"; fig.appendChild(c); }
+      if (d.byHand) {
+        var save = document.createElement("a");
+        save.href = img.jpg || img.png; save.download = "specials-" + (i + 1) + (img.jpg ? ".jpg" : ".png");
+        save.className = "wp-save"; save.textContent = "Save picture " + (i + 1);
+        fig.appendChild(save);
+      } else if (i > 0) { var c = document.createElement("figcaption"); c.textContent = "Picture " + (i + 1) + ": left off if the tick above is cleared"; fig.appendChild(c); }
       pics.appendChild(fig);
     });
     $("wp-caption").textContent = d.caption;
@@ -168,10 +178,17 @@ headExtra: '<meta name="referrer" content="no-referrer">'
     b.addEventListener("click", function () {
       var what = b.dataset.act;
       if (what === "reject" && !confirm("Don't post this week's specials?")) return;
-      if (what === "approve" && data.problems.length && !confirm(data.problems.join("\n") + "\n\nPost it anyway?")) return;
-      busy(true, what === "approve" ? "Posting… this can take a minute." : "Saving…");
+      if (what === "approve" && data.byHand && !confirm("Is it up on Facebook?")) return;
+      if (what === "approve" && !data.byHand && data.problems.length && !confirm(data.problems.join("\n") + "\n\nPost it anyway?")) return;
+      busy(true, what === "approve" && !data.byHand ? "Posting… this can take a minute." : "Saving…");
       send({ action: what, photos: $("wp-photos").checked }).then(after, failed);
     });
+  });
+  $("wp-copy").addEventListener("click", function () {
+    var b = this;
+    var ok = function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy the caption"; }, 2000); };
+    if (navigator.clipboard) navigator.clipboard.writeText(data.caption).then(ok, function () { msg.textContent = "Couldn't copy: press and hold the caption to copy it."; });
+    else msg.textContent = "Press and hold the caption to copy it.";
   });
   $("wp-fix-open").addEventListener("click", function () {
     $("wp-fix").hidden = false;

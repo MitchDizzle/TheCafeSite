@@ -8,6 +8,8 @@ the second one (the food photos) off this week (Mitch 2026-12-05). Post it puts 
 and edits last week's post to start "Outdated. Thank You". Nobody answers:
 nothing is posted. No kitchen PC and no AI involved (Mitch 2026-12-01).
 
+**For now it is posted by hand** (Mitch 2026-12-11): Meta shows the app's posts to the public only once the business is verified, and that is on hold. So `POST_BY_HAND` is on (the default): the email attaches the pictures and has the caption, someone posts them on Facebook and Instagram from their phone and edits last week's post to start "Outdated. Thank You", then presses **I posted it** on the page (where Post it was), which tells everyone. Fix something and Don't post work as before. Once the Meta app is Live, set the Script property `POST_BY_HAND` to `no`.
+
 The only things people do:
 
 1. **Before Friday:** next week's specials go in (the kitchen board's
@@ -154,7 +156,8 @@ script), at **script.google.com**:
    | `ASK_DAY`, `ASK_TIME` | `Friday`, `14:30` | When the email goes out (24-hour time) |
    | `LATE_TIME` | `18:30` | When to say next week isn't on the website yet |
    | `POST_DAY`, `POST_TIME` | blank | Blank: posts when approved. Or e.g. `Sunday`, `14:00`: approved posts wait until then |
-   | `TEST_MODE` | `no` | `yes`: every email says TEST, Facebook gets a hidden post, Instagram is skipped |
+   | `POST_BY_HAND` | `yes` | `yes`: the email hands over the pictures and caption to post by hand, and the page says I posted it. `no`: the script posts (the Meta app must be Live) |
+| `TEST_MODE` | `no` | `yes`: every email says TEST, Facebook gets a hidden post, Instagram is skipped |
    | `TEST_APPROVERS` | blank | Who gets TEST emails, if not `APPROVERS` |
    | `CLEAN_AFTER_DAYS` | `7` | Days before the script trashes a week's emails in the cafe's Gmail. `0`: never |
    | `FEED_URL` | `https://lvcafetogo.com/studio/fb-weekly.json` | |

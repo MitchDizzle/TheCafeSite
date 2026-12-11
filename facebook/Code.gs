@@ -29,6 +29,12 @@
  *      cancelled. Nobody answers: nothing is posted.
  *   6. Nothing for next week by LATE_TIME on ASK_DAY: one email saying so.
  *
+ * POST_BY_HAND (yes unless set to no, Mitch 2026-12-11): step 3 is done by a
+ * person instead. The email attaches the pictures and has the caption to
+ * copy, and the page's Post it button is "I posted it", which only marks the
+ * week done and tells everyone. Until the Meta app is Live (business
+ * verification), its posts are hidden from the public.
+ *
  * Nothing secret is in this file. The keys live in Project Settings > Script
  * properties, never here.
  */
@@ -51,6 +57,11 @@ const settings = () => ({
   postTime: cfg("POST_TIME", ""),
   test: /^(yes|true|on)$/i.test(cfg("TEST_MODE", "no")),
   graph: cfg("GRAPH_VERSION", "v23.0"),
+  // By hand (Mitch 2026-12-11): Meta won't show the app's posts to the public
+  // until the business is verified, so the email hands over the pictures and
+  // caption, someone posts them, and Post it becomes "I posted it". Set
+  // POST_BY_HAND to no once the Meta app is Live.
+  byHand: cfg("POST_BY_HAND", "yes").toLowerCase() !== "no",
   pageId: cfg("PAGE_ID", ""),
   igUserId: cfg("IG_USER_ID", ""),
   metaToken: cfg("META_TOKEN", ""),
@@ -253,7 +264,12 @@ function ask(feed, st, changed) {
   saveState(next);
 
   const images = inlinePictures(feed);
+  const files = s.byHand ? attachedPictures(feed) : [];
   const when = s.postDay && s.postTime ? `on ${s.postDay} at ${s.postTime.replace(/^0/, "")}` : "as soon as someone approves it";
+  const label = s.byHand ? "Open it to say it's posted, fix or skip" : "Open it to post, fix or skip";
+  const intro = s.byHand
+    ? `<p>Here is next week's lunch specials post, to <strong>post by hand</strong> on Facebook and Instagram: save the pictures (attached to this email, and on the page the button opens) and copy the caption below. Then press <strong>I posted it</strong> on the page, so everyone knows it's done. Remember to edit last week's post to start "Outdated. Thank You".</p>`
+    : `<p>Here is next week's lunch specials post. It goes on Facebook${s.igUserId === "none" ? "" : " and Instagram"} ${esc(when)}. Nothing is posted until one of you approves it.</p>`;
   Object.keys(tokens).forEach((t) => {
     const person = sendTo[t];
     const link = approvalLink(t);
@@ -265,14 +281,15 @@ function ask(feed, st, changed) {
         `<p style="font-size:17px"><strong>${changed ? "Changed: please approve again" : "Please approve"}</strong></p>`,
         changed ? `<p><strong>The specials changed</strong>, so here is the post again. Any earlier approval is cancelled.</p>` : "",
         checkBox(feed.problems),
-        `<p>Here is next week's lunch specials post. It goes on Facebook${s.igUserId === "none" ? "" : " and Instagram"} ${esc(when)}. Nothing is posted until one of you approves it.</p>`,
-        button(link, "Open it to post, fix or skip"),
+        intro,
+        button(link, label),
         images.html,
         `<p style="white-space:pre-wrap;font-size:15px;line-height:1.45;background:#FAF7F2;padding:14px;border-radius:8px">${esc(feed.caption)}</p>`,
-        button(link, "Open it to post, fix or skip"),
+        button(link, label),
         `<p style="color:#666;font-size:13px">A newer email replaces this one.${s.test ? " TEST: Facebook gets a hidden post only you can see by its link, and Instagram is skipped." : ""}</p>`,
       ]),
       inlineImages: images.blobs,
+      attachments: files,
     });
   });
 }
@@ -288,6 +305,16 @@ function inlinePictures(feed) {
     }
   }).join("");
   return { html, blobs };
+}
+
+/** The pictures as files to save (JPEG: Facebook and Instagram both take it), for posting by hand. */
+function attachedPictures(feed) {
+  const out = [];
+  feed.images.forEach((img, i) => {
+    try { out.push(UrlFetchApp.fetch(img.jpg || img.png).getBlob().setName(`specials-${feed.weekStart}-${i + 1}.${img.jpg ? "jpg" : "png"}`)); }
+    catch (e) { console.warn(`Couldn't attach picture ${i + 1}: ${e.message}`); }
+  });
+  return out;
 }
 
 /** ownThread: not about the week in hand (e.g. next week isn't in yet). */
@@ -332,7 +359,7 @@ function statusWords(st) {
     approved: `Approved by ${st.approvedBy}. It goes up ${st.postAt ? whenWords(new Date(st.postAt)) : "now"}.`,
     rejected: `${st.rejectedBy} chose not to post it. You can still post it, or fix it.`,
     fixing: `${st.fixedBy} sent a fix. A new email with the new post comes in about 15 minutes.`,
-    posted: `Posted${st.fb && st.fb.link ? ` (<a href="${esc(st.fb.link)}">see it on Facebook</a>)` : ""}.`,
+    posted: st.byHand ? `Posted by hand (${esc(st.approvedBy)} said so).` : `Posted${st.fb && st.fb.link ? ` (<a href="${esc(st.fb.link)}">see it on Facebook</a>)` : ""}.`,
     failed: `Posting didn't work: ${esc(st.error || "")}. Mitch has been emailed.`,
   }[st.status] || "";
 }
@@ -356,6 +383,7 @@ function doGet(e) {
       ok: true,
       week: weekWords(f),
       test: !!st.test,
+      byHand: !!settings().byHand,
       status: st.status,
       statusText: statusWords(st).replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">"),
       fbLink: st.fb && st.fb.link || "",
@@ -394,7 +422,7 @@ function doGet(e) {
     ${open ? checkBox(f.problems) : ""}
     ${open && f.images.length > 1 ? `<label class="tick"><input type="checkbox" id="photos" checked> Post the food photos too (the second picture)</label>` : ""}
     ${open ? `<div class="actions">
-      <button class="go" onclick="act('approve')">Post it</button>
+      <button class="go" onclick="act('approve')">${settings().byHand ? "I posted it" : "Post it"}</button>
       <button onclick="act('reject')">Don't post</button>
       <button onclick="document.getElementById('fix').hidden=false;this.scrollIntoView()">Fix something</button>
     </div>` : ""}
@@ -514,6 +542,18 @@ function approve(t, opts) {
       return "The specials changed since this email, so nothing was posted. A new email is on its way.";
     }
     const s = settings();
+    if (s.byHand) {
+      st.status = "posted";
+      st.byHand = true;
+      st.approvedBy = name;
+      st.postedAt = new Date().toISOString();
+      saveState(st);
+      tell(`${name} posted the specials post by hand`, [
+        `${name} says next week's lunch specials post is up on Facebook${s.igUserId === "none" ? "" : " and Instagram"}, posted by hand.`,
+        `If it isn't done yet: edit last week's post to start "Outdated. Thank You".`,
+      ]);
+      return "Marked as posted. Everyone has been emailed.";
+    }
     let postAt = null;
     if (s.postDay && s.postTime) {
       const when = at(dayBefore(st.week, s.postDay), s.postTime);
@@ -800,7 +840,8 @@ function checkSetup() {
   ok(list.length > 0, `Approvers: ${list.map((p) => `${p.name} <${p.email}>`).join(", ") || "none (set APPROVERS)"}`);
   ok(!!s.webAppUrl, `Approval page: ${s.webAppUrl || "not deployed yet (Deploy > New deployment > Web app)"}`);
   ok(true, `Asks on ${s.askDay} from ${s.askTime}; posts ${s.postDay && s.postTime ? `on ${s.postDay} at ${s.postTime}` : "as soon as it's approved"}; TEST_MODE ${s.test ? "on" : "off"}`);
-  try {
+  if (s.byHand) ok(true, "Posting: by hand (POST_BY_HAND), so the Meta checks are skipped. The email attaches the pictures; I posted it on the page marks the week done");
+  else try {
     // The key's permissions, so a missing tick shows now rather than on Friday.
     const granted = (graph("get", "me/permissions", {}, s.metaToken).data || []).filter((p) => p.status === "granted").map((p) => p.permission);
     const needed = ["pages_show_list", "pages_read_engagement", "pages_manage_posts", "instagram_basic", "instagram_content_publish"];
