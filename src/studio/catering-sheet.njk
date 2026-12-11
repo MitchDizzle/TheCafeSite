@@ -12,7 +12,7 @@ studioData: ["catering.json", "site.json"]
 studioTitle: "Catering menu — to email (letter, 2 pages)"
 studioCategory: "Menus"
 studioSize: "8.5 × 11 in portrait · 2 pages · no fold"
-studioNote: "The catering guide as a plain two-page menu to attach to an email (Mitch 2026-11-16: the tri-fold PDF reads like a folded brochure on a screen). Same packages, numbers and prices as the tri-fold, from catering.json. The phone, emails and website are links in the PDF. Prints fine at 100% on letter, one or both sides."
+studioNote: "The catering guide as a plain two-page menu to attach to an email (Mitch 2026-11-16: the tri-fold PDF reads like a folded brochure on a screen). Same packages, numbers and prices as the tri-fold, from catering.json. The phone, email and website are links in the PDF; just the cafe's email, no draycatering@ (Mitch 2026-12-11, like the tri-fold). Prints fine at 100% on letter, one or both sides."
 studioW: 816
 studioH: 2150
 studioOrder: 21
@@ -89,7 +89,6 @@ studioOrder: 21
 
         <div class="cs-contact">
             <a href="{{ telHref }}" class="cs-contact-phone">{{ site.phone }}</a>
-            <a href="mailto:{{ catering.email }}">{{ catering.email }}</a>
             <a href="mailto:{{ site.email }}">{{ site.email }}</a>
             <a href="https://{{ site.social.website }}/catering">{{ site.social.website }}/catering</a>
             <span>{{ site.address.street }}, {{ site.address.locality }}, {{ site.address.region }}</span>
@@ -116,7 +115,7 @@ studioOrder: 21
     <div class="canvas cs-page-sheet">
         <header class="cs-runhead">
             <span class="p-display">The Café &middot; Catering Menu</span>
-            <span><a href="{{ telHref }}">{{ site.phone }}</a> &middot; <a href="mailto:{{ catering.email }}">{{ catering.email }}</a></span>
+            <span><a href="{{ telHref }}">{{ site.phone }}</a> &middot; <a href="mailto:{{ site.email }}">{{ site.email }}</a></span>
         </header>
 
         <div class="cs-body">
