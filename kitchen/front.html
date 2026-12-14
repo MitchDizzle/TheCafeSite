@@ -446,6 +446,7 @@
   </div>
   <div class="alert" id="alert" hidden></div>
   <section class="resv" id="resv" aria-label="Reservations today" hidden></section>
+  <section class="taxfree upd-wait" id="update-wait" aria-label="Update waiting" hidden></section>
   <section class="taxfree" id="taxfree" aria-label="Tax-free sales" hidden></section>
   <section class="counts-line" id="counts-line" aria-label="Counts" hidden></section>
   <main>
@@ -860,6 +861,7 @@
     renderStats(data.stats);
     renderResv(data.reservations);
     renderTaxFree(data.taxFree);
+    renderUpdateWait(data.updateQueued);
     renderCounts(data.counts);
 
     const json = JSON.stringify(data.orders);
@@ -1098,6 +1100,20 @@
   }
   taxEl.addEventListener("click", (e) => { if (e.target.closest("[data-taxfree]")) openManage("tax-exempt"); });
 
+  // ---- A queued update (Mitch 2026-12-14): Check for updates mid-service
+  // waits for the kitchen board and this page to be clear, then installs by
+  // itself. Said here until then; the line opens it to cancel or install now.
+  const updEl = document.getElementById("update-wait");
+  let updHtml = "";
+  let lastQueued = null;
+  function renderUpdateWait(q) {
+    lastQueued = q || null;
+    const html = q ? `<button type="button" data-update-wait>Update waiting: the board updates itself once it and this page are clear</button>` : "";
+    updEl.hidden = !html;
+    if (html !== updHtml) updEl.innerHTML = updHtml = html;
+  }
+  updEl.addEventListener("click", (e) => { if (e.target.closest("[data-update-wait]")) openManage("update"); });
+
   // ---- Manage -> Counts: what's left, one line each that's counted today.
   const countsEl = document.getElementById("counts-line");
   let countsHtml = "";
@@ -1245,6 +1261,8 @@
     else if (to === "forget") { savedPin.set(""); closeManage(); }
     else if (to === "reset") openReset();
     else if (to === "update") runUpdate();
+    else if (to === "update-now") runUpdate({ now: true });
+    else if (to === "update-cancel") cancelUpdate();
     else if (to === "backup") runBackup();
     else if (to === "today") location.href = api("/today");
     else if (to === "do-reset") runReset();
@@ -1372,16 +1390,33 @@
   }
 
   // ---- Check for updates: the board's own update; it restarts if there's one.
-  async function runUpdate() {
-    busy("Check for updates", "Checking…");
-    const r = await postJson("/api/front-update", { pin: pinValue });
-    if (r.quiet) {
+  const queuedScreen = (text) => screen({ title: "Check for updates", back: true,
+    body: `<p class="m-result good">${esc(text)}</p>`,
+    buttons: [{ label: "Cancel the update", act: "update-cancel" }, { label: "Install now", act: "update-now", kind: "danger" }, { label: "Done", act: "close", kind: "primary" }] });
+  async function runUpdate(opts = {}) {
+    if (lastQueued && !opts.now) {
+      return queuedScreen(`An update is waiting (asked for at ${fmtTime(lastQueued.at)}). It installs by itself once the kitchen board and this page are clear. Install now restarts the board program for a few seconds; the screens stay up.`);
+    }
+    busy("Check for updates", opts.now ? "Installing…" : "Checking…");
+    const r = await postJson("/api/front-update", { pin: pinValue, now: !!opts.now });
+    if (r.queued) {
+      lastQueued = { at: new Date().toISOString() };
+      queuedScreen(r.message);
+    } else if (r.quiet) {
       result("Check for updates", r);
     } else if (r.restarting) {
       screen({ title: "Updating", back: false, body: `<p class="m-result good">${esc(r.message)}</p>`,
         buttons: [{ label: "Done", act: "close", kind: "primary" }] });
     } else result("Check for updates", r);
   }
+
+  async function cancelUpdate() {
+    busy("Check for updates", "Canceling…");
+    const r = await postJson("/api/front-update", { pin: pinValue, cancel: true });
+    if (r.ok) renderUpdateWait(null);
+    result("Check for updates", r);
+  }
+  Front.tools.update = () => runUpdate();
 
   // ---- Back up now: what the board does at start and at 2pm, on demand.
   async function runBackup() {

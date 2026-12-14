@@ -201,7 +201,7 @@ function snapshot() {
     .sort((a, b) => Date.parse(a.waitUntil) - Date.parse(b.waitUntil));
   return { tickets, waiting, lastOkAt: live.lastOkAt, error: live.lastError, mock: MOCK, sound: cfg.sound && !MUTE, lastCleared: lastCleared(),
     clearedList: boardCleared(), stats: statsToday(), demo: live.demo, pollSeconds: pollEvery, nextPollAt, checking: !!polling,
-    autoOff: require("./auto-off").view(), pageVersion: pageVersions.board };
+    autoOff: require("./auto-off").view(), pageVersion: pageVersions.board, updateQueued: require("./system").updateQueued() };
 }
 
 // A ready order nobody pressed Handed off for clears itself off the front
@@ -254,7 +254,7 @@ function frontSnapshot() {
   return { orders, lastOkAt: live.lastOkAt, error: live.lastError, mock: MOCK, lastHandedOff: lastHandedOff(),
     handedOffList: undoList(handedOff).map((h) => ({ ...h, auto: autoOff.has(h.id) })), stats: statsToday(), demo: live.demo,
     updatePin: !!cfg.updatePin, pollSeconds: pollEvery, autoHandoffMinutes: cfg.autoHandoffMinutes,
-    reservations: screenView(), pageVersion: pageVersions.front,
+    reservations: screenView(), pageVersion: pageVersions.front, updateQueued: require("./system").updateQueued(),
     // Today's tax-free counter sales still without an exemption number: the
     // times and amounts only, for the reminder line (Manage -> Tax exempt).
     taxFree: toDoToday(historyDays()),

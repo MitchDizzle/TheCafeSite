@@ -72,7 +72,11 @@ function git(args) {
   );
 }
 
-async function checkUpdates(from) {
+// opts.whenClear (Mitch 2026-12-14): found updates wait until nothing is on
+// the kitchen board or the front page (isClear), then install by themselves,
+// so an update can be queued mid-service instead of waited out. One already
+// clear installs at once, as before. opts.now installs whatever is on.
+async function checkUpdates(from, opts = {}) {
   // A development copy is updated with git by hand. Updating it from here
   // would pull over work in progress.
   if (DEV) return { ok: true, message: "Development copy: it doesn't update itself. Use git." };
@@ -92,6 +96,13 @@ async function checkUpdates(from) {
   startlog.note(`update check: ${behind} new on ${branch}, asking GitHub took ${secs()}`);
   if (!behind) return { ok: true, message: "The board is up to date." };
   const n = `${behind} update${behind === 1 ? "" : "s"}`;
+  if (opts.whenClear && !opts.now && !isClear()) {
+    queued = { at: new Date().toISOString(), from: from || "the board", n: behind };
+    startlog.note(`update queued from ${queued.from}: ${n}, installs once the board is clear`);
+    console.log(`Update: ${n} on ${branch} queued from ${queued.from} (${new Date().toLocaleTimeString()}). Installs once the kitchen board and the front page are clear.`);
+    return { ok: true, queued: true, message: `${n} found. It installs by itself once the kitchen board and the front page are clear: nothing to wait for. Cancel it from Check for updates.` };
+  }
+  queued = null;
   if (MOCK) return { ok: true, message: `Test mode: ${n} found. Run start-kitchen.bat to install them.` };
   if (process.platform !== "win32") return { ok: true, message: `${n} found. Run start-kitchen.bat to install them.` };
   let changed = [];
@@ -152,4 +163,38 @@ const startWatchdog = () => setInterval(() => {
   startBatch("window");
 }, 5000).unref();
 
-module.exports = { power, checkUpdates, startWatchdog, boardCheckedIn };
+// The queued update (checkUpdates' whenClear): { at, from, n } or null. The
+// screens show it ("Update waiting: installs when the board is clear").
+let queued = null;
+// Clear: no ticket on the kitchen board and no order on the front page.
+function isClear() {
+  const { snapshot, frontSnapshot } = require("./orders");
+  return !snapshot().tickets.length && !frontSnapshot().orders.length;
+}
+const updateQueued = () => queued;
+function cancelQueuedUpdate(from) {
+  if (!queued) return { ok: true, message: "No update was waiting." };
+  queued = null;
+  startlog.note(`queued update canceled from ${from}`);
+  console.log(`Update: the queued update was canceled from ${from} (${new Date().toLocaleTimeString()}).`);
+  return { ok: true, message: "Canceled. The board stays as it is until Check for updates is pressed again." };
+}
+// Every 15 s: clear twice running (so an order just handed off with the
+// next one about to show doesn't catch it between), then it installs. Fetched
+// again then, so anything newer since comes too.
+let clearChecks = 0;
+let installing = false;
+const startUpdateQueue = () => setInterval(async () => {
+  if (!queued || installing) { clearChecks = 0; return; }
+  clearChecks = isClear() ? clearChecks + 1 : 0;
+  if (clearChecks < 2) return;
+  installing = true;
+  const from = queued.from;
+  try {
+    const r = await checkUpdates(`${from}, queued`, { now: true });
+    if (!r.ok) console.error(`Queued update: ${r.message}`);
+    if (!r.restarting) queued = null;
+  } finally { installing = false; clearChecks = 0; }
+}, 15000).unref();
+
+module.exports = { power, checkUpdates, startWatchdog, boardCheckedIn, updateQueued, cancelQueuedUpdate, startUpdateQueue };

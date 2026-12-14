@@ -78,7 +78,7 @@ const { dayDescription } = require("./lib/specials/descriptions");
 const { setSkip, bumped, platesDone, canceled, handedOff, markedReady } = require("./lib/state");
 const { toTicket, isOnline, hiddenReason, frontHiddenReason, readyAt, orderDetail } = require("./lib/tickets");
 const { FRONT_URL, frontAddresses } = require("./lib/check");
-const { startWatchdog } = require("./lib/system");
+const { startWatchdog, startUpdateQueue } = require("./lib/system");
 const { startBackups } = require("./lib/backup");
 const { startReservations } = require("./lib/reservations");
 const { handle } = require("./lib/routes");
@@ -106,6 +106,7 @@ function start() {
   // networkAllowed() in lib/routes.js keep everything else to this PC.
   const HOST = cfg.frontOnNetwork ? "0.0.0.0" : "127.0.0.1";
   startWatchdog();
+  startUpdateQueue();
   require("./lib/auto-off").start();
   server.listen(cfg.port, HOST, () => {
     console.log(`Kitchen board on http://localhost:${cfg.port}${MOCK ? "  (MOCK ORDERS)" : ""}`);

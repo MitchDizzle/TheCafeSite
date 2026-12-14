@@ -1105,6 +1105,11 @@
       else if (demo) {
         wasOk = true;
         notice(`DEMO — practice orders (dashed, marked DEMO) until ${fmtTime(demo.until)}. Real orders still show. End it in Settings.`);
+      } else if (data.updateQueued) {
+        // A queued update (Mitch 2026-12-14): it installs by itself once
+        // this board and the front page are clear.
+        wasOk = true;
+        notice("Update waiting: the board updates itself once it and the front page are clear.");
       } else problem(null);
     }
 
@@ -1413,10 +1418,16 @@
     else message("Didn't change", r.message || "Something went wrong.");
   }
 
-  async function checkForUpdates() {
+  // Mid-service, an update waits until the board and the front page are
+  // clear, then installs by itself (Mitch 2026-12-14); Install now doesn't wait.
+  async function checkForUpdates(body) {
     showDialog(`<h2 id="dialog-title">Checking for updates…</h2><p>One moment.</p>`);
-    const r = await ask("/api/update");
-    if (r.quiet) {
+    const r = await ask("/api/update", body);
+    if (r.queued) {
+      showDialog(`<h2 id="dialog-title">Update waiting</h2><p>${esc(r.message)}</p>
+        <div class="actions"><button type="button" data-upd="cancel">Cancel the update</button><button type="button" data-upd="now">Install now</button>
+        <button type="button" class="primary" data-close data-focus>OK</button></div>`);
+    } else if (r.quiet) {
       message("Updated", r.message);
     } else if (r.restarting) {
       showDialog(`<h2 id="dialog-title">Updating</h2><p>${esc(r.message)}</p>`);
@@ -1504,7 +1515,10 @@
   document.addEventListener("click", (e) => {
     if (!menuEl.hidden && !e.target.closest(".power-wrap")) openMenu(false);
   });
-  scrim.addEventListener("click", (e) => {
+  scrim.addEventListener("click", async (e) => {
+    const upd = e.target.closest("[data-upd]");
+    if (upd && upd.dataset.upd === "now") return checkForUpdates({ now: true });
+    if (upd) { const r = await ask("/api/update", { cancel: true }); return message("Check for updates", r.message || "Done."); }
     if (e.target === scrim || e.target.closest("[data-close]")) closeAll();
   });
 
