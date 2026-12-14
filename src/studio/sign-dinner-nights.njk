@@ -10,7 +10,7 @@ tags: studio
 studioTitle: "Dinner nights sign"
 studioCategory: "Signs"
 studioSize: "8.5 × 11 in portrait · the board, or a stand-up holder"
-studioNote: "Dinner nights are coming back (Mitch 2026-12-14): the next two nights from site.json → dinners. The time, the price and the seats show once they're filled in there; until then it says tickets are coming soon. Print at 100%, in colour."
+studioNote: "Dinner nights are coming back (Mitch 2026-12-14): the next two nights from site.json → dinners, with their dates only once datesSet is true (January's wait on the weather), at 5:15 pm. The time, the price and the seats show once they're filled in there; until then it says tickets are coming soon. Print at 100%, in colour."
 studioW: 816
 studioH: 1056
 studioOrder: 37
@@ -29,8 +29,13 @@ studioOrder: 37
     <div class="dn-nights">
         {%- for night in d.nights %}
         <div class="dn-night">
+            {%- if d.datesSet %}
             <p class="p-label dn-weekday">{{ night | dayDate("weekday") }}</p>
             <p class="p-display dn-date">{{ night | dayDate("monthDay") }}</p>
+            {%- else %}
+            <p class="p-label dn-weekday">{{ "Tuesday" if loop.first else "Wednesday" }}</p>
+            <p class="p-display dn-date">Night</p>
+            {%- endif %}
             {%- if d.time %}<p class="p-body dn-time">{{ d.time }}</p>{% endif %}
         </div>
         {%- endfor %}
@@ -45,7 +50,8 @@ studioOrder: 37
         {%- else %}Seats are limited, so get your ticket early.{% endif %}
     </p>
     <p class="p-display dn-tickets ink-teal">
-        {%- if d.ticketUrl %}Tickets at the counter or online
+        {%- if not d.datesSet %}Dates and tickets coming soon
+        {%- elif d.ticketUrl %}Tickets at the counter or online
         {%- else %}Tickets coming soon{% endif %}
     </p>
 

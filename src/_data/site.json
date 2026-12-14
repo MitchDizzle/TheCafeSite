@@ -88,10 +88,11 @@
   },
   "underConstruction": false,
 
-  "_comment_dinners": "Dinner nights (Mitch 2026-12-14): Tuesday and Wednesday evenings, tickets per person, sold in Square (CafeWork DINNERS-AND-NEWSLETTER.md, WD-*). `nights` are the next dates; `time` (\"5pm\"), `price` (\"$25\", a person) and `seats` (a night) stay empty until the owners decide, and every piece leaves out what is empty, so filling one in fills in the sign (studio/sign-dinner-nights.njk). `ticketUrl` is the Square Online link to buy one: empty = no buy link anywhere.",
+  "_comment_dinners": "Dinner nights (Mitch 2026-12-14): Tuesday and Wednesday evenings, tickets per person, sold in Square (CafeWork DINNERS-AND-NEWSLETTER.md, WD-*). `nights` are the next dates, shown only once `datesSet` is true (Mitch 2026-12-14: January's dates wait on the weather, so until then the sign says Tuesday and Wednesday nights, dates coming soon); `time` (5:15 pm, Mitch 2026-12-14), (\"5pm\"), `price` (\"$25\", a person) and `seats` (a night) stay empty until the owners decide, and every piece leaves out what is empty, so filling one in fills in the sign (studio/sign-dinner-nights.njk). `ticketUrl` is the Square Online link to buy one: empty = no buy link anywhere.",
   "dinners": {
     "nights": ["2027-01-12", "2027-01-13"],
-    "time": "",
+    "datesSet": false,
+    "time": "5:15 pm",
     "price": "",
     "seats": null,
     "ticketUrl": ""
