@@ -308,6 +308,8 @@ function mockCatalog() {
     { type: "ITEM", id: "ITEM-Special Side", version: 1, item_data: { name: "Special Side", categories: [{ id: "CAT-Specials" }], variations: [v("VAR-SS", "Regular", 200)] } },
     { type: "ITEM", id: "ITEM-Biscuit & Gravy", version: 1, item_data: { name: "Biscuit & Gravy", categories: [{ id: "CAT-Breakfast" }], variations: [v("VAR-BG-F", "Full", 800), v("VAR-BG-H", "Half", 450)] } },
     { type: "ITEM", id: "ITEM-Soup of the Day", version: 1, item_data: { name: "Soup of the Day", categories: [{ id: "CAT-Soups & Salads" }], variations: [v("VAR-SC", "Cup", 500), v("VAR-SB", "Bowl", 700)] } },
+    // The deli salad that changes (cfg.saladItem), sold out to start with.
+    { type: "ITEM", id: "ITEM-Deli Salad of the Day", version: 1, item_data: { name: "Deli Salad of the Day", categories: [{ id: "CAT-Soups & Salads" }], variations: [v("VAR-DSD", "Regular", 300)] } },
   ];
   // The burgers' meats: Beef first, but Chicken first on the Cordon Bleu
   // (the board flags the one that isn't first).

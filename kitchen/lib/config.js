@@ -71,6 +71,17 @@ const DEFAULTS = {
   // Items whose price (and, for a one-size item, what it is today) the front
   // can set each morning: Manage -> Specials. Names as in Square.
   dailyItems: ["Lunch Special", "Soup of the Day"],
+  // The deli salad that changes every few days (Mitch 2026-12-14): one item
+  // in Square's Sides, on Square Online once by hand, never a new item per
+  // salad. It's a daily item too (added to dailyItems by itself): its box on
+  // today's Specials is what it is ("Twice Baked Potato Salad"), which goes
+  // in its variation name, so the ticket says which. It stays from day to
+  // day until changed; an empty box makes it sold out (Square's stock count
+  // 0) and a salad puts saladCount back. While there's one, it's also a swap
+  // side on Lunch Special and on the hot sandwiches' list, not on the
+  // Special Side. "" turns it off.
+  saladItem: "Deli Salad of the Day",
+  saladCount: 99,
   // Items whose photo and options (flavors) the front can change: Manage ->
   // Desserts. Names as in Square.
   dessertItems: ["Cheesecake", "Dessert Bar"],
@@ -110,7 +121,7 @@ const DEFAULTS = {
   // under the name: each morning the board writes the day's plate or soup in
   // front of these words ("Lasagna with ... Served from 11am."), and puts
   // them back alone on a day with nothing planned. {} leaves them alone.
-  descriptions: { "Lunch Special": "Served from 11am.", "Soup of the Day": "Starting at 11am." },
+  descriptions: { "Lunch Special": "Served from 11am.", "Soup of the Day": "Starting at 11am.", "Deli Salad of the Day": "Our deli salad changes every few days." },
   // Each morning, the daily items' picture in Square (online ordering and
   // DoorDash) becomes a photo of the day's dish, found by its name among the
   // photos (see "Photos in Square" in the README). false leaves them alone.
@@ -231,6 +242,8 @@ function loadConfig() {
   const known = Object.fromEntries(Object.entries(file).filter(([k]) => k in DEFAULTS));
   const cfg = { ...DEFAULTS, ...known };
   cfg.notes = fs.existsSync(CONFIG_FILE) ? reviewConfig(file) : [];
+  // The deli salad is a daily item, even on a PC whose config.json lists its own.
+  if (cfg.saladItem && !cfg.dailyItems.some((n) => n.trim().toLowerCase() === cfg.saladItem.trim().toLowerCase())) cfg.dailyItems = [...cfg.dailyItems, cfg.saladItem];
   if (!MOCK && !cfg.accessToken) {
     console.error("config.json has no accessToken.");
     process.exit(1);

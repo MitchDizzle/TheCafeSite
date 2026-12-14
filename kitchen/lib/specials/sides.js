@@ -63,7 +63,8 @@ function sideSlots(day) {
 }
 
 // What any side can be swapped for on `date`: the day's extra sides (the
-// website's and those typed in Specials), the deli salads, and "Soup of the Day" when there's a soup today (client
+// website's and those typed in Specials), the deli salad that changes (while
+// there is one, Mitch 2026-12-14), the deli salads, and "Soup of the Day" when there's a soup today (client
 // 2026-10-13: just that, the kitchen knows which soup it is).
 function swapsFor(date, day) {
   const soupItem = Object.keys((day && day.items) || {}).find((n) => /soup/i.test(n));
@@ -72,7 +73,9 @@ function swapsFor(date, day) {
   // says which (Mitch 2026-12-10); the signs keep the one word.
   const kinds = new Map(Object.entries(plan.swapKinds || {}).map(([s, l]) => [s.toLowerCase(), l]));
   const swaps = plan.swapSides.flatMap((s) => kinds.get(s.toLowerCase()) || [s]);
-  return [...extrasOn(date), ...swaps, ...(soup ? ["Soup of the Day"] : [])];
+  // The deli salad there is now (salad.js), with the other deli salads.
+  const salad = cleanText(plan.saladNow);
+  return [...extrasOn(date), ...(salad ? [salad] : []), ...swaps, ...(soup ? ["Soup of the Day"] : [])];
 }
 
 // One list's options, in this order: made the first time it's needed (list
@@ -322,6 +325,9 @@ function hotSideWords(day, date) {
   const add = (w) => { if (w && !out.some((x) => x.toLowerCase() === w.toLowerCase())) out.push(w); };
   for (const slot of sideSlots(day)) [slot.pick, ...slot.also].forEach(add);
   if (date) extrasOn(date).forEach(add);
+  // The deli salad that changes, while there is one (Mitch 2026-12-14): the
+  // list's own deli salads are in Square already.
+  add(cleanText(plan.saladNow));
   return out;
 }
 
@@ -401,4 +407,4 @@ async function applySides(today, day) {
   return plan.sidesApplied[today];
 }
 
-module.exports = { sideSlots, swapsFor, specialSideOptions, leaveOffOptions, modifierOptions, counterOnlyOn, overridesFor, applySides };
+module.exports = { sideSlots, swapsFor, hotSideWords, specialSideOptions, leaveOffOptions, modifierOptions, counterOnlyOn, overridesFor, applySides };

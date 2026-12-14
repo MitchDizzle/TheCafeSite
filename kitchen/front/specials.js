@@ -25,8 +25,10 @@
     const words = (date, opts) => new Date(`${date}T12:00:00`).toLocaleDateString("en-US", opts);
     // The plate's item (Lunch Special): the one its sides go with.
     const isPlate = (key) => /special/i.test(key) && !/soup|salad/i.test(key);
-    // Salad of the Day is decided on the day, so it's only on today (and on
-    // any later day that already has one).
+    // The deli salad (Deli Salad of the Day) is what's in the case now, so
+    // it's only on today (and on any later day that already has one). It
+    // stays from day to day until changed; empty, it's sold out (Mitch
+    // 2026-12-14).
     const isSalad = (key) => /salad/i.test(key);
     // What Photo post says under the photo when nothing's been written.
     const photoWords = (plan) => plan && plan.anySide ? "With choice of side"
@@ -212,7 +214,7 @@
             return `<div class="d-item" data-key="${esc(it.key)}">
               <label class="m-field">${esc(label(it))}
                 <input type="text" data-field="today" value="${esc(name)}" maxlength="60" autocomplete="off" autocapitalize="words"
-                  placeholder="${/soup/i.test(it.key) ? "e.g. Chicken Dumpling" : isSalad(it.key) ? "e.g. Cobb" : "e.g. Meatloaf"}"></label>
+                  placeholder="${/soup/i.test(it.key) ? "e.g. Chicken Dumpling" : isSalad(it.key) ? "e.g. Twice Baked Potato Salad (empty: sold out)" : "e.g. Meatloaf"}"></label>
               ${isPlate(it.key) ? sidesHtml(plan, d.date) : ""}
             </div>`;
           }).join("")}

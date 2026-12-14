@@ -10,6 +10,7 @@ const { dailyItems, saveDaily } = require("./daily");
 const { applySides } = require("./sides");
 const { applyDescriptions } = require("./descriptions");
 const { applyPhotos, applyItemPhotos } = require("./photos");
+const { applySalad, isSaladKey } = require("./salad");
 
 let applying = null;
 function applyToday() {
@@ -55,7 +56,9 @@ async function applySpecials(today, day) {
     const changes = [];
     for (const it of current) {
       if (it.missing) continue;
-      const want = day ? day.items[it.key] : { today: "", prices: {} };
+      // The deli salad stays from day to day (Mitch 2026-12-14): only a
+      // box saved for it changes it, even on a day with nothing planned.
+      const want = day ? day.items[it.key] : isSaladKey(it.key) ? null : { today: "", prices: {} };
       if (!want) continue; // not planned today: left as it is
       changes.push({
         id: it.id,
@@ -66,6 +69,8 @@ async function applySpecials(today, day) {
       });
     }
     const saved = await saveDaily(changes, "the week's plan");
+    // Sold out or not, by what the deli salad is now.
+    await applySalad();
     plan.applied[today] = { sig, at: new Date().toISOString() };
     console.log(day
       ? `Today's specials put in Square from the plan (${new Date().toLocaleTimeString()}): ${saved.join(", ") || "already there"}.`

@@ -8,6 +8,7 @@ const { cleanText } = require("../util");
 const { catalog, readyCatalog, readItem, writeItem } = require("../catalog");
 const { plan, savePlan, siteFieldFor, RETRY_MINUTES } = require("./plan");
 const { sideSlots, counterOnlyOn } = require("./sides");
+const { isSaladKey } = require("./salad");
 
 let specialSides;
 try {
@@ -33,7 +34,8 @@ function onlineDay(day, hidden) {
 // its `soupNote` (plan.siteSoupNotes), after the soup.
 function dayDescription(name, day, hidden, note, soupNote) {
   const plain = cleanWords(cfg.descriptions[name]);
-  const what = day && day.items[name] && cleanText(day.items[name].today);
+  // The deli salad says what it is now (salad.js): it stays from day to day.
+  const what = isSaladKey(name) ? cleanText(plan.saladNow) : day && day.items[name] && cleanText(day.items[name].today);
   if (!what) return plain;
   const words = [];
   if (siteFieldFor(name) === "special") {

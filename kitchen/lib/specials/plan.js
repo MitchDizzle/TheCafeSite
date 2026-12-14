@@ -92,7 +92,7 @@ const PLAN_DAYS = 14; // how far ahead Specials reaches
 // soupSide: a cup of the day's soup can be picked as a side, as the website last said
 // includesDrink: every lunch special includes a drink, as the website last said
 // site:    the last read of the website, for the front to show
-const plan = { days: {}, notes: {}, applied: {}, sidesApplied: {}, descApplied: {}, photoApplied: {}, squareImages: {}, photoTurn: {}, photoPick: {}, dayLists: {}, dishLists: {}, listsUsed: [], dayMods: {}, dishMods: {}, siteMods: {}, frontExtra: {}, swapSides: [], swapKinds: {}, extraSides: {}, leaveOff: {}, counterOnly: {}, siteNotes: {}, siteSoupNotes: {}, soupSide: false, includesDrink: false, hotSidesAdded: [], site: { checkedAt: null, error: null } };
+const plan = { days: {}, notes: {}, applied: {}, sidesApplied: {}, descApplied: {}, photoApplied: {}, squareImages: {}, photoTurn: {}, photoPick: {}, dayLists: {}, dishLists: {}, listsUsed: [], dayMods: {}, dishMods: {}, siteMods: {}, frontExtra: {}, swapSides: [], swapKinds: {}, extraSides: {}, leaveOff: {}, counterOnly: {}, siteNotes: {}, siteSoupNotes: {}, soupSide: false, includesDrink: false, hotSidesAdded: [], saladNow: "", site: { checkedAt: null, error: null } };
 try {
   Object.assign(plan, JSON.parse(fs.readFileSync(PLAN_FILE, "utf8")));
 } catch {}
@@ -437,7 +437,10 @@ function savePlanDays(changes, notes, photos, photoIds = new Set(), lists = {}, 
         prices[String(size)] = Number(text).toFixed(2);
       }
       const text = cleanText(it && it.today);
-      if (text || Object.keys(prices).length) items[name] = { today: text, prices };
+      // The deli salad's box left empty is kept as typed: it makes the salad
+      // sold out, where any other empty box just leaves Square as it is.
+      const isSalad = !!cfg.saladItem && name.trim().toLowerCase() === cfg.saladItem.trim().toLowerCase();
+      if (text || Object.keys(prices).length || isSalad) items[name] = { today: text, prices };
     }
     // What comes with the plate: a choice of side, or these sides. Not sent
     // to Square (the ticket says the plate); Photo post words the special

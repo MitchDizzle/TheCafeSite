@@ -70,9 +70,10 @@ const { MOCK, MUTE, cfg } = require("./lib/config");
 const { CATALOG_MINUTES, catalog, loadCatalog } = require("./lib/catalog");
 const { poll } = require("./lib/orders");
 const { syncSquare } = require("./lib/square-status");
-const { SITE_MINUTES, pullSite, plan } = require("./lib/specials/plan");
+const { SITE_MINUTES, pullSite, plan, savePlanDays } = require("./lib/specials/plan");
+const { applySalad } = require("./lib/specials/salad");
 const { applyToday } = require("./lib/specials/today");
-const { sideSlots, swapsFor, specialSideOptions, leaveOffOptions, counterOnlyOn, overridesFor } = require("./lib/specials/sides");
+const { sideSlots, swapsFor, specialSideOptions, leaveOffOptions, counterOnlyOn, overridesFor, hotSideWords } = require("./lib/specials/sides");
 const { dayDescription } = require("./lib/specials/descriptions");
 const { setSkip, bumped, platesDone, canceled, handedOff, markedReady } = require("./lib/state");
 const { toTicket, isOnline, hiddenReason, frontHiddenReason, readyAt, orderDetail } = require("./lib/tickets");
@@ -147,5 +148,5 @@ if (require.main === module) start();
 // tickets, and the state they read.
 module.exports = {
   cfg, toTicket, isOnline, hiddenReason, frontHiddenReason, readyAt, orderDetail, setSkip, loadCatalog,
-  sideSlots, swapsFor, specialSideOptions, leaveOffOptions, counterOnlyOn, overridesFor, dayDescription, plan, bumped, platesDone, canceled, handedOff, markedReady,
+  sideSlots, swapsFor, specialSideOptions, leaveOffOptions, counterOnlyOn, overridesFor, dayDescription, plan, applySalad, savePlanDays, hotSideWords, bumped, platesDone, canceled, handedOff, markedReady,
 };
