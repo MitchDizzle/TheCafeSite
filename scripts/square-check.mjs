@@ -22,9 +22,10 @@ if (!token) {
 }
 
 // Items that live only in Square on purpose: the specials the kitchen board
-// renames each morning, the Special Side, and the Caesar Salad until it goes
-// on the menu (square/README.md).
-const SQUARE_ONLY = new Set(["lunch special", "special side", "caesar salad"]);
+// renames each morning, the Special Side, the deli salad the board renames
+// (Deli Salad of the Day), and the Caesar Salad until it goes on the menu
+// (square/README.md).
+const SQUARE_ONLY = new Set(["lunch special", "special side", "deli salad of the day", "caesar salad"]);
 // The specials' variation names change daily ("Cup · Chicken Pot Pie"), so
 // only their prices are compared, by position; their descriptions are written
 // by the kitchen board each morning, so those aren't compared at all.
