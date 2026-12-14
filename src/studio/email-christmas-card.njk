@@ -1,0 +1,54 @@
+---
+layout: layouts/piece.njk
+title: "The Café — Christmas Card (1200 × 1500)"
+canvasW: "1200px"
+canvasH: "1500px"
+pageCss: "/assets/css/studio/email-christmas-card.css"
+
+tags: studio
+studioTitle: "Christmas Card"
+studioCategory: "Social"
+studioSize: "1200 × 1500 px · email, Facebook and Instagram"
+studioNote: "The Christmas card (Mitch 2026-12-14), in the weekly post's Christmas drawings: emailed by Bcc from dinnerwed@gmail.com with the note in CafeWork email/christmas-2026.html, which shows the copy at /assets/email/christmas-2026.jpg (that copy stays put after this piece archives). 4 × 5, so it also posts on Facebook and Instagram as it is. No dates or hours on it, so it can go out any day of the season."
+studioW: 1200
+studioH: 1500
+studioOrder: 30
+studioJpeg: true
+---
+{%- set postThemes = postThemes %}
+{% include "partials/studio/post-theme-defs.njk" %}
+<div class="canvas xcard">
+
+    {#- The garland across the top, a little wider than the card so its ends run off. -#}
+    <svg class="xcard-swag" viewBox="0 0 1080 70" preserveAspectRatio="none" aria-hidden="true"><use href="#pd-swag"/></svg>
+
+    {#- Flakes in the open ground: [x, y, size, opacity, turn] -#}
+    <div class="xcard-snow" aria-hidden="true">
+        {%- for s in [[96,250,34,0.5,10],[1100,236,28,0.45,25],[210,470,20,0.35,0],[1010,520,24,0.4,15],[74,760,26,0.4,5],[1128,800,30,0.45,20],[160,1010,18,0.3,30],[1060,1040,20,0.35,10],[312,170,16,0.3,0],[890,160,18,0.35,20]] %}
+        <svg class="pd-flake" style="left:{{ s[0] }}px;top:{{ s[1] }}px;width:{{ s[2] }}px;height:{{ s[2] }}px;opacity:{{ s[3] }};transform:translate(-50%,-50%) rotate({{ s[4] }}deg)"><use href="#pd-flake"/></svg>
+        {%- endfor %}
+    </div>
+
+    <div class="xcard-content">
+        <div class="wordmark wordmark--light wordmark--hero xcard-wordmark">
+            {% inlineSvg "/assets/thecafe.svg", "", site.name %}
+        </div>
+        <div class="xcard-filigree">
+            {% include "partials/studio/filigree.njk" %}
+        </div>
+
+        <h1 class="p-display-italic xcard-merry">Merry Christmas</h1>
+        <p class="p-display-italic xcard-new-year">and a Happy New Year</p>
+
+        <p class="p-body xcard-note">Thank you for welcoming us back this year.<br>From our kitchen to your table, we wish you a warm and happy holiday season.</p>
+
+        <p class="p-display-italic xcard-sign">With love from everyone at The Café</p>
+    </div>
+
+    {#- The tree on the left, presents and all; holly on the right. -#}
+    <svg class="xcard-tree" viewBox="0 0 200 280" aria-hidden="true"><use href="#pd-tree"/></svg>
+    <svg class="xcard-holly" viewBox="0 0 240 170" aria-hidden="true"><use href="#pd-holly"/></svg>
+
+    <p class="p-eyebrow xcard-foot">Leavenworth, Kansas &middot; lvcafetogo.com</p>
+
+</div>

@@ -88,6 +88,15 @@
   },
   "underConstruction": false,
 
+  "_comment_dinners": "Dinner nights (Mitch 2026-12-14): Tuesday and Wednesday evenings, tickets per person, sold in Square (CafeWork DINNERS-AND-NEWSLETTER.md, WD-*). `nights` are the next dates; `time` (\"5pm\"), `price` (\"$25\", a person) and `seats` (a night) stay empty until the owners decide, and every piece leaves out what is empty, so filling one in fills in the sign (studio/sign-dinner-nights.njk). `ticketUrl` is the Square Online link to buy one: empty = no buy link anywhere.",
+  "dinners": {
+    "nights": ["2027-01-12", "2027-01-13"],
+    "time": "",
+    "price": "",
+    "seats": null,
+    "ticketUrl": ""
+  },
+
   "_comment_phoneOrders": "false while the kitchen can't take food orders by phone (client, 2026-10-02: not for the first few weeks after opening, for capacity). Every 'call ahead' line on the site and in the generated post captions is conditional on this, so flipping it to true turns them all back on. Catering inquiries by phone are separate and always shown.",
   "phoneOrders": false,
   "constructionNotice": "Pardon our crumbs. This site is still under construction, so some details may change."

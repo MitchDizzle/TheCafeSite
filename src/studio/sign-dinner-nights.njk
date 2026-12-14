@@ -1,0 +1,54 @@
+---
+layout: layouts/piece.njk
+title: "The Café — Dinner nights sign"
+canvasW: "8.5in"
+canvasH: "11in"
+pageSize: "8.5in 11in"
+pageCss: "/assets/css/studio/sign.css"
+
+tags: studio
+studioTitle: "Dinner nights sign"
+studioCategory: "Signs"
+studioSize: "8.5 × 11 in portrait · the board, or a stand-up holder"
+studioNote: "Dinner nights are coming back (Mitch 2026-12-14): the next two nights from site.json → dinners. The time, the price and the seats show once they're filled in there; until then it says tickets are coming soon. Print at 100%, in colour."
+studioW: 816
+studioH: 1056
+studioOrder: 37
+---
+{%- set d = site.dinners %}
+<link rel="stylesheet" href="{{ '/assets/css/studio/sign-dinner-nights.css' | bust }}">
+<div class="canvas sign sign--dinners">
+    {% include "partials/studio/sign-mast.njk" %}
+
+    <div class="dn-head">
+        <p class="p-eyebrow dn-eyebrow">Coming back in the new year</p>
+        <h2 class="p-display dn-title">Dinner Nights</h2>
+        <p class="p-display-italic dn-sub">at The Café</p>
+    </div>
+
+    <div class="dn-nights">
+        {%- for night in d.nights %}
+        <div class="dn-night">
+            <p class="p-label dn-weekday">{{ night | dayDate("weekday") }}</p>
+            <p class="p-display dn-date">{{ night | dayDate("monthDay") }}</p>
+            {%- if d.time %}<p class="p-body dn-time">{{ d.time }}</p>{% endif %}
+        </div>
+        {%- endfor %}
+    </div>
+
+    {%- if d.price %}
+    <p class="p-display dn-price">{{ d.price }} <span class="p-body">a person</span></p>
+    {%- endif %}
+
+    <p class="p-body dn-line">
+        {%- if d.seats %}Only {{ d.seats }} seats a night, so get your ticket early.
+        {%- else %}Seats are limited, so get your ticket early.{% endif %}
+    </p>
+    <p class="p-display dn-tickets ink-teal">
+        {%- if d.ticketUrl %}Tickets at the counter or online
+        {%- else %}Tickets coming soon{% endif %}
+    </p>
+
+    <div class="sign-spacer"></div>
+    <p class="p-body sign-foot">Ask us at the counter, or call {{ site.phone }}.</p>
+</div>
