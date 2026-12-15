@@ -12,7 +12,7 @@
 //   - replace the item's photo (what online ordering shows).
 //   - write the item's description, what online ordering shows under its
 //     name (Mitch 2026-12-15: "Two cookies, baked here"). Each kind's sign
-//     name is the sign's own (lib/signs.js, saveSignNames), not Square's.
+//     name is the sign's own (lib/signs.js, saveSignSettings), and so is Treat, not Square's.
 //   - make a new dessert at its own price, in the dessert category, set up
 //     like the dessert already there that's on the most sales channels.
 //   - take a dessert off the POS screens or put it back (Mitch 2026-11-17:

@@ -276,6 +276,11 @@
 .m-warn { margin: 0 0 0.5rem; padding: 0.35rem 0.6rem; border-radius: 0.35rem; background: #FDF0D5; color: #6B4A00; font-size: 0.92rem; }
 .m-dessert.off-pos .m-price, .m-dessert.off-pos .m-warn { display: none; }
 .m-dessert .m-pos input { width: 1.2rem; height: 1.2rem; }
+/* On the POS and A treat, side by side (Mitch 2026-12-15). */
+.m-dessert .m-ticks { display: flex; flex-wrap: wrap; gap: 0 1.4rem; margin: -0.3rem 0 0.6rem; }
+.m-dessert .m-ticks .m-pos { margin: 0; }
+.m-dessert .m-treat small { font-weight: 400; color: var(--muted); }
+.m-dessert.off-pos .m-treat { display: none; }
 /* Off the POS: dimmed and folded to its name, photo and tick. */
 .m-dessert.off-pos { opacity: 0.7; }
 .m-dessert.off-pos .m-kinds, .m-dessert.off-pos .m-list { display: none; }

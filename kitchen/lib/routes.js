@@ -276,7 +276,7 @@ async function handle(req, res) {
     const refused = pinRefusal(body.pin);
     if (refused) return send(res, 200, { ok: false, message: refused });
     try {
-      if (url.pathname === "/api/front-desserts") return send(res, 200, { ok: true, items: require("./signs").withSignNames(await dessertItems()) });
+      if (url.pathname === "/api/front-desserts") return send(res, 200, { ok: true, items: require("./signs").withSignSettings(await dessertItems()) });
       if (url.pathname === "/api/front-dessert-photo") {
         await loadCatalog();
         await saveDessertPhoto(body.itemId, body.photo);
@@ -288,8 +288,8 @@ async function handle(req, res) {
       }
       await loadCatalog();
       const saved = await saveDesserts({ kinds: body.kinds, lists: body.lists, pos: body.pos });
-      // The sign names are the sign's, kept here, not Square's.
-      const signed = require("./signs").saveSignNames(body.signNames);
+      // The sign names and treats are the signs', kept here, not Square's.
+      const signed = require("./signs").saveSignSettings({ names: body.signNames, treats: body.treats });
       const said = [
         saved.length ? `Saved in Square: ${saved.join(", ")}. Online ordering updates within a minute or so.` : "",
         signed.length ? `For the signs: ${signed.join(", ")}.` : "",

@@ -54,7 +54,10 @@
           ${descBox(it)}
           ${it.noPrice ? `<p class="m-warn">${it.price == null ? "No price in Square, so the iPad asks for an amount. Type the price and Save." : "A kind has no price in Square, so the iPad asks for an amount for it. Save puts this price on every kind."}</p>` : ""}
           ${it.noAsk ? `<p class="m-warn">The iPad doesn't ask which kind (it rings the first). Save fixes it.</p>` : ""}
-          ${it.pos === null ? "" : `<label class="check m-pos"><input type="checkbox" data-pos="${esc(it.id)}" data-was="${it.pos ? 1 : 0}"${it.pos ? " checked" : ""}><span>On the POS</span></label>`}
+          <div class="m-ticks">
+            ${it.pos === null ? "" : `<label class="check m-pos"><input type="checkbox" data-pos="${esc(it.id)}" data-was="${it.pos ? 1 : 0}"${it.pos ? " checked" : ""}><span>On the POS</span></label>`}
+            <label class="check m-pos m-treat"><input type="checkbox" data-treat data-was="${it.treat ? 1 : 0}"${it.treat ? " checked" : ""}><span>A treat <small>under Treats on the signs</small></span></label>
+          </div>
           <div class="m-kinds" data-kinds="${esc(it.id)}">
             <p class="m-kind-head"><span>Kind</span><span>Left</span></p>
             ${it.kinds.map((k) => kindHtml(k, it)).join("")}
@@ -72,7 +75,7 @@
         and shows a kind sold out online at 0. Leave it blank not to count one.
         <b>Remove</b> a kind once it's gone for good; <b>Add</b> a new one at the same price, or make a <b>new dessert</b> at the bottom for another price.
         Unticked options are hidden from online ordering. A new photo goes to Square straight away.
-        <b>On the sign</b> is a kind's name on the dessert signs (blank, the sign makes one); <b>Description</b> is what online ordering shows under the dessert.
+        <b>On the sign</b> is a kind's name on the dessert signs (blank, the sign makes one); <b>Description</b> is what online ordering shows under the dessert. <b>A treat</b> lists it under Treats at the bottom of the dessert signs.
         Untick <b>On the POS</b> to take a dessert off the iPad's Desserts tab without deleting it: its count, photo and kinds stay, and one tick puts it back. <b>Price</b> goes on every kind of that dessert.</p>
         <form id="m-desserts" novalidate>${r.items.filter((it) => it.pos !== false).map(itemHtml).join("")}
           ${r.items.some((it) => it.pos === false) ? `<h3 class="m-off-head">Off the POS <small>tick On the POS to put one back, at the end of the Desserts tab</small></h3>
@@ -182,8 +185,11 @@
       }));
       const pos = [...form.querySelectorAll("[data-pos]")].filter((x) => (x.checked ? "1" : "0") !== x.dataset.was)
         .map((x) => ({ item: x.dataset.pos, on: x.checked }));
+      // Under Treats on the signs (Mitch 2026-12-15), the signs' own.
+      const treats = [...form.querySelectorAll("[data-treat]")].filter((x) => (x.checked ? "1" : "0") !== x.dataset.was)
+        .map((x) => ({ item: x.closest(".m-dessert").dataset.name, on: x.checked }));
       busy("Desserts", "Saving to Square…");
-      result("Desserts", await postJson("/api/front-desserts-save", { pin: Front.pin, kinds, lists, pos, signNames }));
+      result("Desserts", await postJson("/api/front-desserts-save", { pin: Front.pin, kinds, lists, pos, signNames, treats }));
     });
   }
 

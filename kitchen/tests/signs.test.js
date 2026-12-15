@@ -299,12 +299,23 @@ test("signs: a cookie that doesn't say so gets Cookie on the end (Mitch 2026-12-
 
 test("signs: a sign name typed in Desserts wins; blank goes back to the sign's own (Mitch 2026-12-15)", () => {
   const items = () => [{ name: "Homemade Cookies", price: 1.75, kinds: [{ name: "Snicker Doodle (2)", count: 5 }, { name: "Triple Chocolate Chip (2)", count: 5 }] }];
-  const shown = signs.withSignNames(items());
+  const shown = signs.withSignSettings(items());
   assert.deepEqual(shown[0].kinds.map((k) => [k.sign, k.signAuto]), [["", "Snicker Doodle Cookies (2)"], ["Triple Chocolate Cookies (2)", "Triple Chocolate Chip Cookies (2)"]]);
-  signs.saveSignNames([{ item: "Homemade Cookies", kind: "Snicker Doodle (2)", name: "Snickerdoodles (2)" }, { item: "Homemade Cookies", kind: "Triple Chocolate Chip (2)", name: "" }]);
+  signs.saveSignSettings({ names: [{ item: "Homemade Cookies", kind: "Snicker Doodle (2)", name: "Snickerdoodles (2)" }, { item: "Homemade Cookies", kind: "Triple Chocolate Chip (2)", name: "" }] });
   const rows = (o = signs.fridgeSettings()) => signs.fridgeRows(items(), { ...o, show: [], hide: [] }).map((r) => r.name);
   assert.deepEqual(rows(), ["Snickerdoodles (2)", "Triple Chocolate Chip Cookies (2)"], "typed wins; blank clears even a default name");
-  signs.saveSignNames([{ item: "Homemade Cookies", kind: "Snicker Doodle (2)", name: "" }, { item: "Homemade Cookies", kind: "Triple Chocolate Chip (2)", name: "Triple Chocolate Cookies (2)" }]);
+  signs.saveSignSettings({ names: [{ item: "Homemade Cookies", kind: "Snicker Doodle (2)", name: "" }, { item: "Homemade Cookies", kind: "Triple Chocolate Chip (2)", name: "Triple Chocolate Cookies (2)" }] });
   assert.deepEqual(rows(), ["Snicker Doodle Cookies (2)", "Triple Chocolate Cookies (2)"]);
   assert.equal(signs.fridgeSettings().names["M&M Brown Butter Chocolate Chip (2)"], "M&M Cookies (2)", "the other defaults are still there");
+});
+
+test("signs: Cinnamon Roll is a treat; the Treat tick in Desserts adds and takes one off (Mitch 2026-12-15)", () => {
+  const items = () => [{ name: "Cinnamon Roll", price: 2.5, kinds: [{ name: "Regular", count: 4 }] }, { name: "Pie", price: 3.5, kinds: [{ name: "Banana Pie", count: 2 }] }];
+  assert.deepEqual(signs.withSignSettings(items()).map((i) => i.treat), [true, false]);
+  signs.saveSignSettings({ treats: [{ item: "Pie", on: true }, { item: "Cinnamon Roll", on: false }] });
+  assert.deepEqual(signs.withSignSettings(items()).map((i) => i.treat), [false, true]);
+  const rows = signs.fridgeRows(items(), { ...signs.fridgeSettings(), show: ["Cinnamon Roll"], hide: [] });
+  assert.deepEqual(rows.map((r) => [r.name, r.treat]), [["Banana Pie", true], ["Cinnamon Roll", false]]);
+  signs.saveSignSettings({ treats: [{ item: "Pie", on: false }, { item: "Cinnamon Roll", on: true }] });
+  assert.deepEqual(signs.fridgeSettings().treats, ["Cookies", "Homemade Cookies", "Dessert Bar", "Cinnamon Roll"], "back to the default");
 });

@@ -93,7 +93,8 @@ const OLD_SKIP = ["Cheesecake", "Cinnamon Roll", "Pecan Sticky Bun"];
 const FRIDGE_DEFAULTS = {
   skipItems: ["Cinnamon Roll", "Pecan Sticky Bun"],
   // "Homemade Cookies": the cookies' name in Square since 2026-11.
-  treats: ["Cookies", "Homemade Cookies", "Dessert Bar"],
+  // Cinnamon Roll since 2026-12-15 (Mitch); Desserts has a Treat tick for each.
+  treats: ["Cookies", "Homemade Cookies", "Dessert Bar", "Cinnamon Roll"],
   names: {
     "M&M Brown Butter Chocolate Chip (2)": "M&M Cookies (2)",
     "Triple Chocolate Chip (2)": "Triple Chocolate Cookies (2)",
@@ -113,7 +114,10 @@ function keptChoices() {
   let kept = {};
   try { kept = JSON.parse(fs.readFileSync(SIGNS_FILE, "utf8")); } catch {}
   if (Array.isArray(kept.skipItems) && kept.skipItems.join("|") === OLD_SKIP.join("|")) delete kept.skipItems;
-  if (JSON.stringify(kept.treats) === JSON.stringify(FRIDGE_DEFAULTS.treats) || JSON.stringify(kept.treats) === JSON.stringify(["Cookies", "Dessert Bar"])) delete kept.treats;
+  // The defaults as they were count as the default too, so a new one
+  // (Cinnamon Roll, 2026-12-15) still reaches that PC.
+  const oldTreats = [FRIDGE_DEFAULTS.treats, ["Cookies", "Dessert Bar"], ["Cookies", "Homemade Cookies", "Dessert Bar"]].map((t) => JSON.stringify(t));
+  if (oldTreats.includes(JSON.stringify(kept.treats))) delete kept.treats;
   if (JSON.stringify(kept.names) === JSON.stringify(FRIDGE_DEFAULTS.names)) delete kept.names;
   return kept;
 }
@@ -199,13 +203,17 @@ function fridgeRows(items, o = fridgeSettings(), drinks = []) {
   return rows;
 }
 
-// Each kind's sign name, for Manage -> Desserts (Mitch 2026-12-15): `sign`,
-// the one typed there or a default of FRIDGE_DEFAULTS.names ("" for none),
-// and `signAuto`, what the sign says without one ("Snicker Doodle Cookies
-// (2)"). items: dessertItems()'s, given back with these on each kind.
-function withSignNames(items, o = fridgeSettings()) {
+// The signs' own settings, for Manage -> Desserts (Mitch 2026-12-15): on
+// each dessert `treat`, listed under Treats at the bottom of the signs, and
+// on each kind `sign`, the name typed there or a default of
+// FRIDGE_DEFAULTS.names ("" for none), and `signAuto`, what the sign says
+// without one ("Snicker Doodle Cookies (2)"). items: dessertItems()'s,
+// given back with these on.
+function withSignSettings(items, o = fridgeSettings()) {
+  const has = (list, w) => list.some((x) => x.trim().toLowerCase() === String(w).trim().toLowerCase());
   for (const item of items || []) {
     if (item.missing) continue;
+    item.treat = has(o.treats, item.name);
     for (const k of item.kinds || []) {
       const key = label(item.name, k.name);
       k.sign = o.names[key] || "";
@@ -215,17 +223,31 @@ function withSignNames(items, o = fridgeSettings()) {
   return items;
 }
 
-// changes: [{ item, kind, name }], the sign names typed in Desserts, by the
-// dessert's and the kind's names in Square. Kept with the sign's other
-// choices (data/signs.json `names`, for good). Empty puts back the name
-// the sign makes itself, even over a default. Returns words for the reply.
-function saveSignNames(changes) {
-  const list = (Array.isArray(changes) ? changes : []).filter((c) => c && c.item && c.kind);
-  if (!list.length) return [];
+// From Desserts, only what changed there: names, [{ item, kind, name }],
+// the sign names, by the dessert's and the kind's names in Square; treats,
+// [{ item, on }]. Kept with the sign's other choices (data/signs.json
+// `names` and `treats`, for good). An empty name puts back the one the sign
+// makes itself, even over a default. Returns words for the reply.
+function saveSignSettings({ names: nameChanges, treats: treatChanges } = {}) {
+  const list = (Array.isArray(nameChanges) ? nameChanges : []).filter((c) => c && c.item && c.kind);
+  const treatList = (Array.isArray(treatChanges) ? treatChanges : []).filter((c) => c && c.item);
+  if (!list.length && !treatList.length) return [];
   const o = keptChoices();
+  const done = [];
+  if (treatList.length) {
+    let treats = Array.isArray(o.treats) ? o.treats.map(String) : [...FRIDGE_DEFAULTS.treats];
+    for (const c of treatList) {
+      const item = cleanText(c.item);
+      treats = treats.filter((t) => t.trim().toLowerCase() !== item.toLowerCase());
+      if (c.on) treats.push(item);
+      done.push(`${item} ${c.on ? "under" : "not under"} Treats`);
+    }
+    const same = (a, b) => a.length === b.length && a.every((t) => b.some((x) => x.toLowerCase() === t.toLowerCase()));
+    if (same(treats, FRIDGE_DEFAULTS.treats)) delete o.treats;
+    else o.treats = treats;
+  }
   // Only the file's own names: the defaults fill in the rest (fridgeSettings).
   const names = { ...(o.names && typeof o.names === "object" ? o.names : {}) };
-  const done = [];
   for (const c of list) {
     const key = label(cleanText(c.item), cleanText(c.kind));
     const typed = cleanText(c.name).slice(0, 60);
@@ -918,4 +940,4 @@ async function buildSigns(date, fridgeOn, want = ALL_PAGES, week = "next", fresh
   };
 }
 
-module.exports = { buildSigns, postPicture, postMarkup, postCaption, postDoc, signDay, todayPage, sidesPage, dayPage, weekPage, counterPage, fridgePage, fridgeRows, fridgeDrinks, saveFridge, fridgeSettings, withSignNames, saveSignNames, renderHtml, label };
+module.exports = { buildSigns, postPicture, postMarkup, postCaption, postDoc, signDay, todayPage, sidesPage, dayPage, weekPage, counterPage, fridgePage, fridgeRows, fridgeDrinks, saveFridge, fridgeSettings, withSignSettings, saveSignSettings, renderHtml, label };
