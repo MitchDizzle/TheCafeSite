@@ -38,6 +38,14 @@ const squareDaily = (fresh) => cached("daily", () => require("./specials/daily")
 const squareDesserts = (fresh) => cached("desserts", () => require("./desserts").dessertItems(), fresh);
 const squareDrinks = (fresh) => cached("drinks", () => fridgeDrinks(), fresh);
 
+// A cookie that doesn't say so: "Snicker Doodle Cookie" (src/_lib/dessert-name.js).
+let cookieName;
+try {
+  ({ cookieName } = require(path.join(DIR, "..", "src", "_lib", "dessert-name.js")));
+} catch {
+  cookieName = (item, name) => name;
+}
+
 let caption;
 try {
   caption = require(path.join(DIR, "..", "src", "_lib", "specials-caption.js"));
@@ -171,7 +179,7 @@ function fridgeRows(items, o = fridgeSettings(), drinks = []) {
       const out = k.count === 0;
       const usual = !out && !has(o.skipItems, item.name);
       rows.push({
-        key, name: o.names[key] || key, item: item.name, price: item.price, out, usual,
+        key, name: o.names[key] || cookieName(item.name, key), item: item.name, price: item.price, out, usual,
         on: has(o.show, key) ? true : has(o.hide, key) ? false : usual,
         treat: has(o.treats, item.name),
         // An item's options ("Cheesecake Sauce: Caramel or Chocolate"), for

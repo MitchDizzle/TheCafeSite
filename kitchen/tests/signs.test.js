@@ -289,3 +289,10 @@ test("signs: the post's picture is 1080 x 1350", { skip: !chrome && "no Chrome h
   assert.match(r.caption, /Meatloaf/);
   delete plan.days[mon];
 });
+
+test("signs: a cookie that doesn't say so gets Cookie on the end (Mitch 2026-12-15)", () => {
+  const items = [{ name: "Homemade Cookies", price: 1.75, kinds: [{ name: "Snicker Doodle", count: 5 }, { name: "Snicker Doodle (2)", count: 5 }, { name: "Triple Chocolate Chip (2)", count: 5 }, { name: "Sugar Cookie", count: 5 }] },
+    { name: "Pie", price: 3.5, kinds: [{ name: "Banana Pie", count: 2 }] }];
+  const names = signs.fridgeRows(items, { ...signs.fridgeSettings(), show: [], hide: [] }).map((r) => r.name);
+  assert.deepEqual(names, ["Banana Pie", "Snicker Doodle Cookie", "Snicker Doodle Cookies (2)", "Triple Chocolate Cookies (2)", "Sugar Cookie"]);
+});

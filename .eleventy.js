@@ -105,6 +105,8 @@ module.exports = function (eleventyConfig) {
     // (Fruit Side and Chips, Mitch 2026-12-10).
     return [...row.choices, ...(row.alsoOnSpecials || [])].filter((c) => !skip.has(String(c).toLowerCase()));
   });
+  // A cookie that doesn't say so on a dessert sign: "Snicker Doodle Cookie".
+  eleventyConfig.addFilter("cookieName", require("./src/_lib/dessert-name.js").cookieName);
   eleventyConfig.addFilter("latestWeek", require("./src/_lib/specials-caption.js").latestWeek);
   // "with your choice of side" / "with A and B": see specialSides there.
   // The week with site.json's closed days put in their place (weekly post).

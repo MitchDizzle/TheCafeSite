@@ -21,7 +21,7 @@
     {%- endif %}
     {%- endfor %}
     {%- for k in kinds %}
-    {%- set _ = rows.push({ name: (o.signNames or {})[k.name] or k.name, price: item.price, lists: (item.lists if loop.last else []), treat: item.name in (o.treats or []) }) %}
+    {%- set _ = rows.push({ name: (o.signNames or {})[k.name] or (item.name | cookieName(k.name)), price: item.price, lists: (item.lists if loop.last else []), treat: item.name in (o.treats or []) }) %}
     {%- endfor %}
     {%- endif %}
     {%- endfor %}
