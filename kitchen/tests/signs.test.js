@@ -296,3 +296,15 @@ test("signs: a cookie that doesn't say so gets Cookie on the end (Mitch 2026-12-
   const names = signs.fridgeRows(items, { ...signs.fridgeSettings(), show: [], hide: [] }).map((r) => r.name);
   assert.deepEqual(names, ["Banana Pie", "Snicker Doodle Cookie", "Snicker Doodle Cookies (2)", "Triple Chocolate Cookies (2)", "Sugar Cookie"]);
 });
+
+test("signs: a sign name typed in Desserts wins; blank goes back to the sign's own (Mitch 2026-12-15)", () => {
+  const items = () => [{ name: "Homemade Cookies", price: 1.75, kinds: [{ name: "Snicker Doodle (2)", count: 5 }, { name: "Triple Chocolate Chip (2)", count: 5 }] }];
+  const shown = signs.withSignNames(items());
+  assert.deepEqual(shown[0].kinds.map((k) => [k.sign, k.signAuto]), [["", "Snicker Doodle Cookies (2)"], ["Triple Chocolate Cookies (2)", "Triple Chocolate Chip Cookies (2)"]]);
+  signs.saveSignNames([{ item: "Homemade Cookies", kind: "Snicker Doodle (2)", name: "Snickerdoodles (2)" }, { item: "Homemade Cookies", kind: "Triple Chocolate Chip (2)", name: "" }]);
+  const rows = (o = signs.fridgeSettings()) => signs.fridgeRows(items(), { ...o, show: [], hide: [] }).map((r) => r.name);
+  assert.deepEqual(rows(), ["Snickerdoodles (2)", "Triple Chocolate Chip Cookies (2)"], "typed wins; blank clears even a default name");
+  signs.saveSignNames([{ item: "Homemade Cookies", kind: "Snicker Doodle (2)", name: "" }, { item: "Homemade Cookies", kind: "Triple Chocolate Chip (2)", name: "Triple Chocolate Cookies (2)" }]);
+  assert.deepEqual(rows(), ["Snicker Doodle Cookies (2)", "Triple Chocolate Cookies (2)"]);
+  assert.equal(signs.fridgeSettings().names["M&M Brown Butter Chocolate Chip (2)"], "M&M Cookies (2)", "the other defaults are still there");
+});

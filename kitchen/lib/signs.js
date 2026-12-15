@@ -199,6 +199,49 @@ function fridgeRows(items, o = fridgeSettings(), drinks = []) {
   return rows;
 }
 
+// Each kind's sign name, for Manage -> Desserts (Mitch 2026-12-15): `sign`,
+// the one typed there or a default of FRIDGE_DEFAULTS.names ("" for none),
+// and `signAuto`, what the sign says without one ("Snicker Doodle Cookies
+// (2)"). items: dessertItems()'s, given back with these on each kind.
+function withSignNames(items, o = fridgeSettings()) {
+  for (const item of items || []) {
+    if (item.missing) continue;
+    for (const k of item.kinds || []) {
+      const key = label(item.name, k.name);
+      k.sign = o.names[key] || "";
+      k.signAuto = cookieName(item.name, key);
+    }
+  }
+  return items;
+}
+
+// changes: [{ item, kind, name }], the sign names typed in Desserts, by the
+// dessert's and the kind's names in Square. Kept with the sign's other
+// choices (data/signs.json `names`, for good). Empty puts back the name
+// the sign makes itself, even over a default. Returns words for the reply.
+function saveSignNames(changes) {
+  const list = (Array.isArray(changes) ? changes : []).filter((c) => c && c.item && c.kind);
+  if (!list.length) return [];
+  const o = keptChoices();
+  // Only the file's own names: the defaults fill in the rest (fridgeSettings).
+  const names = { ...(o.names && typeof o.names === "object" ? o.names : {}) };
+  const done = [];
+  for (const c of list) {
+    const key = label(cleanText(c.item), cleanText(c.kind));
+    const typed = cleanText(c.name).slice(0, 60);
+    const def = FRIDGE_DEFAULTS.names[key];
+    if (typed && typed !== def) names[key] = typed;
+    else if (!typed && def) names[key] = "";
+    else delete names[key];
+    done.push(typed ? `${key} reads "${typed}" on the sign` : `${key} reads "${cookieName(cleanText(c.item), key)}" on the sign`);
+  }
+  o.names = names;
+  if (!Object.keys(o.names).length) delete o.names;
+  fs.mkdirSync(DATA, { recursive: true });
+  fs.writeFileSync(SIGNS_FILE, JSON.stringify(o, null, 2));
+  return done;
+}
+
 // on: the kinds ticked, by key; rows: fridgeRows() as it was shown. Only a
 // tick that differs from the usual is kept, and only for today. The other
 // keys are written back only as the file chose them (keptChoices).
@@ -875,4 +918,4 @@ async function buildSigns(date, fridgeOn, want = ALL_PAGES, week = "next", fresh
   };
 }
 
-module.exports = { buildSigns, postPicture, postMarkup, postCaption, postDoc, signDay, todayPage, sidesPage, dayPage, weekPage, counterPage, fridgePage, fridgeRows, fridgeDrinks, saveFridge, fridgeSettings, renderHtml, label };
+module.exports = { buildSigns, postPicture, postMarkup, postCaption, postDoc, signDay, todayPage, sidesPage, dayPage, weekPage, counterPage, fridgePage, fridgeRows, fridgeDrinks, saveFridge, fridgeSettings, withSignNames, saveSignNames, renderHtml, label };

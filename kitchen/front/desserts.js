@@ -22,9 +22,16 @@
     const left = (c) => (c === null ? "" : String(c));
     const countBox = (name, value) => `<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="${esc(value)}" placeholder="–" aria-label="${esc(name)}: how many left">`;
     // A dessert of one kind has Square's "Regular": shown as the dessert.
+    // Under each kind, its name on the dessert signs (Mitch 2026-12-15),
+    // the board's own: empty, the sign makes one (signAuto, the placeholder).
+    const signBox = (k, it, value = "", auto = "") => `<label class="m-kind-sign">On the sign <input type="text" data-sign data-kind-name="${esc(k)}" data-was="${esc(value)}" value="${esc(value)}" maxlength="60" placeholder="${esc(auto)}" aria-label="${esc(k === "Regular" ? it.name : k)}: name on the dessert sign"></label>`;
     const kindHtml = (k, it) => `<div class="m-kind${k.count === 0 ? " out" : ""}" data-kind="${esc(k.id)}" data-was="${left(k.count)}">
         <span class="m-kind-name">${esc(k.name === "Regular" ? it.name : k.name)}</span>${countBox(k.name, left(k.count))}<button type="button" data-remove>Remove</button>
+        ${signBox(k.name, it, k.sign || "", k.signAuto || "")}
       </div>`;
+    // What online ordering shows under the dessert's name (Mitch 2026-12-15).
+    const descBox = (it) => `<label class="m-desc"><span>Description <small>what online ordering shows</small></span>
+        <textarea data-desc rows="2" maxlength="500" data-was="${esc(it.description || "")}" placeholder="e.g. Two cookies, baked here" aria-label="${esc(it.name)}: description for online ordering">${esc(it.description || "")}</textarea></label>`;
     // The price of every kind (Mitch 2026-11-17: Pies had none, so the iPad
     // asked for an amount). With a kind unpriced, the price shown counts as
     // changed, so Save puts it on that kind too.
@@ -35,7 +42,7 @@
     const optHtml = (o) => `<label class="check${o.off ? " off" : ""}"><input type="checkbox" data-opt="${esc(o.id)}"${o.off ? "" : " checked"}><span>${esc(o.name)}</span></label>`;
     const itemHtml = (it) => it.missing
       ? `<section class="m-card"><h3>${esc(it.name)}</h3><p class="m-error">Not found in Square under this name.</p></section>`
-      : `<section class="m-card m-dessert${it.pos === false ? " off-pos" : ""}" data-item="${esc(it.id)}">
+      : `<section class="m-card m-dessert${it.pos === false ? " off-pos" : ""}" data-item="${esc(it.id)}" data-name="${esc(it.name)}">
         <div class="m-photo">
           ${it.photo ? `<img src="${esc(it.photo)}" alt="${esc(it.name)}">` : `<div class="m-nophoto">No photo</div>`}
           <label>${it.photo ? "Change photo" : "Add photo"}<input type="file" accept="image/*" data-photo="${esc(it.id)}"></label>
@@ -44,6 +51,7 @@
         <div>
           <h3>${esc(it.name)}</h3>
           ${priceBox(it)}
+          ${descBox(it)}
           ${it.noPrice ? `<p class="m-warn">${it.price == null ? "No price in Square, so the iPad asks for an amount. Type the price and Save." : "A kind has no price in Square, so the iPad asks for an amount for it. Save puts this price on every kind."}</p>` : ""}
           ${it.noAsk ? `<p class="m-warn">The iPad doesn't ask which kind (it rings the first). Save fixes it.</p>` : ""}
           ${it.pos === null ? "" : `<label class="check m-pos"><input type="checkbox" data-pos="${esc(it.id)}" data-was="${it.pos ? 1 : 0}"${it.pos ? " checked" : ""}><span>On the POS</span></label>`}
@@ -64,6 +72,7 @@
         and shows a kind sold out online at 0. Leave it blank not to count one.
         <b>Remove</b> a kind once it's gone for good; <b>Add</b> a new one at the same price, or make a <b>new dessert</b> at the bottom for another price.
         Unticked options are hidden from online ordering. A new photo goes to Square straight away.
+        <b>On the sign</b> is a kind's name on the dessert signs (blank, the sign makes one); <b>Description</b> is what online ordering shows under the dessert.
         Untick <b>On the POS</b> to take a dessert off the iPad's Desserts tab without deleting it: its count, photo and kinds stay, and one tick puts it back. <b>Price</b> goes on every kind of that dessert.</p>
         <form id="m-desserts" novalidate>${r.items.filter((it) => it.pos !== false).map(itemHtml).join("")}
           ${r.items.some((it) => it.pos === false) ? `<h3 class="m-off-head">Off the POS <small>tick On the POS to put one back, at the end of the Desserts tab</small></h3>
@@ -101,7 +110,7 @@
     });
     form.addEventListener("input", (e) => {
       const row = e.target.closest(".m-kind");
-      if (row) row.classList.toggle("out", e.target.value.trim() === "0");
+      if (row && !e.target.matches("[data-sign]")) row.classList.toggle("out", e.target.value.trim() === "0");
     });
     form.addEventListener("click", (e) => {
       // Remove marks a kind to go on Save; pressed again, it stays.
@@ -120,8 +129,10 @@
         const name = nameIn.value.replace(/\s+/g, " ").trim();
         if (!name) return nameIn.focus();
         const n = countIn.value.trim();
+        const it = { name: box.closest(".m-dessert").dataset.name };
         box.insertAdjacentHTML("beforebegin", `<div class="m-kind new${n === "0" ? " out" : ""}" data-new="${esc(name)}">
-          <span class="m-kind-name">${esc(name)} <small>(new)</small></span>${countBox(name, n)}<button type="button" data-drop>Remove</button></div>`);
+          <span class="m-kind-name">${esc(name)} <small>(new)</small></span>${countBox(name, n)}<button type="button" data-drop>Remove</button>
+          ${signBox(name, it)}</div>`);
         nameIn.value = countIn.value = "";
         return;
       }
@@ -149,6 +160,7 @@
       const badPrice = [...form.querySelectorAll("[data-price]")].find((x) => !/^\$?(\d{1,2}(\.\d{1,2})?)?$/.test(x.value.trim()));
       if (badPrice) { badPrice.focus(); return alert("Price is like 3.50."); }
       const priceIn = (box) => box.closest(".m-dessert").querySelector("[data-price]");
+      const descIn = (box) => box.closest(".m-dessert").querySelector("[data-desc]");
       const kinds = [...form.querySelectorAll("[data-kinds]")].map((box) => ({
         item: box.dataset.kinds,
         counts: [...box.querySelectorAll(".m-kind[data-kind]:not(.gone)")]
@@ -157,7 +169,12 @@
         remove: [...box.querySelectorAll(".m-kind.gone")].map((row) => row.dataset.kind),
         add: [...box.querySelectorAll(".m-kind[data-new]")].map((row) => ({ name: row.dataset.new, count: count(row) })),
         ...(priceIn(box).value.trim() !== priceIn(box).dataset.was ? { price: priceIn(box).value.trim() } : {}),
+        ...(descIn(box).value.replace(/\s+/g, " ").trim() !== descIn(box).dataset.was ? { description: descIn(box).value } : {}),
       }));
+      // The sign names changed, by the dessert's and the kind's names.
+      const signNames = [...form.querySelectorAll(".m-kind:not(.gone) [data-sign]")]
+        .filter((x) => x.value.trim() !== x.dataset.was)
+        .map((x) => ({ item: x.closest(".m-dessert").dataset.name, kind: x.dataset.kindName, name: x.value.trim() }));
       const lists = [...form.querySelectorAll("[data-list]")].map((l) => ({
         id: l.dataset.list,
         options: [...l.querySelectorAll("[data-opt]")].map((x) => ({ id: x.dataset.opt, off: !x.checked })),
@@ -166,7 +183,7 @@
       const pos = [...form.querySelectorAll("[data-pos]")].filter((x) => (x.checked ? "1" : "0") !== x.dataset.was)
         .map((x) => ({ item: x.dataset.pos, on: x.checked }));
       busy("Desserts", "Saving to Square…");
-      result("Desserts", await postJson("/api/front-desserts-save", { pin: Front.pin, kinds, lists, pos }));
+      result("Desserts", await postJson("/api/front-desserts-save", { pin: Front.pin, kinds, lists, pos, signNames }));
     });
   }
 

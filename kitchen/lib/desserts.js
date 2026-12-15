@@ -10,6 +10,9 @@
 //     from online ordering, kept in Square, one tap to bring back.
 //   - add an option (no price: the sauces cost the same).
 //   - replace the item's photo (what online ordering shows).
+//   - write the item's description, what online ordering shows under its
+//     name (Mitch 2026-12-15: "Two cookies, baked here"). Each kind's sign
+//     name is the sign's own (lib/signs.js, saveSignNames), not Square's.
 //   - make a new dessert at its own price, in the dessert category, set up
 //     like the dessert already there that's on the most sales channels.
 //   - take a dessert off the POS screens or put it back (Mitch 2026-11-17:
@@ -30,6 +33,10 @@ const { mockImages } = require("./mock");
 
 const plain = (msg) => Object.assign(new Error(msg), { plain: true });
 const cleanName = (raw) => String(raw || "").replace(/\s+/g, " ").trim().slice(0, 60);
+// A description from the page: one paragraph, as Square's own editor keeps it.
+const cleanDescription = (raw) => String(raw || "").replace(/\s+/g, " ").trim().slice(0, 500);
+const htmlOf = (s) => (s ? `<p>${s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>` : "");
+const descriptionOf = (item) => String(item.item_data.description_plaintext || item.item_data.description || "").replace(/\s+/g, " ").trim();
 const byOrdinal = (key) => (a, b) => (a[key].ordinal ?? 0) - (b[key].ordinal ?? 0);
 // cfg.dessertItems, then the rest of cfg.dessertCategory, by name.
 function dessertNames() {
@@ -95,7 +102,7 @@ async function dessertItems() {
           .map((m) => ({ id: m.id, name: m.modifier_data.name, off: !!m.modifier_data.hidden_online })),
       });
     }
-    out.push({ id, name: item.item_data.name, photo, price: price == null ? null : price / 100, kinds, lists, pos: onPos(item, tabs), noPrice, noAsk });
+    out.push({ id, name: item.item_data.name, description: descriptionOf(item), photo, price: price == null ? null : price / 100, kinds, lists, pos: onPos(item, tabs), noPrice, noAsk });
   }
   return out;
 }
@@ -136,8 +143,9 @@ function countOf(raw) {
   return n;
 }
 
-// kinds: [{ item, counts: [{ id, count }], remove: [id], add: [{ name, count }], price }]
+// kinds: [{ item, counts: [{ id, count }], remove: [id], add: [{ name, count }], price, description }]
 // price: "3.50" sets every kind to it (and the new ones); blank leaves them.
+// description: only when changed on the page; empty takes it off.
 // Only what was changed on the page comes in, so a count Square has
 // lowered since the page opened (a sale) is never put back up.
 async function saveKinds(changes) {
@@ -198,6 +206,17 @@ async function saveKinds(changes) {
         priced = true;
       }
       if (priced) { changed = true; said.push(`$${(cents / 100).toFixed(2)} each`); }
+    }
+    if (ch.description != null) {
+      const words = cleanDescription(ch.description);
+      if (words !== descriptionOf(item)) {
+        const d = item.item_data;
+        d.description = words;
+        d.description_html = htmlOf(words);
+        delete d.description_plaintext;
+        changed = true;
+        said.push(words ? "description" : "description taken off");
+      }
     }
     if (item.item_data.skip_modifier_screen && needsScreen(item)) {
       item.item_data.skip_modifier_screen = false;

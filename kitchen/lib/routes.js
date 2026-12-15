@@ -276,7 +276,7 @@ async function handle(req, res) {
     const refused = pinRefusal(body.pin);
     if (refused) return send(res, 200, { ok: false, message: refused });
     try {
-      if (url.pathname === "/api/front-desserts") return send(res, 200, { ok: true, items: await dessertItems() });
+      if (url.pathname === "/api/front-desserts") return send(res, 200, { ok: true, items: require("./signs").withSignNames(await dessertItems()) });
       if (url.pathname === "/api/front-dessert-photo") {
         await loadCatalog();
         await saveDessertPhoto(body.itemId, body.photo);
@@ -288,9 +288,13 @@ async function handle(req, res) {
       }
       await loadCatalog();
       const saved = await saveDesserts({ kinds: body.kinds, lists: body.lists, pos: body.pos });
-      return send(res, 200, { ok: true, message: saved.length
-        ? `Saved in Square: ${saved.join(", ")}. Online ordering updates within a minute or so.`
-        : "Nothing changed." });
+      // The sign names are the sign's, kept here, not Square's.
+      const signed = require("./signs").saveSignNames(body.signNames);
+      const said = [
+        saved.length ? `Saved in Square: ${saved.join(", ")}. Online ordering updates within a minute or so.` : "",
+        signed.length ? `For the signs: ${signed.join(", ")}.` : "",
+      ].filter(Boolean);
+      return send(res, 200, { ok: true, message: said.length ? said.join(" ") : "Nothing changed." });
     } catch (err) {
       console.error(`Desserts: ${err.message}`);
       if (err.plain) return send(res, 200, { ok: false, message: err.message });

@@ -125,3 +125,17 @@ test("desserts: a dessert given a second kind gets the iPad asking which again",
   assert.deepEqual([cob.noAsk, cob.noPrice, cob.price], [false, false, 3.75]);
   await assert.rejects(saveDesserts({ kinds: [{ item: cob.id, price: "abc" }] }), /isn't a price/);
 });
+
+test("desserts: a description for online ordering, written to Square and taken off (Mitch 2026-12-15)", async () => {
+  const cake = await item("Cheesecake");
+  let done = await saveDesserts({ kinds: [{ item: cake.id, description: "  New York style,\n baked here " }] });
+  assert.match(done.join(), /Cheesecake \(description\)/);
+  assert.equal((await item("Cheesecake")).description, "New York style, baked here");
+  const { readObject } = require("../lib/catalog");
+  assert.equal((await readObject(cake.id)).item_data.description_html, "<p>New York style, baked here</p>");
+  done = await saveDesserts({ kinds: [{ item: cake.id, description: "New York style, baked here" }] });
+  assert.deepEqual(done, [], "the same words are nothing to save");
+  done = await saveDesserts({ kinds: [{ item: cake.id, description: "" }] });
+  assert.match(done.join(), /description taken off/);
+  assert.equal((await item("Cheesecake")).description, "");
+});

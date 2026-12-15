@@ -298,6 +298,17 @@
 .m-kind.gone .m-kind-name { color: var(--muted); text-decoration: line-through; }
 .m-kind.gone .m-kind-name::after { content: none; }
 .m-kind.new { background: #FFFBF2; border-radius: 0.35rem; }
+/* Under each kind, its name on the dessert signs (Mitch 2026-12-15). */
+.m-kind .m-kind-sign { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.5rem; margin: -0.15rem 0 0.35rem; font-size: 0.85rem; font-weight: 700; color: var(--muted); }
+.m-kind .m-kind-sign input { flex: 1; min-width: 0; font-size: 0.98rem; text-align: left; padding: 0.25rem 0.45rem; border-width: 1.5px; }
+.m-kind .m-kind-sign input::placeholder { color: var(--muted); font-style: italic; opacity: 0.75; }
+.m-kind.gone .m-kind-sign { display: none; }
+/* What online ordering shows under the dessert (Mitch 2026-12-15). */
+.m-dessert .m-desc { display: grid; gap: 0.2rem; margin: 0 0 0.7rem; font-size: 0.92rem; font-weight: 700; color: var(--muted); }
+.m-dessert .m-desc small { font-weight: 400; }
+.m-dessert .m-desc textarea { font: inherit; font-size: 1rem; font-weight: 400; color: var(--text); padding: 0.35rem 0.5rem; border: 2px solid var(--line); border-radius: 0.4rem; resize: vertical; width: 100%; box-sizing: border-box; }
+.m-dessert .m-desc textarea:focus { outline: none; border-color: var(--teal); }
+.m-dessert.off-pos .m-desc { display: none; }
 .m-add-kind input:nth-child(2) { flex: 0 0 4.2rem; text-align: center; }
 /* New dessert: name, price, how many, then the button. */
 .m-new-fields { display: grid; grid-template-columns: minmax(0, 1fr) 6.5rem 4.2rem; gap: 0.6rem; align-items: end; }
