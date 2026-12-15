@@ -31,6 +31,25 @@ test("signs: five pages from the day's plan and Square's desserts", async () => 
   assert.equal((r.html.match(/data-page="/g) || []).length - 8, 5, "five pages (and the eight rules that hide one)");
 });
 
+test("signs: the deli salad that changes is on the sides list, today only (Mitch 2026-12-15)", async () => {
+  plan.swapSides = ["Potato Salad", "Coleslaw"];
+  plan.soupSide = false;
+  plan.extraSides[today] = [];
+  plan.saladNow = "Tortellini Salad";
+  plan.days[today] = day("Pot Roast", "Italian Wedding", { sides: ["Green Beans"] });
+  const now = await signs.buildSigns(today);
+  assert.match(now.html, /<li>Tortellini Salad <small class="ts-today">today only/);
+  plan.days[today].items["Deli Salad of the Day"] = { today: "Cucumber Dill Salad", prices: {} };
+  const typed = await signs.buildSigns(today);
+  assert.match(typed.html, /<li>Cucumber Dill Salad <small class="ts-today">today only/, "the salad typed for the day wins");
+  assert.doesNotMatch(typed.html, /Tortellini Salad/);
+  plan.days[today].items["Deli Salad of the Day"] = { today: "", prices: {} };
+  const out = await signs.buildSigns(today);
+  assert.doesNotMatch(out.html, /Cucumber Dill Salad|Tortellini Salad/, "an empty box is sold out");
+  plan.saladNow = "";
+  delete plan.days[today].items["Deli Salad of the Day"];
+});
+
 test("signs: the special, sides & soup on one sign", async () => {
   plan.swapSides = ["Potato Salad", "Coleslaw"];
   plan.soupSide = true;

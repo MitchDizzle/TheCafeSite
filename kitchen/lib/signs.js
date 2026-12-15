@@ -31,6 +31,7 @@ const { pathToFileURL } = require("url");
 const { DIR, DATA, MOCK, cfg } = require("./config");
 const { localDate, cleanText } = require("./util");
 const { plan, siteFieldFor, modsFor, extrasOn } = require("./specials/plan");
+const { isSaladKey } = require("./specials/salad");
 // Square's answers, kept until Refresh from Square (lib/square-cache.js).
 const { cached, readAt, takeStale } = require("./square-cache");
 const squareDaily = (fresh) => cached("daily", () => require("./specials/daily").dailyItems(), fresh);
@@ -242,6 +243,12 @@ function signDay(date, daily = [], today = localDate()) {
   if (day && day.anySide) { d.anySide = true; if (day.defaultSide) d.defaultSide = cleanText(day.defaultSide); }
   else if (day && Array.isArray(day.sides) && day.sides.length) d.sides = day.sides.map(cleanText).filter(Boolean);
   d.extraSides = extrasOn(date);
+  // The deli salad that changes (Mitch 2026-12-14): the one typed in its box
+  // for this day (an empty box is sold out), else, for today, the one there
+  // is now. Listed with the day's own sides, marked today only (Mitch
+  // 2026-12-15: it was left off the sides list).
+  const saladBox = Object.entries((day && day.items) || {}).find(([name]) => isSaladKey(name));
+  d.salad = cleanText(saladBox ? saladBox[1].today : date === today ? plan.saladNow : "");
   d.modifiers = modsFor(date, day).words;
   d.soupNote = (plan.siteSoupNotes || {})[date] || "";
   return d;
@@ -299,7 +306,8 @@ function swapParts(d, { swapSides = [], soupSide = false } = {}, box = "ts-regul
   // listed again under the swaps.
   const own = new Set([...(d.sides || []).flatMap((s) => [s, ...s.split(/\s+or\s+/i)]), def].filter(Boolean).map((s) => s.toLowerCase()));
   const swaps = [
-    ...(d.extraSides || []).filter((c) => !own.has(c.toLowerCase())).map((c) => `<li>${esc(c)} <small class="ts-today">today only</small></li>`),
+    ...[...(d.extraSides || []), d.salad].filter((c, i, all) => c && !own.has(c.toLowerCase()) && all.findIndex((x) => x && x.toLowerCase() === c.toLowerCase()) === i)
+      .map((c) => `<li>${esc(c)} <small class="ts-today">today only</small></li>`),
     ...swapSides.filter((c) => !own.has(c.toLowerCase())).map((c) => `<li>${esc(c)}</li>`),
     ...(soupSide && d.soup ? ["<li>Cup of the day&rsquo;s soup</li>"] : []),
   ];
