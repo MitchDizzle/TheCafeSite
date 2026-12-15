@@ -2,6 +2,42 @@
   "_note": "The photos on /gallery that aren't food from the menu: catering spreads and the cafe itself. Food photos are in src/_data/photos.json. Images live in src/assets/gallery/ (the storefront-at-sunset photo is src/assets/photos/storefront.jpg, shared with the newspaper piece) as web copies: at most about 2000px, camera and GPS data stripped. After adding one, run `npm run thumbs` for the gallery's small copy. `caption` is the short name shown under the tile; `alt` says what is in the picture, for screen readers. The tiles are cropped to 4:3, and `position` (a CSS object-position) keeps the subject in the crop; a tap opens the whole photo. No people: the staff do not want photos of themselves online.",
   "catering": [
     {
+      "file": "/assets/gallery/taco-bar-room-12-11-26.webp",
+      "caption": "A Christmas party taco bar",
+      "alt": "A decorated hall set for a holiday party: two long buffet tables in white skirting with silver chafing dishes and stacks of plates, giant nutcrackers at the far end, a lit Christmas tree and a lighted dessert table behind.",
+      "position": "center"
+    },
+    {
+      "file": "/assets/gallery/taco-bar-line-12-11-26.webp",
+      "caption": "Chips, taco shells and the hot line",
+      "alt": "A buffet line of tortilla chips, a layered taco dip with olives and cheese, taco shells and silver chafing dishes, in front of a fireplace, a Christmas tree and a tall nutcracker.",
+      "position": "40% center"
+    },
+    {
+      "file": "/assets/gallery/taco-bar-fajitas-12-11-26.webp",
+      "caption": "Fajita beef and the toppings",
+      "alt": "A chafing dish of fajita beef with peppers and onions beside the toppings: shredded lettuce, cheddar, salsa, diced tomatoes, sour cream, jalapeños, black olives and warm queso.",
+      "position": "center"
+    },
+    {
+      "file": "/assets/gallery/taco-bar-meats-12-11-26.webp",
+      "caption": "Taco meats and sides, kept hot",
+      "alt": "Two silver chafing dishes on a white tablecloth holding beans, rice, seasoned ground beef and chicken, with serving spoons in front and a fire in the fireplace behind.",
+      "position": "center"
+    },
+    {
+      "file": "/assets/gallery/dessert-table-12-11-26.webp",
+      "caption": "A lighted dessert table",
+      "alt": "A long dessert table lit from under its white skirting, set with rows of cheesecake slices on clear plates and two small frosted trees.",
+      "position": "center"
+    },
+    {
+      "file": "/assets/gallery/cheesecakes-12-11-26.webp",
+      "caption": "Cheesecake by the slice",
+      "alt": "Close up of cheesecake slices on clear plates: plain with caramel, chocolate drizzle, and a raspberry swirl with whipped cream, beside a glittering little tree.",
+      "position": "center"
+    },
+    {
       "file": "/assets/gallery/catering2-8-1-26.webp",
       "caption": "Shrimp cocktail platter",
       "alt": "A catering platter of shrimp cocktail on a bed of lettuce, with lemon wedges and a cup of cocktail sauce in the middle.",
