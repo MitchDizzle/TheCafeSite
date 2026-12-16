@@ -88,11 +88,11 @@ const DEFAULTS = {
   // ...and every item in this Square category, which is also where a new
   // dessert made there goes. "" for the items above only.
   dessertCategory: "Desserts",
-  // Manage -> Cookies (lib/cookies.js): the item whose kinds (variations) are
-  // the cookies counted, a kind ending in "(2)" being a bag of 2 of it.
+  // The cookie tally in the report (lib/cookies.js): the item whose kinds
+  // (variations) are the cookies, a kind ending in "(2)" a bag of 2 of it.
   cookieItem: "Homemade Cookies",
   // What one cookie of a kind costs to make, in dollars, by the kind's name
-  // ({ "Snicker Doodle": 0.3 }), to put a price on what was tossed. Kept in
+  // ({ "Snicker Doodle": 0.3 }), to put a price on what was left over. Kept in
   // this PC's config.json only; {} leaves the price out.
   cookieCosts: {},
   // The item whose sides are set each morning, and its side lists, one per

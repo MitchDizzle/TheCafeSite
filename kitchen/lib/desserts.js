@@ -2,7 +2,8 @@
 // kinds and the options in its modifier lists (the cheesecake's sauce).
 // Each kind is a variation of the item (Cheesecake: Plain, Pumpkin), so the
 // iPad asks which and the ticket says it. The front can:
-//   - set how many of a kind are left. Square then counts it down as it
+//   - set how many of a kind are left (for the cookies, also what was
+//     baked: lib/cookies.js). Square then counts it down as it
 //     sells, at the till and online, and online ordering shows it sold out
 //     at 0. Blank stops counting it (always available).
 //   - add a kind (at the item's price) or remove one that's gone for good.
@@ -30,6 +31,7 @@ const { API, SQUARE_VERSION } = require("./square");
 const { catalog, readyCatalog, readObject, writeObject, upsertObject, deleteObjects } = require("./catalog");
 const { readCounts, setCounts } = require("./inventory");
 const { mockImages } = require("./mock");
+const { noteCounts } = require("./cookies");
 
 const plain = (msg) => Object.assign(new Error(msg), { plain: true });
 const cleanName = (raw) => String(raw || "").replace(/\s+/g, " ").trim().slice(0, 60);
@@ -231,6 +233,8 @@ async function saveKinds(changes) {
       if (v && a.count !== null) stock.push({ id: v.id, count: a.count });
     }
     await setCounts(stock);
+    // The cookies' counts are also what was baked (lib/cookies.js).
+    noteCounts(name, stock.map((c) => ({ name: (item.item_data.variations.find((v) => v.id === c.id) || { item_variation_data: {} }).item_variation_data.name, count: c.count })).filter((c) => c.name));
     if (fresh.length) said.push(`added ${fresh.map((a) => a.name).join(", ")}`);
     if (inSquare.length) said.push(`turn Track stock on or off for ${inSquare.join(", ")} in Square once (item, then Stock): the board can't`);
     if (said.length || stock.length || changed) done.push(said.length ? `${name} (${said.join("; ")})` : name);

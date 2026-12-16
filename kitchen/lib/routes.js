@@ -97,7 +97,7 @@ function isLocal(req) {
 
 // What another device on the wifi (or the owner's phone over Tailscale) may
 // reach: the front page, the phone page (/today) and their own actions. With frontKey set, it must also carry ?key=<frontKey>.
-const NETWORK_PATHS = new Set(["/front", "/today", "/api/front", "/api/front-today", "/api/handoff", "/api/cancel-unpaid", "/api/send-to-kitchen", "/api/front-skip", "/api/front-skip-save", "/api/front-unlock", "/api/front-desserts", "/api/front-desserts-save", "/api/front-dessert-photo", "/api/front-dessert-new", "/api/handoff-undo", "/api/unhandoff", "/api/front-update", "/api/front-reset", "/api/front-plan", "/api/front-plan-save", "/api/front-report", "/api/front-survey", "/api/front-survey-import", "/api/front-survey-remove", "/api/front-survey-website", "/api/front-photo", "/api/front-photo-save", "/api/front-saved-photos", "/api/front-saved-photo", "/api/front-saved-photos-delete", "/api/front-saved-photos-clear", "/api/front-photo-file", "/api/front-backup", "/api/front-reservations", "/api/front-reservation-save", "/api/front-reservation-act", "/api/reservation-seated", "/api/front-pin", "/api/front-print-report", "/api/front-signs", "/api/front-signs-post", "/api/front-mail-report", "/api/front-mail-report-save", "/api/front-mail-report-send", "/api/front-tax-exempt", "/api/front-tax-exempt-save", "/api/front-tax-exempt-not", "/api/front-tax-exempt-add", "/api/front-tax-exempt-remove", "/api/front-cash-tips", "/api/front-cash-tips-save", "/api/front-counts", "/api/front-counts-save", "/api/front-cookies", "/api/front-cookies-save", "/api/front-invoice-list", "/api/front-invoice", "/api/front-invoice-save", "/api/front-invoice-pdf"]);
+const NETWORK_PATHS = new Set(["/front", "/today", "/api/front", "/api/front-today", "/api/handoff", "/api/cancel-unpaid", "/api/send-to-kitchen", "/api/front-skip", "/api/front-skip-save", "/api/front-unlock", "/api/front-desserts", "/api/front-desserts-save", "/api/front-dessert-photo", "/api/front-dessert-new", "/api/handoff-undo", "/api/unhandoff", "/api/front-update", "/api/front-reset", "/api/front-plan", "/api/front-plan-save", "/api/front-report", "/api/front-survey", "/api/front-survey-import", "/api/front-survey-remove", "/api/front-survey-website", "/api/front-photo", "/api/front-photo-save", "/api/front-saved-photos", "/api/front-saved-photo", "/api/front-saved-photos-delete", "/api/front-saved-photos-clear", "/api/front-photo-file", "/api/front-backup", "/api/front-reservations", "/api/front-reservation-save", "/api/front-reservation-act", "/api/reservation-seated", "/api/front-pin", "/api/front-print-report", "/api/front-signs", "/api/front-signs-post", "/api/front-mail-report", "/api/front-mail-report-save", "/api/front-mail-report-send", "/api/front-tax-exempt", "/api/front-tax-exempt-save", "/api/front-tax-exempt-not", "/api/front-tax-exempt-add", "/api/front-tax-exempt-remove", "/api/front-cash-tips", "/api/front-cash-tips-save", "/api/front-counts", "/api/front-counts-save", "/api/front-invoice-list", "/api/front-invoice", "/api/front-invoice-save", "/api/front-invoice-pdf"]);
 // The front page's home-screen icon and app manifest: what a phone fetches to
 // put /front on its home screen. Nothing in them is private, and a phone
 // fetches the icons without the page's ?key=, so they never need it.
@@ -125,7 +125,6 @@ const STATIC = {
   "/front/survey.js": "front/survey.js",
   "/front/desserts.js": "front/desserts.js",
   "/front/counts.js": "front/counts.js",
-  "/front/cookies.js": "front/cookies.js",
   "/front/leave-off.js": "front/leave-off.js",
   "/front/saved-photos.js": "front/saved-photos.js",
   "/front/reservations.js": "front/reservations.js",
@@ -327,22 +326,6 @@ async function handle(req, res) {
       return send(res, 200, { ok: false, message: /may not be changed in place/i.test(err.message)
         ? "Square won't take that change from here. If it's marked sold out on the iPad, take the mark off there and save again."
         : `Square didn't take it: ${err.message}` });
-    }
-  }
-  // Cookies, behind the PIN (lib/cookies.js): a day's baked, sold and left,
-  // the history, and a day's counts saved.
-  if (req.method === "POST" && (url.pathname === "/api/front-cookies" || url.pathname === "/api/front-cookies-save")) {
-    const body = await readBody(req);
-    const refused = pinRefusal(body.pin);
-    if (refused) return send(res, 200, { ok: false, message: refused });
-    const cookies = require("./cookies");
-    try {
-      if (url.pathname === "/api/front-cookies") return send(res, 200, { ok: true, ...(await cookies.cookiesView(body.date)) });
-      cookies.saveCookies(body);
-      return send(res, 200, { ok: true, message: `Saved for ${dayWords(body.date)}.` });
-    } catch (err) {
-      console.error(`Cookies: ${err.message}`);
-      return send(res, 200, { ok: false, message: err.plain ? err.message : `Couldn't do that: ${err.message}` });
     }
   }
   // Reservations, behind the PIN: the book (Google's new requests fetched

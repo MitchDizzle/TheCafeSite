@@ -16,6 +16,7 @@ const stats = require("./stats");
 const reservations = require("./reservations");
 const lead = require("./lead");
 const cashTips = require("./cash-tips");
+const cookies = require("./cookies");
 const { cfg } = require("./config");
 const { localDate } = require("./util");
 
@@ -135,6 +136,8 @@ function buildReport(from, to, all = days()) {
     toGo: s.toGo, forHere: s.forHere,
     specials: stats.specialsSold(dates.map((date) => ({ date, orders: all[date].orders }))),
     items: s.items, reservations: tablesOn(dates),
+    // Cookies baked (the counts set in Desserts), sold and left over.
+    cookies: cookies.forReport(dates, all),
   };
   if (single) {
     // The same weekday last week, and a usual one: up to four weeks before, from two up.
@@ -282,6 +285,26 @@ function specialsHtml(r) {
   ]) + (sp.soupSides ? `<p class="small">Soup as the Lunch Special's side: ${sp.soupSides} cups in all, not counted as sold.</p>` : "");
 }
 
+// The cookies (lib/cookies.js, Mitch 2026-12-16): baked is the count set in
+// Desserts, so a kind with none set shows its sales only. Baked fresh daily:
+// what's left is left over. A stretch has them by kind and by weekday.
+function cookieLine(k) {
+  if (k.baked == null) return `${k.sold} sold (no count set in Desserts)`;
+  if (k.left < 0) return `${k.baked} baked, ${k.sold} sold (${-k.left} more than counted)`;
+  return `${k.baked} baked, ${k.sold} sold, ${k.left} left over`;
+}
+function cookiesHtml(r) {
+  const c = r.cookies;
+  if (!c) return "";
+  const cost = c.leftCost != null ? `<p class="small">Left over cost about ${money(c.leftCost)} to make.</p>` : "";
+  if (r.single) return `<h2>Cookies</h2>` + c.days[0].kinds.map((k) => `<p><b>${esc(k.kind)}:</b> ${cookieLine(k)}</p>`).join("") + cost;
+  const pct = (n) => (n == null ? "–" : `${n}%`);
+  const rows = (list) => list.map((t) => ({ cells: [esc(t.name), t.days, t.baked, t.sold, t.left, pct(t.leftShare)] }));
+  if (!c.kinds.length) return `<h2>Cookies</h2><p class="small">No counts set in Desserts on these days.</p>`;
+  return `<h2>Cookies</h2>` + table(["Kind", "Days", "Baked", "Sold", "Left over", "Of baked"], rows(c.kinds))
+    + table(["Weekday", "Days", "Baked", "Sold", "Left over", "Of baked"], rows(c.weekdays)) + cost;
+}
+
 // Custom amounts (Mitch 2026-12-09): catering keyed in as one is out of
 // every number above, so it doesn't skew the day, but each is listed here
 // with what was paid on its order, so the payment is never lost track of.
@@ -415,7 +438,7 @@ ${bigHtml(r)}
 ${r.single ? "" : rowsHtml(r)}
 <div class="cols">
   <div>${channelHtml(r)}${doordashHtml(r)}${r.single ? "" : kitchenHtml(r)}</div>
-  <div>${hoursHtml(r)}${specialsHtml(r)}${r.single ? kitchenHtml(r) : ""}</div>
+  <div>${hoursHtml(r)}${specialsHtml(r)}${cookiesHtml(r)}${r.single ? kitchenHtml(r) : ""}</div>
 </div>
 ${itemsHtml(r)}
 <p class="foot">Collected, tax and tips in: ${money(t.collected)}${r.doordash.tax ? " (less DoorDash's sales tax)" : ""}. Net sales are after discounts, before tax and tips, by the day ordered; refunds aren't taken off. The kitchen board's own count; Square's Dashboard has the official sales.</p>`;
@@ -484,11 +507,21 @@ ${big.map(([v, label, sub]) => `<tr><td style="padding:3px 0;width:42%;font-size
 ${rows.map((row) => `<tr>${row.map((v, i) => cell(esc(v), i > 0, i === 0)).join("")}</tr>`).join("")}
 </table>
 ${extra ? `<p style="margin:0 0 10px">${esc(extra)}</p>` : ""}
+${cookieEmail(r)}
 ${r.big && r.big.orders ? `<p style="margin:0 0 10px"><b>Custom amounts (catering), not in the numbers above:</b>${r.big.list.map((o) => `<br>${esc(r.single ? clock(o.at) : `${tinyDate(localDate(new Date(o.at)))} ${clock(o.at)}`)}${o.receipt ? ` #${esc(o.receipt)}` : ""}: ${money(o.net)}, ${money(o.paid)} paid${o.isPaid ? "" : " (not paid yet)"}${o.withItems ? ` · with ${esc(o.items.join(", "))}, counted above` : ""}`).join("")}<br><span style="font-size:12px;color:${muted}">With them, net sales ${money(round2(t.sales + r.big.sales))} in all, as on Square's Dashboard.</span></p>` : ""}
 <p style="margin:14px 0 0;padding-top:8px;border-top:1px solid ${line};font-size:12px;color:${muted}">${pdf
     ? "The whole report is attached as a PDF: open it and print, it fits one letter page."
     : "The whole report is attached as a page: open it in Chrome and print, it fits one letter page."} The kitchen board's own count; Square's Dashboard has the official sales.</p>
 </div>`;
+}
+
+// The cookies in the email: the day's by kind, or a stretch's by kind.
+function cookieEmail(r) {
+  const c = r.cookies;
+  if (!c) return "";
+  const lines = r.single ? c.days[0].kinds.map((k) => `${esc(k.kind)}: ${cookieLine(k)}`)
+    : c.kinds.map((t) => `${esc(t.name)}: ${t.baked} baked, ${t.sold} sold, ${t.left} left over${t.leftShare != null ? ` (${t.leftShare}%)` : ""}`);
+  return lines.length ? `<p style="margin:0 0 10px"><b>Cookies:</b><br>${lines.join("<br>")}</p>` : "";
 }
 
 // The email's plain-text part, for a mail app that shows no HTML.

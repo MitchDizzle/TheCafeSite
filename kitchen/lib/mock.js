@@ -91,7 +91,7 @@ function mockOrders() {
       line_items: [
         li(2, "Cheeseburger", { variation_name: "Chicken", modifiers: [{ name: "Add bacon" }, { name: "Cucumber Salad", catalog_object_id: "MOD-Hot-2" }, { name: "No onion" }, { name: "Ketchup packet", quantity: "2" }] }),
         li(1, "Cordon Bleu Sandwich", { variation_name: "Beef" }),
-        // Manage -> Cookies: a bag of 2 and a single.
+        // The cookie tally (lib/cookies.js): a bag of 2 and a single.
         li(1, "Homemade Cookies", { variation_name: "Snicker Doodle (2)" }),
         li(1, "Homemade Cookies", { variation_name: "Triple Chocolate Chip" }),
       ],
@@ -342,7 +342,7 @@ function mockCatalog() {
       modifier_list_info: [{ modifier_list_id: "LIST-Sauce", enabled: true, min_selected_modifiers: 0, max_selected_modifiers: 1 }] } },
     { type: "ITEM", id: "ITEM-Dessert Bar", version: 1, item_data: { name: "Dessert Bar", categories: onPos(16777216), channels: ["CH-POS", "CH-Online"],
       variations: [kind("VAR-DB-Magic", "Magic Bar", 0, 150), kind("VAR-DB-MM", "M&M Chocolate Rice Crispy Treat", 1, 150)] } },
-    // The cookies (Manage -> Cookies): a kind and its bag of 2.
+    // The cookies (lib/cookies.js): a kind and its bag of 2.
     { type: "ITEM", id: "ITEM-Homemade Cookies", version: 1, item_data: { name: "Homemade Cookies", categories: [{ id: "CAT-Desserts" }], channels: ["CH-POS", "CH-Online"],
       variations: [kind("VAR-HC-TC", "Triple Chocolate Chip", 0, 100), kind("VAR-HC-TC2", "Triple Chocolate Chip (2)", 1, 200),
         kind("VAR-HC-SD", "Snicker Doodle", 2, 100), kind("VAR-HC-SD2", "Snicker Doodle (2)", 3, 200)] } },

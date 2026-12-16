@@ -1,16 +1,16 @@
-// Manage -> Cookies (lib/cookies.js, Mitch 2026-12-16): baked typed in,
-// sold from the day's orders (a bag of 2 is 2), left over and where it went,
-// kept-for-tomorrow carried to the next day, and the history's waste.
+// The cookie tally (lib/cookies.js, Mitch 2026-12-16): baked is the count
+// set in Desserts (plus what sold before it was set), sold is from the day's
+// orders (a bag of 2 is 2), and the rest is left over: baked fresh daily,
+// nothing carries. In the report by day, and by kind and weekday.
 // Run: node --test kitchen/tests/
 const { test, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
-require("./board.js");
+const board = require("./board.js");
 const cookies = require("../lib/cookies");
 const { localDate } = require("../lib/util");
 
-const ago = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return localDate(d); };
-const rec = (items) => ({ items: items.map(([variation, qty]) => ({ name: "Homemade Cookies", variation, qty })) });
-const kinds = ["Triple Chocolate Chip", "Snicker Doodle"];
+const at = (date, h) => new Date(`${date}T${String(h).padStart(2, "0")}:00:00`);
+const rec = (date, h, items) => ({ at: at(date, h).toISOString(), items: items.map(([variation, qty]) => ({ name: "Homemade Cookies", variation, qty })) });
 
 beforeEach(() => cookies._reset());
 
@@ -18,42 +18,46 @@ test("a kind ending in (2) is a bag of 2 of that kind", () => {
   assert.deepEqual(cookies.kindOf("Snicker Doodle (2)"), { kind: "Snicker Doodle", per: 2 });
   assert.deepEqual(cookies.kindOf("Triple Chocolate Chip"), { kind: "Triple Chocolate Chip", per: 1 });
   assert.deepEqual(cookies.kindOf(null), { kind: "Homemade Cookies", per: 1 });
-  const sold = cookies.soldIn([rec([["Snicker Doodle (2)", 2], ["snicker doodle", 1]]), { items: [{ name: "Cheesecake", variation: "Plain", qty: 3 }] }], kinds);
-  assert.deepEqual(sold, { "Snicker Doodle": 5 });
 });
 
-test("left over is baked less sold; kept for tomorrow is added to the next day", () => {
-  const d1 = ago(3), d2 = ago(2);
-  cookies.saveCookies({ date: d1, baked: { "Snicker Doodle": "12", "Triple Chocolate Chip": "6" }, went: { "Snicker Doodle": "kept", "Triple Chocolate Chip": "tossed" } });
-  cookies.saveCookies({ date: d2, baked: { "Snicker Doodle": "6" }, went: { "Snicker Doodle": "tossed" } });
-  const days = cookies.worked(kinds, {
-    [d1]: { orders: [rec([["Snicker Doodle (2)", 3], ["Triple Chocolate Chip", 4]])] },
-    [d2]: { orders: [rec([["Snicker Doodle", 9]])] },
-  });
-  const row = (date, kind) => days.find((d) => d.date === date).kinds.find((k) => k.kind === kind);
-  assert.deepEqual(row(d1, "Snicker Doodle"), { kind: "Snicker Doodle", carried: 0, baked: 12, sold: 6, left: 6, went: "kept" });
-  assert.equal(row(d1, "Triple Chocolate Chip").left, 2);
-  assert.deepEqual(row(d2, "Snicker Doodle"), { kind: "Snicker Doodle", carried: 6, baked: 6, sold: 9, left: 3, went: "tossed" });
-  assert.equal(row(d2, "Triple Chocolate Chip"), undefined, "nothing baked, kept or sold: not listed");
+test("baked is the count set, plus what sold before it; the rest is left over", () => {
+  const d = "2026-12-14";
+  cookies.noteCounts("Homemade Cookies", [{ name: "Snicker Doodle", count: 12 }, { name: "Snicker Doodle (2)", count: 3 }], at(d, 7));
+  cookies.noteCounts("Cheesecake", [{ name: "Plain", count: 4 }], at(d, 7));
+  const records = [
+    rec(d, 8, [["Snicker Doodle", 2], ["Snicker Doodle (2)", 1], ["Triple Chocolate Chip", 1]]),
+    { at: at(d, 9).toISOString(), items: [{ name: "Cheesecake", variation: "Plain", qty: 1 }] },
+  ];
+  let t = cookies.dayTally(d, records);
+  assert.deepEqual(t.find((k) => k.kind === "Snicker Doodle"), { kind: "Snicker Doodle", baked: 18, sold: 4, left: 14 });
+  assert.deepEqual(t.find((k) => k.kind === "Triple Chocolate Chip"), { kind: "Triple Chocolate Chip", baked: null, sold: 1, left: null }, "no count set: sales only");
+  assert.equal(t.length, 2, "not the cheesecake");
+  // A second batch at noon, typed as what's in the case now.
+  cookies.noteCounts("Homemade Cookies", [{ name: "Snicker Doodle", count: 20 }], at(d, 12));
+  t = cookies.dayTally(d, [...records, rec(d, 13, [["Snicker Doodle", 5]])]);
+  assert.deepEqual(t.find((k) => k.kind === "Snicker Doodle"), { kind: "Snicker Doodle", baked: 22 + 6, sold: 9, left: 19 });
 });
 
-test("the view: today's sales from the demo orders, and the history's waste by kind", async () => {
-  cookies.saveCookies({ date: ago(1), baked: { "Snicker Doodle": "10" }, went: { "Snicker Doodle": "tossed" } });
-  cookies.saveCookies({ date: localDate(), baked: { "Snicker Doodle": "8", "Triple Chocolate Chip": "" } });
-  const v = await cookies.cookiesView();
-  assert.deepEqual(v.kinds, ["Triple Chocolate Chip", "Snicker Doodle"]);
-  const sd = v.day.kinds.find((k) => k.kind === "Snicker Doodle");
-  assert.equal(sd.baked, 8);
-  assert.ok(sd.sold >= 0 && sd.left === 8 - sd.sold);
-  assert.equal(v.day.kinds.find((k) => k.kind === "Triple Chocolate Chip").baked, null, "blank: not counted");
-  const k = v.history.kinds.find((x) => x.name === "Snicker Doodle");
-  assert.equal(k.baked, 10);
-  assert.equal(k.tossed, 10 - k.sold);
-  assert.equal(v.history.tossedCost, null, "no costs in config: no price");
+test("the report: a day's lines, and a stretch by kind and weekday", () => {
+  const mon = "2026-12-07", tue = "2026-12-08";
+  cookies.noteCounts("Homemade Cookies", [{ name: "Snicker Doodle", count: 10 }], at(mon, 7));
+  cookies.noteCounts("Homemade Cookies", [{ name: "Snicker Doodle", count: 6 }], at(tue, 7));
+  const all = { [mon]: { orders: [rec(mon, 9, [["Snicker Doodle", 8]])] }, [tue]: { orders: [rec(tue, 9, [["Snicker Doodle (2)", 2]])] } };
+  const c = cookies.forReport([mon, tue], all);
+  assert.deepEqual(c.kinds, [{ name: "Snicker Doodle", days: 2, baked: 16, sold: 12, left: 4, leftShare: 25 }]);
+  assert.deepEqual(c.weekdays.map((w) => [w.name, w.left]), [["Monday", 2], ["Tuesday", 2]]);
+  assert.equal(c.leftCost, null, "no costs in config: no price");
+  assert.equal(cookies.forReport(["2026-12-01"], {}), null);
+  const { buildReport, renderHtml, emailHtml } = require("../lib/report");
+  const r = buildReport(mon, mon, all);
+  assert.match(renderHtml(r), /<b>Snicker Doodle:<\/b> 10 baked, 8 sold, 2 left over/);
+  assert.match(emailHtml(r), /Snicker Doodle: 10 baked, 8 sold, 2 left over/);
 });
 
-test("only the last two weeks, whole numbers, known choices", () => {
-  assert.throws(() => cookies.saveCookies({ date: ago(20), baked: { "Snicker Doodle": "1" } }), /two weeks/);
-  assert.throws(() => cookies.saveCookies({ date: localDate(), baked: { "Snicker Doodle": "1.5" } }), /0 to 999/);
-  assert.throws(() => cookies.saveCookies({ date: localDate(), baked: { "Snicker Doodle": "1" }, went: { "Snicker Doodle": "eaten" } }), /choices/);
+test("Desserts' Save keeps the cookie counts as baked", async () => {
+  const { saveDesserts } = require("../lib/desserts");
+  await saveDesserts({ kinds: [{ item: "ITEM-Homemade Cookies", counts: [{ id: "VAR-HC-TC", count: "9" }] }] });
+  const t = cookies.dayTally(localDate(), []);
+  assert.deepEqual(t, [{ kind: "Triple Chocolate Chip", baked: 9, sold: 0, left: 9 }]);
+  assert.ok(board);
 });

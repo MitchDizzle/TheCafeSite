@@ -292,7 +292,7 @@ Everything the board makes on this PC is in `data\`. Before 2026-10-13 these sat
 | `reservations.json` | Reservations: every table booked or asked for, with names and phone numbers. |
 | `drawer-check.json` | Which mornings the drawer check ran and what it found (see Drawer check). |
 | `cash-tips.json` | The tip jar's count for each day (Manage → Cash tips). Backed up here and to `backupDir`, not to the GitHub backup. |
-| `cookies.json` | Cookies baked each day and what happened to what was left (Manage → Cookies). Backed up here and to `backupDir`, not to the GitHub backup. |
+| `cookies.json` | The cookie counts set in Desserts each day, as what was baked (Cookies, in the report). Backed up here and to `backupDir`, not to the GitHub backup. |
 | `tax-exempt.json` | Veterans' exemption numbers against tax-free sales (Manage → Tax exempt). Backed up here and to `backupDir`, **not** to the GitHub backup. |
 | `surveys.json` | The customer survey's answers (Manage → Survey). Ratings and comments; a first name only where the customer said a comment may be shared; never contact details. Backed up here and to `backupDir`, **not** to the GitHub backup. |
 | `photos\` | Photo post: the photos and finished posts kept for the website, with `photos.json`. |
@@ -607,17 +607,16 @@ One count shared by every size of a dish (Mitch 2026-12-02), so 3 Full Biscuits 
 - **For one day.** The next morning the counts are off and Square stops counting those sizes, until someone counts again. **Stop counting** does the same now. If Square won't let the board switch counting on or off (a location's own setting, as with some desserts), the message says to do it once in Square.
 - The dishes and sizes are `countPools` in config if they ever need changing (names as in Square; "Biscuit & Gravy" and "Biscuits and Gravy" are the same).
 
-## Cookies (Manage on the front page)
+## Cookies (in the report)
 
-The day's cookie tally (Mitch 2026-12-16): how many of each kind were baked, how many sold, what was left and what happened to it, kept per day so the history shows which kinds and weekdays leave the most over. `lib/cookies.js`, `front/cookies.js`.
+The cookie tally (Mitch 2026-12-16), with nothing extra to type: baked, sold and left over for each kind, on the printed and emailed report (Print a report, and the 2:10pm email). `lib/cookies.js`.
 
-- **The kinds come from Square**: the variations of `cookieItem` (default "Homemade Cookies"). A kind ending in "(2)" is a bag of that many of the kind ("Snicker Doodle (2)" is 2 Snicker Doodles), so bags and singles are one kind. A new kind added in Square (or in Desserts) shows up here by itself.
-- **Baked** is typed; blank means that kind wasn't counted that day. **Sold** comes from the day's orders (the same ones Reports uses: canceled orders and unpaid open checks left out; an online order counts on its pickup day), so it keeps going up through the day. **Left** is baked less sold.
-- **Left over went**: Kept for tomorrow, Tossed or Given away, picked at the end of the day (or the next morning). Kept for tomorrow is added to the next counted day's count (within 4 days), so selling them then doesn't read as more sold than baked.
-- **Any of the last two weeks** can be picked and changed from the Day box; a tick marks the days counted.
-- **The last four weeks** (not today): baked, sold, kept, tossed, given away and not marked, by kind and by weekday, with **Wasted** as tossed out of baked, and each day folded underneath.
-- **What tossed cost**, only if `cookieCosts` is set in this PC's `config.json` (dollars per cookie by kind, `{ "Snicker Doodle": 0.33 }`). Leave it out of this repo.
-- Kept in `data\cookies.json` on this PC (backed up here, not to GitHub).
+- **Baked is the count set in Desserts.** Set Homemade Cookies' kinds to what came out of the oven, as for Square's sold-out count anyway. A second batch: type what's in the case now; what sold before is added back, so baked is the first batch plus the second. A kind with no count set that day shows its sales only.
+- **Sold** is from the day's orders, the same ones Reports counts. A kind ending in "(2)" is a bag of 2 of that kind ("Snicker Doodle (2)"), so bags and singles are one kind, a bag counting 2.
+- **Left over** is baked less sold. Cookies are baked fresh every day, so nothing carries to the next day.
+- **On a day's report**, a line per kind ("Snicker Doodle: 12 baked, 9 sold, 3 left over"). **On a week or any dates**, a table by kind and one by weekday, with left over as a share of baked, to see which kinds and days leave the most.
+- **What it cost**, only if `cookieCosts` is set in this PC's `config.json` (dollars per cookie by kind, `{ "Snicker Doodle": 0.33 }`). Leave it out of this repo.
+- The kinds are the variations of `cookieItem` (default "Homemade Cookies"). The counts set are kept in `data\cookies.json` on this PC (backed up here, not to GitHub).
 
 ## Desserts (Manage on the front page)
 
@@ -625,7 +624,7 @@ For the items in `dessertItems` in `config.json` (default: Cheesecake, Dessert B
 
 Each kind is a **variation** of the item in Square (since 2026-10-21): Cheesecake is Plain and Pumpkin, Dessert Bar is Magic Bar and M&M Chocolate Rice Crispy Treat. The iPad asks which when the item is rung up, the ticket says it, and Square's reports count each kind. The Caramel or Chocolate sauce for a plain cheesecake is its own list, Cheesecake Sauce (pick one or none, no charge); Square can't show a list for one variation only, so it is on the item.
 
-- **Left** is how many are in the case. Saving it turns on Square's stock count for that kind: Square counts it down as they sell, at the till and online, and online ordering shows it sold out at 0. Leave it **blank** to stop counting a kind (always available). Only a number you changed is sent, so a sale made while the screen was open isn't counted back in. Square won't let the board switch counting on or off for a kind that already has its own setting for the cafe (Cheesecake's Plain and Pumpkin, seen 2026-10-21): the count is still saved, and the board says to turn **Track stock** on (or off) for it once in Square. Kinds the board made itself it can switch.
+- **Left** is how many are in the case (for Homemade Cookies, also what was baked: see Cookies). Saving it turns on Square's stock count for that kind: Square counts it down as they sell, at the till and online, and online ordering shows it sold out at 0. Leave it **blank** to stop counting a kind (always available). Only a number you changed is sent, so a sale made while the screen was open isn't counted back in. Square won't let the board switch counting on or off for a kind that already has its own setting for the cafe (Cheesecake's Plain and Pumpkin, seen 2026-10-21): the count is still saved, and the board says to turn **Track stock** on (or off) for it once in Square. Kinds the board made itself it can switch.
 - **Remove** takes a kind off for good once it's gone (it is deleted in Square; past sales keep its name). An item keeps at least one kind. **Add** puts in a new kind at the item's price, with how many there are.
 - **New dessert** (at the bottom) makes a dessert at its own price: its own item in Square, in the Desserts category, with how many there are (or blank). It is set up like the dessert already there that's on the most sales channels (same iPad screens, tax and online ordering), and goes in straight away, at the end of the iPad's Desserts tab. It has one kind, which the screen shows under the dessert's own name.
 - **Price** (under each dessert's name) is the price of every kind of it; changed and saved, every kind gets it. A kind with no price in Square makes the iPad ask for an amount (Pies, 2026-11-17), so the screen says so, and Save puts the price shown on it. Save also turns off Square's "skip the item details screen" on a dessert with more than one kind or with options, where the iPad otherwise rings the first kind without asking (Cookies and Pies, 2026-11-17: New dessert turns it on for its one kind, and kinds were added after).

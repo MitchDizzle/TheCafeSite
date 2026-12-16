@@ -511,4 +511,4 @@ function todayView(now = new Date(), records = dayRecords(), days = history.days
 // The saved days themselves, for the emailed report (lib/report.js).
 const historyDays = () => history.days;
 
-module.exports = { regular, isCustom, customOf, saleOf, statsToday, recordHistory, recordHistoryNow, historyReport, todayView, summarize, netSales, soupSidesOf, previousRange, specialsSold, historyDays, dayRecords, mealOf, shiftDate, BREAKFAST_ENDS };
+module.exports = { regular, isCustom, customOf, saleOf, statsToday, recordHistory, recordHistoryNow, historyReport, todayView, summarize, netSales, soupSidesOf, previousRange, specialsSold, historyDays, mealOf, shiftDate, BREAKFAST_ENDS };
