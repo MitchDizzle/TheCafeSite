@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- The in-store music player's home-screen icon: a cream note on the teal
+       ground, a mint snowflake beside it. Red never goes on teal (STYLE.md).
+       Rendered to PNG by scripts/make-music-icons.js. -->
+  <rect width="512" height="512" fill="#1F4552"/>
+  <g fill="#FAF7F2">
+    <ellipse cx="196" cy="368" rx="62" ry="46" transform="rotate(-22 196 368)"/>
+    <rect x="236" y="128" width="22" height="244"/>
+    <path d="M236 128c40 6 78 30 96 64 14 26 12 54 0 74 0-30-22-62-96-74z"/>
+  </g>
+  <g stroke="#8ED9D4" stroke-width="12" stroke-linecap="round" fill="none" transform="translate(372 150)">
+    <path d="M0-54V54M-47-27 47 27M-47 27 47-27"/>
+    <path d="M-12-42 0-30 12-42M-12 42 0 30 12 42"/>
+  </g>
+</svg>

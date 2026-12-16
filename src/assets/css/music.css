@@ -1,0 +1,119 @@
+/* /music — the dining room's music player (src/music.njk), made for the iPad
+   kept as a home-screen button. Cream page, red buttons (red never on teal). */
+.mu-body {
+    background: var(--cream);
+    color: var(--text-dark, #22323A);
+    min-height: 100vh;
+    margin: 0;
+}
+.mu {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: max(2rem, env(safe-area-inset-top)) 1.25rem 3rem;
+    text-align: center;
+}
+.mu-kicker {
+    font-family: 'Lato', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 0.85rem;
+    color: var(--teal);
+    margin: 0 0 1rem;
+}
+.mu-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+    line-height: 1.15;
+    margin: 0 0 0.4rem;
+    color: var(--teal-dark);
+    min-height: 2.4em;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+.mu-artist {
+    font-size: 1.2rem;
+    margin: 0 0 1.5rem;
+}
+.mu-bar {
+    height: 0.4rem;
+    background: var(--cream-alt);
+    border-radius: 1rem;
+    overflow: hidden;
+}
+.mu-bar-fill {
+    height: 100%;
+    width: 0;
+    background: var(--teal);
+}
+.mu-time {
+    font-size: 0.9rem;
+    color: var(--teal);
+    margin: 0.4rem 0 1.25rem;
+    font-variant-numeric: tabular-nums;
+}
+.mu-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1.5rem;
+}
+.mu-btn {
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    background: var(--cream);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+.mu-btn svg { width: 45%; height: 45%; fill: currentColor; }
+.mu-btn--big {
+    width: 6rem;
+    height: 6rem;
+    background: var(--accent);
+    color: var(--cream);
+}
+.mu-btn:active { transform: scale(0.95); }
+.mu-btn--big:active { background: var(--accent-dark); }
+.mu-btn:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+.mu-i-pause, .is-playing .mu-i-play { display: none; }
+.is-playing .mu-i-pause { display: block; }
+.mu-credit {
+    font-size: 0.85rem;
+    color: var(--teal);
+    margin: 1.25rem 0 2rem;
+    min-height: 1.2em;
+}
+.mu-credit a, .mu-credits a { color: inherit; }
+.mu-next-up {
+    text-align: left;
+    border-top: 1px solid var(--cream-alt);
+    padding-top: 1rem;
+}
+.mu-next-up h2, .mu-credits summary {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    color: var(--teal-dark);
+    margin: 0 0 0.5rem;
+}
+.mu-next-up ol {
+    margin: 0;
+    padding-left: 1.5rem;
+    line-height: 1.7;
+}
+.mu-next-up span { color: var(--teal); }
+.mu-credits {
+    text-align: left;
+    margin-top: 2rem;
+    font-size: 0.9rem;
+}
+.mu-credits summary { cursor: pointer; }
+.mu-credits ul { padding-left: 1.2rem; line-height: 1.6; }
+@media (prefers-reduced-motion: reduce) {
+    .mu-btn:active { transform: none; }
+}

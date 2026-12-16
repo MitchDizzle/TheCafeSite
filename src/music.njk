@@ -1,0 +1,67 @@
+---
+layout: layouts/base.njk
+title: "Cafe Music | The Café"
+description: "The music player for the dining room at The Café."
+# Unlisted: off the nav, the footer and the sitemap, and noindex. Unlisted is
+# not private, so nothing sensitive goes on it.
+noindex: true
+noSiteJs: true
+pageCss: "/assets/css/music.css"
+bodyClass: "mu-body"
+favicon: "/assets/music/icon.svg"
+headExtra: |
+  <meta name="theme-color" content="#1F4552">
+      <link rel="manifest" href="/music.webmanifest">
+      <link rel="apple-touch-icon" href="/assets/music/icon-180.png">
+      <meta name="apple-mobile-web-app-capable" content="yes">
+      <meta name="mobile-web-app-capable" content="yes">
+      <meta name="apple-mobile-web-app-title" content="Cafe Music">
+      <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+---
+{#- The dining room's music: src/_data/music.json, tracks from the Free Music
+    Archive whose licences allow playing them in a business (CC BY, CC BY-SA,
+    CC0, public domain; never NC or ND). Each streams from FMA as it plays, so
+    nothing is stored here. The credits list below is the attribution CC BY
+    asks for. #}
+<main class="mu">
+  <header class="mu-head">
+    <p class="mu-kicker">The Café · {{ music.playlist }}</p>
+    <h1 class="mu-title" id="mu-title">Tap play to start</h1>
+    <p class="mu-artist" id="mu-artist">{{ music.tracks | length }} songs, about {{ (music.tracks | sum(attribute="sec") / 3600) | round(1) }} hours, shuffled</p>
+  </header>
+
+  <div class="mu-bar" aria-hidden="true"><div class="mu-bar-fill" id="mu-fill"></div></div>
+  <p class="mu-time" id="mu-time" aria-live="off">&nbsp;</p>
+
+  <div class="mu-controls">
+    <button type="button" class="mu-btn" id="mu-prev" aria-label="Previous song">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>
+    </button>
+    <button type="button" class="mu-btn mu-btn--big" id="mu-play" aria-label="Play">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="mu-i-play"><path d="M7 4v16l13-8z"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="mu-i-pause"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+    </button>
+    <button type="button" class="mu-btn" id="mu-next" aria-label="Skip this song">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>
+    </button>
+  </div>
+
+  <p class="mu-credit" id="mu-credit">&nbsp;</p>
+
+  <section class="mu-next-up">
+    <h2>Up next</h2>
+    <ol id="mu-queue"></ol>
+  </section>
+
+  <details class="mu-credits">
+    <summary>Music credits ({{ music.tracks | length }} songs)</summary>
+    <p>All music from the <a href="https://freemusicarchive.org/">Free Music Archive</a>, under the licence shown for each song. Volume evened out between songs.</p>
+    <ul>
+      {%- for t in music.tracks | sort(attribute="artist") %}
+      <li><a href="{{ t.url }}">{{ t.title }}</a> by <a href="{{ t.artistUrl }}">{{ t.artist }}</a>, <a href="{{ t.licenseUrl }}">{{ t.license }}</a></li>
+      {%- endfor %}
+    </ul>
+  </details>
+</main>
+<script id="mu-data" type="application/json">{{ music.tracks | dump | safe }}</script>
+<script src="{{ '/assets/js/music.js' | bust }}"></script>
