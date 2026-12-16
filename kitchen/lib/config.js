@@ -92,7 +92,7 @@ const DEFAULTS = {
   // (variations) are the cookies, a kind ending in "(2)" a bag of 2 of it.
   cookieItem: "Homemade Cookies",
   // What one cookie of a kind costs to make, in dollars, by the kind's name
-  // ({ "Snicker Doodle": 0.3 }), to put a price on what was left over. Kept in
+  // ({ "Kind name": 0.25 }), to put a price on what was left over. Kept in
   // this PC's config.json only; {} leaves the price out.
   cookieCosts: {},
   // The item whose sides are set each morning, and its side lists, one per
