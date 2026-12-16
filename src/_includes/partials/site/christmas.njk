@@ -46,7 +46,18 @@
     var from = '{{ xmas.from }}', to = '{{ xmas.to }}';
     var md = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }).slice(5);
     var on = from <= to ? (md >= from && md <= to) : (md >= from || md <= to);
-    if (on || /[?&]xmas\b/.test(location.search)) document.documentElement.classList.add('is-xmas');
+    if (!(on || /[?&]xmas\b/.test(location.search))) return;
+    document.documentElement.classList.add('is-xmas');
+    /* Run the snow and lights on the clock, not from page load, so a refresh
+       finds every flake where it was (Mitch 2026-12-15). Each animation is
+       set to the time since 1970; its own delay still staggers it. */
+    var now = Date.now();
+    var boxes = document.querySelectorAll('.xmas');
+    for (var b = 0; b < boxes.length; b++) {
+        if (!boxes[b].getAnimations) return;
+        var anims = boxes[b].getAnimations({ subtree: true });
+        for (var a = 0; a < anims.length; a++) anims[a].currentTime = now;
+    }
 }());
 </script>
 {%- endif %}
