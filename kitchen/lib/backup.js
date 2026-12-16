@@ -24,7 +24,8 @@ const { offsiteStatus, pushOffsite } = require("./offsite");
 // veterans' exemption numbers stay off GitHub. cash-tips.json (Manage ->
 // Cash tips) is copied here too, and invoices.json (Manage -> Paid
 // invoice), the catering customers' names and addresses: here, never GitHub.
-const FILES = ["stats-history.json", "specials-plan.json", "state.json", "reservations.json", "surveys.json", "tax-exempt.json", "cash-tips.json", "invoices.json"];
+// cookies.json (Manage -> Cookies) here only as well.
+const FILES = ["stats-history.json", "specials-plan.json", "state.json", "reservations.json", "surveys.json", "tax-exempt.json", "cash-tips.json", "invoices.json", "cookies.json"];
 const BACKUP_HOUR = 14; // 2pm, closing time: the PC may be off by 3
 const KEEP_DAYS = 30;
 const LOCAL = path.join(DATA, "backups");

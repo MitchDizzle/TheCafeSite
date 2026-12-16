@@ -292,6 +292,7 @@ Everything the board makes on this PC is in `data\`. Before 2026-10-13 these sat
 | `reservations.json` | Reservations: every table booked or asked for, with names and phone numbers. |
 | `drawer-check.json` | Which mornings the drawer check ran and what it found (see Drawer check). |
 | `cash-tips.json` | The tip jar's count for each day (Manage → Cash tips). Backed up here and to `backupDir`, not to the GitHub backup. |
+| `cookies.json` | Cookies baked each day and what happened to what was left (Manage → Cookies). Backed up here and to `backupDir`, not to the GitHub backup. |
 | `tax-exempt.json` | Veterans' exemption numbers against tax-free sales (Manage → Tax exempt). Backed up here and to `backupDir`, **not** to the GitHub backup. |
 | `surveys.json` | The customer survey's answers (Manage → Survey). Ratings and comments; a first name only where the customer said a comment may be shared; never contact details. Backed up here and to `backupDir`, **not** to the GitHub backup. |
 | `photos\` | Photo post: the photos and finished posts kept for the website, with `photos.json`. |
@@ -605,6 +606,18 @@ One count shared by every size of a dish (Mitch 2026-12-02), so 3 Full Biscuits 
 - **What it can't stop:** one order for more than is left (Square checks each size on its own while an order is rung), so the count goes below zero and the line says how many more sold than counted, in red; and a side, which no program can mark sold out (Square's API only reads that), so it's counted but not stopped.
 - **For one day.** The next morning the counts are off and Square stops counting those sizes, until someone counts again. **Stop counting** does the same now. If Square won't let the board switch counting on or off (a location's own setting, as with some desserts), the message says to do it once in Square.
 - The dishes and sizes are `countPools` in config if they ever need changing (names as in Square; "Biscuit & Gravy" and "Biscuits and Gravy" are the same).
+
+## Cookies (Manage on the front page)
+
+The day's cookie tally (Mitch 2026-12-16): how many of each kind were baked, how many sold, what was left and what happened to it, kept per day so the history shows which kinds and weekdays leave the most over. `lib/cookies.js`, `front/cookies.js`.
+
+- **The kinds come from Square**: the variations of `cookieItem` (default "Homemade Cookies"). A kind ending in "(2)" is a bag of that many of the kind ("Snicker Doodle (2)" is 2 Snicker Doodles), so bags and singles are one kind. A new kind added in Square (or in Desserts) shows up here by itself.
+- **Baked** is typed; blank means that kind wasn't counted that day. **Sold** comes from the day's orders (the same ones Reports uses: canceled orders and unpaid open checks left out; an online order counts on its pickup day), so it keeps going up through the day. **Left** is baked less sold.
+- **Left over went**: Kept for tomorrow, Tossed or Given away, picked at the end of the day (or the next morning). Kept for tomorrow is added to the next counted day's count (within 4 days), so selling them then doesn't read as more sold than baked.
+- **Any of the last two weeks** can be picked and changed from the Day box; a tick marks the days counted.
+- **The last four weeks** (not today): baked, sold, kept, tossed, given away and not marked, by kind and by weekday, with **Wasted** as tossed out of baked, and each day folded underneath.
+- **What tossed cost**, only if `cookieCosts` is set in this PC's `config.json` (dollars per cookie by kind, `{ "Snicker Doodle": 0.33 }`). Leave it out of this repo.
+- Kept in `data\cookies.json` on this PC (backed up here, not to GitHub).
 
 ## Desserts (Manage on the front page)
 

@@ -54,6 +54,7 @@
  *   specials/         the plan, and the day's names, prices, sides,
  *                     descriptions and photos in Square
  *   desserts.js, photo-post.js   Manage -> Desserts and Photo post
+ *   counts.js, cookies.js   Manage -> Counts and Cookies
  *   reservations.js   Manage -> Reservations, the website's table requests
  *                     (through google-script/Code.gs), the screens' list
  *   report.js         the printed report (Manage -> Print a report)

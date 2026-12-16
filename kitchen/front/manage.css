@@ -485,3 +485,16 @@
   .inv-line { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .inv-line .m-field:first-child { grid-column: 1 / -1; }
 }
+
+/* Manage -> Cookies: the day's tally, then the last four weeks. */
+.ck-day { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; margin: 0 0 0.6rem; }
+.ck-day select, .ck-table select { font: inherit; color: var(--text); padding: 0.3rem 0.5rem; border: 2px solid var(--line); border-radius: 0.4rem; background: var(--paper); }
+.ck-table input { width: 4rem; font: inherit; font-size: 1.15rem; padding: 0.3rem 0.4rem; text-align: center; border: 2px solid var(--line); border-radius: 0.4rem; }
+.ck-table input:focus, .ck-table select:focus, .ck-day select:focus { outline: none; border-color: var(--teal); }
+.ck-table td small { display: block; color: var(--muted); font-size: 0.8rem; }
+.ck-over { color: var(--red-dark); font-weight: 700; }
+.ck-h { margin: 1.2rem 0 0.3rem; font-size: 1.12rem; }
+.r-table-wrap + .r-table-wrap { margin-top: 0.7rem; }
+.ck-days { margin-top: 0.7rem; }
+.ck-days summary { cursor: pointer; font-weight: 700; }
+.r-table td.ck-left { text-align: left; white-space: normal; }
