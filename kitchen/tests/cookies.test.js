@@ -63,29 +63,19 @@ test("Desserts' Save keeps the cookie counts as baked", async () => {
   assert.ok(board);
 });
 
-test("how they sold, what for, and the profit with costs set", () => {
-  const { cfg } = require("../lib/config");
+test("how they sold, and what for in Square", () => {
   const d = "2026-12-15";
   cookies.noteCounts("Homemade Cookies", [{ name: "Snicker Doodle", count: 12 }], at(d, 7));
   const records = [rec(d, 9, [["Snicker Doodle (2)", 3, 9]]), rec(d, 10, [["Snicker Doodle", 1, 1.75]])];
-  let k = cookies.dayTally(d, records)[0];
+  const k = cookies.dayTally(d, records)[0];
   assert.deepEqual(k.packs, { 1: 1, 2: 3 });
   assert.equal(k.sold, 7);
   assert.equal(k.money, 10.75);
-  assert.equal(k.profit, null, "no cost set: no profit");
-  cfg.cookieCosts = { "Snicker Doodle": 0.5 };
-  cfg.cookieBagCost = 0.1;
-  try {
-    k = cookies.dayTally(d, records)[0];
-    assert.equal(k.profit, 10.75 - 12 * 0.5 - 3 * 0.1, "every cookie baked, and a bag each");
-    const { buildReport, renderHtml, emailHtml } = require("../lib/report");
-    const r = buildReport(d, d, { [d]: { orders: records } });
-    assert.match(renderHtml(r), /Sold as 3 bags of 2, 1 single for \$10\.75, profit \$4\.45/);
-    assert.match(emailHtml(r), /Sold as 3 bags of 2, 1 single for \$10\.75/);
-    const c = cookies.forReport([d], { [d]: { orders: records } });
-    assert.equal(c.kinds[0].money, 10.75);
-    assert.equal(c.kinds[0].profit, 4.45);
-  } finally { cfg.cookieCosts = {}; cfg.cookieBagCost = 0; }
+  const { buildReport, renderHtml, emailHtml } = require("../lib/report");
+  const r = buildReport(d, d, { [d]: { orders: records } });
+  assert.match(renderHtml(r), /Sold as 3 bags of 2, 1 single for \$10\.75</);
+  assert.match(emailHtml(r), /Sold as 3 bags of 2, 1 single for \$10\.75/);
+  assert.equal(cookies.forReport([d], { [d]: { orders: records } }).kinds[0].money, 10.75);
   // An order saved before the board kept what a line sold for: no total.
   assert.equal(cookies.dayTally(d, [rec(d, 9, [["Snicker Doodle", 1]])])[0].money, null);
 });

@@ -293,13 +293,13 @@ function cookieLine(k) {
   if (k.left < 0) return `${k.baked} baked, ${k.sold} sold (${-k.left} more than counted)`;
   return `${k.baked} baked, ${k.sold} sold, ${k.left} left over`;
 }
-// How they sold, what for and the profit: "3 bags of 2, 1 single, for
-// $10.50, profit $8.20" (Mitch 2026-12-17: 6 sold read as 6 singles).
+// How they sold and what for in Square, before tax: "3 bags of 2, 1 single
+// for $10.75" (Mitch 2026-12-17: 6 sold read as 6 singles).
 function cookieSales(k) {
   const packs = Object.entries(k.packs || {}).sort((a, b) => b[0] - a[0])
     .map(([per, q]) => (Number(per) === 1 ? `${q} single${q === 1 ? "" : "s"}` : `${q} bag${q === 1 ? "" : "s"} of ${per}`));
   if (!packs.length) return "";
-  return `Sold as ${packs.join(", ")}${k.money != null ? ` for ${money(k.money)}` : ""}${k.profit != null ? `, profit ${money(k.profit)}` : ""}`;
+  return `Sold as ${packs.join(", ")}${k.money != null ? ` for ${money(k.money)}` : ""}`;
 }
 function cookiesHtml(r) {
   const c = r.cookies;
@@ -311,9 +311,9 @@ function cookiesHtml(r) {
   }).join("") + cost;
   const pct = (n) => (n == null ? "–" : `${n}%`);
   const bags = (t) => Object.entries(t.packs).filter(([per]) => Number(per) > 1).reduce((n, [, q]) => n + q, 0);
-  const rows = (list) => list.map((t) => ({ cells: [esc(t.name), t.days, t.baked, t.sold, bags(t), t.left, pct(t.leftShare), money(t.money), money(t.profit)] }));
+  const rows = (list) => list.map((t) => ({ cells: [esc(t.name), t.days, t.baked, t.sold, bags(t), t.left, pct(t.leftShare), money(t.money)] }));
   if (!c.kinds.length) return `<h2>Cookies</h2><p class="small">No counts set in Desserts on these days.</p>`;
-  const head = ["Days", "Baked", "Sold", "Bags", "Left over", "Of baked", "Sold for", "Profit"];
+  const head = ["Days", "Baked", "Sold", "Bags", "Left over", "Of baked", "Sold for"];
   return `<h2>Cookies</h2>` + table(["Kind", ...head], rows(c.kinds))
     + table(["Weekday", ...head], rows(c.weekdays)) + cost;
 }

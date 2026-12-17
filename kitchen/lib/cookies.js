@@ -15,9 +15,8 @@
 // noon and a second batch, typed as 15, is 15 + the 9 sold before = 24.
 //
 // Sold also keeps how it sold (singles and bags: 6 sold can be 3 bags of 2)
-// and what for, before tax (each order line's own amount, after discounts).
-// With cfg.cookieCosts set, profit is that less what every cookie baked cost
-// (left over too: it isn't sold the next day) and cfg.cookieBagCost a bag.
+// and what for in Square, before tax (each order line's own amount, after
+// discounts).
 const fs = require("fs");
 const path = require("path");
 const { DATA, MOCK, cfg } = require("./config");
@@ -57,17 +56,17 @@ function noteCounts(itemName, counts, now = new Date()) {
   save();
 }
 
-// One day: [{ kind, baked, sold, left, packs, money, profit }], baked null
+// One day: [{ kind, baked, sold, left, packs, money }], baked null
 // for a kind with no count set that day (sold still shown). packs: how many
 // of each size sold, { 1: singles, 2: bags of 2 }. money: what they sold
-// for, null if an order saved before the board kept it had some. profit:
-// null without a cost. `records`: the day's history.
+// for, null if an order saved before the board kept it had some.
+// `records`: the day's history.
 function dayTally(date, records) {
   const set = store.days[date] || {};
   const rows = new Map();
   const rowOf = (kind) => {
     const key = lower(kind);
-    if (!rows.has(key)) rows.set(key, { kind, baked: null, sold: 0, left: null, packs: {}, money: 0, profit: null });
+    if (!rows.has(key)) rows.set(key, { kind, baked: null, sold: 0, left: null, packs: {}, money: 0 });
     return rows.get(key);
   };
   for (const [variation, s] of Object.entries(set)) {
@@ -88,14 +87,9 @@ function dayTally(date, records) {
     row.packs[per] = (row.packs[per] || 0) + qty;
     row.money = row.money == null || it.money == null ? null : row.money + it.money;
   }
-  const bag = Number(cfg.cookieBagCost) > 0 ? Number(cfg.cookieBagCost) : 0;
   for (const row of rows.values()) {
     if (row.baked != null) row.left = row.baked - row.sold;
     if (row.money != null) row.money = cents(row.money);
-    const c = costOf(row.kind);
-    if (c == null || row.money == null) continue;
-    const bags = Object.entries(row.packs).reduce((n, [per, q]) => n + (Number(per) > 1 ? q : 0), 0);
-    row.profit = cents(row.money - c * Math.max(row.baked ?? 0, row.sold) - bag * bags);
   }
   return [...rows.values()];
 }
@@ -113,7 +107,7 @@ function costOf(kind) {
 function forReport(dates, all) {
   const days = dates.map((date) => ({ date, kinds: dayTally(date, (all[date] || {}).orders) })).filter((d) => d.kinds.length);
   if (!days.length) return null;
-  const blank = () => ({ days: 0, baked: 0, sold: 0, left: 0, packs: {}, money: 0, profit: 0 });
+  const blank = () => ({ days: 0, baked: 0, sold: 0, left: 0, packs: {}, money: 0 });
   const byKind = new Map();
   const byWeekday = new Map();
   let cost = 0, costed = false;
@@ -132,7 +126,6 @@ function forReport(dates, all) {
         x.baked += k.baked; x.sold += k.sold; x.left += left;
         for (const [per, q] of Object.entries(k.packs)) x.packs[per] = (x.packs[per] || 0) + q;
         x.money = x.money == null || k.money == null ? null : cents(x.money + k.money);
-        x.profit = x.profit == null || k.profit == null ? null : cents(x.profit + k.profit);
       }
       const c = costOf(k.kind);
       if (c != null) { cost += c * left; costed = true; }
