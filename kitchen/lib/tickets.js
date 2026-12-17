@@ -312,7 +312,9 @@ function toTicket(order) {
   // in Square since is newer, and goes. Never a delivery (DoorDash sets it).
   const ownDueAt = dueAt;
   const moved = newTime[order.id];
-  const timeMoved = !!moved && !(online && f && f.type === "DELIVERY") && (moved.from || null) === (ownDueAt || null);
+  // (Compared as times: Square may write a time back its own way.)
+  const sameTime = (a, b) => (!a && !b) || (!!a && !!b && Math.abs(Date.parse(a) - Date.parse(b)) < 6e4);
+  const timeMoved = !!moved && !(online && f && f.type === "DELIVERY") && sameTime(moved.from, ownDueAt);
   if (timeMoved) dueAt = moved.to;
   // DoorDash writes "Courier Name: ..." into the order's note once a Dasher
   // has taken it (seen 2026-10-21). Until then, and for no more than
@@ -368,9 +370,10 @@ function toTicket(order) {
     source: (order.source && order.source.name) || null,
     createdAt: order.created_at,
     dueAt,
-    // Changed on the front page: dueAt is the front's, ownDueAt the order's.
+    // Changed on the front page: dueAt is the front's, ownDueAt the order's
+    // time before the front changed it (also when Square took the change).
     timeMoved,
-    ownDueAt,
+    ownDueAt: timeMoved && "was" in moved ? moved.was : ownDueAt,
     // When it goes on the kitchen board, which the kitchen time counts
     // from; holdUntil is that time while a DoorDash order waits for a Dasher.
     boardAt,
