@@ -343,6 +343,18 @@
         "Green Beans"
       ],
       "boardSavedAt": "2026-12-10T19:13:26.807Z"
+    },
+    {
+      "date": "2026-12-24",
+      "closed": "Christmas Eve",
+      "message": "Merry Christmas from The Cafe crew!",
+      "boardSavedAt": "2026-12-16T14:48:08.432Z"
+    },
+    {
+      "date": "2026-12-25",
+      "closed": "Christmas",
+      "message": "See you Monday, December 28",
+      "boardSavedAt": "2026-12-16T14:48:08.432Z"
     }
   ]
 }
