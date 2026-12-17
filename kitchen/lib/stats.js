@@ -95,6 +95,10 @@ function dayRecords() {
         name: itemName(li),
         variation: li.variation_name && li.variation_name !== "Regular" ? li.variation_name : null,
         qty: Number(li.quantity) || 1,
+        // What the line sold for before tax, after discounts, in dollars
+        // (for the cookies' sold-for and profit, lib/cookies.js).
+        money: li.gross_sales_money && li.gross_sales_money.amount != null
+          ? (li.gross_sales_money.amount - ((li.total_discount_money && li.total_discount_money.amount) || 0)) / 100 : null,
       })),
       soupSides: soupSidesOf(o),
       done: !!(bumped[o.id] || platesDone[o.id]),
