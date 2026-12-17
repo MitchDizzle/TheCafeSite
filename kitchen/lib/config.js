@@ -91,10 +91,6 @@ const DEFAULTS = {
   // The cookie tally in the report (lib/cookies.js): the item whose kinds
   // (variations) are the cookies, a kind ending in "(2)" a bag of 2 of it.
   cookieItem: "Homemade Cookies",
-  // What one cookie of a kind costs to make, in dollars, by the kind's name
-  // ({ "Kind name": 0.25 }), to put a price on what was left over. Kept in
-  // this PC's config.json only; {} leaves the price out.
-  cookieCosts: {},
   // The item whose sides are set each morning, and its side lists, one per
   // side the plate comes with: each pre-picks the day's side (the default
   // side on a choice-of-side day, nothing on an "or" side or without one) and lists the sides it
@@ -199,7 +195,7 @@ const DEFAULTS = {
 
 // Settings that are the cafe's own and have no meaningful default: never
 // flagged as "differs from the default".
-const OWN = new Set(["accessToken", "locationIds", "skipItems", "frontKey", "updatePin", "dailyItems", "dessertItems", "openDays", "autoHandoffMinutes", "backupDir", "backupRepo", "reservationsKey", "reservationsUrl", "reportTime", "reportTo", "doordashFeePercent", "cookieCosts"]);
+const OWN = new Set(["accessToken", "locationIds", "skipItems", "frontKey", "updatePin", "dailyItems", "dessertItems", "openDays", "autoHandoffMinutes", "backupDir", "backupRepo", "reservationsKey", "reservationsUrl", "reportTime", "reportTo", "doordashFeePercent"]);
 
 // What's worth knowing about config.json, in plain words. Written to the
 // program window at startup and shown on /check.

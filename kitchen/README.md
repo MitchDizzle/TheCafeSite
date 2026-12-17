@@ -615,7 +615,8 @@ The cookie tally (Mitch 2026-12-16), with nothing extra to type: baked, sold and
 - **Sold** is from the day's orders, the same ones Reports counts. A kind ending in "(2)" is a bag of 2 of that kind ("Snicker Doodle (2)"), so bags and singles are one kind, a bag counting 2.
 - **Left over** is baked less sold. Cookies are baked fresh every day, so nothing carries to the next day.
 - **On a day's report**, a line per kind ("Snicker Doodle: 12 baked, 9 sold, 3 left over"). **On a week or any dates**, a table by kind and one by weekday, with left over as a share of baked, to see which kinds and days leave the most.
-- **What it cost**, only if `cookieCosts` is set in this PC's `config.json` (dollars per cookie by kind, `{ "Kind name": 0.25 }`). Leave it out of this repo.
+- **How they sold and what for in Square**, under each kind on a day's report: "Sold as 3 bags of 2, 1 single for $10.75", before tax, after discounts (Mitch 2026-12-17: 6 sold read as 6 singles). A week has Bags and Sold for columns. A day saved before 2026-12-17 has no Sold for.
+- **All cookies**, at the end: what every cookie sold for in Square that day (or over the dates), before tax. What they cost to make isn't in it (Mitch 2026-12-17: worked out later).
 - The kinds are the variations of `cookieItem` (default "Homemade Cookies"). The counts set are kept in `data\cookies.json` on this PC (backed up here, not to GitHub).
 
 ## Desserts (Manage on the front page)

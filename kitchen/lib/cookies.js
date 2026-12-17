@@ -13,6 +13,10 @@
 // Baked, for each variation, is the last count saved in Desserts that day
 // plus what of it sold before that save: 12 set at 7am is 12; 3 left at
 // noon and a second batch, typed as 15, is 15 + the 9 sold before = 24.
+//
+// Sold also keeps how it sold (singles and bags: 6 sold can be 3 bags of 2)
+// and what for in Square, before tax (each order line's own amount, after
+// discounts).
 const fs = require("fs");
 const path = require("path");
 const { DATA, MOCK, cfg } = require("./config");
@@ -40,6 +44,7 @@ function kindOf(variation) {
   return m && m[1] ? { kind: m[1], per: Number(m[2]) || 1 } : { kind: name, per: 1 };
 }
 const isCookie = (name) => lower(name) === lower(cfg.cookieItem);
+const cents = (n) => Math.round(n * 100) / 100;
 
 // From Desserts' Save (lib/desserts.js): the counts just set on an item,
 // [{ name: variation name, count }]. Only the cookie item's are kept.
@@ -51,14 +56,17 @@ function noteCounts(itemName, counts, now = new Date()) {
   save();
 }
 
-// One day: [{ kind, baked, sold, left }], baked null for a kind with no
-// count set that day (sold still shown). `records`: the day's history.
+// One day: [{ kind, baked, sold, left, packs, money }], baked null
+// for a kind with no count set that day (sold still shown). packs: how many
+// of each size sold, { 1: singles, 2: bags of 2 }. money: what they sold
+// for, null if an order saved before the board kept it had some.
+// `records`: the day's history.
 function dayTally(date, records) {
   const set = store.days[date] || {};
   const rows = new Map();
   const rowOf = (kind) => {
     const key = lower(kind);
-    if (!rows.has(key)) rows.set(key, { kind, baked: null, sold: 0, left: null });
+    if (!rows.has(key)) rows.set(key, { kind, baked: null, sold: 0, left: null, packs: {}, money: 0 });
     return rows.get(key);
   };
   for (const [variation, s] of Object.entries(set)) {
@@ -74,29 +82,30 @@ function dayTally(date, records) {
   for (const r of records || []) for (const it of r.items || []) {
     if (!isCookie(it.name)) continue;
     const { kind, per } = kindOf(it.variation);
-    rowOf(kind).sold += (Number(it.qty) || 1) * per;
+    const row = rowOf(kind), qty = Number(it.qty) || 1;
+    row.sold += qty * per;
+    row.packs[per] = (row.packs[per] || 0) + qty;
+    row.money = row.money == null || it.money == null ? null : row.money + it.money;
   }
-  for (const row of rows.values()) if (row.baked != null) row.left = row.baked - row.sold;
+  for (const row of rows.values()) {
+    if (row.baked != null) row.left = row.baked - row.sold;
+    if (row.money != null) row.money = cents(row.money);
+  }
   return [...rows.values()];
 }
 
-// What one cookie of a kind costs to make, from config.json, or null.
-function costOf(kind) {
-  const hit = Object.entries(cfg.cookieCosts || {}).find(([n]) => lower(n) === lower(kind));
-  const n = hit ? Number(hit[1]) : NaN;
-  return Number.isFinite(n) && n > 0 ? n : null;
-}
-
 // For the report: the days given (with their history records), each day's
-// tally, and totals by kind and by weekday over the days that had a count.
-// null when no cookie was counted or sold on any of them.
+// tally, totals by kind and by weekday over the days that had a count, and
+// money: what every cookie sold for in Square on them, before tax, null if
+// a day saved before the board kept it is among them (Mitch 2026-12-17:
+// what they made, costs worked out later). null when no cookie was counted
+// or sold on any of them.
 function forReport(dates, all) {
   const days = dates.map((date) => ({ date, kinds: dayTally(date, (all[date] || {}).orders) })).filter((d) => d.kinds.length);
   if (!days.length) return null;
-  const blank = () => ({ days: 0, baked: 0, sold: 0, left: 0 });
+  const blank = () => ({ days: 0, baked: 0, sold: 0, left: 0, packs: {}, money: 0 });
   const byKind = new Map();
   const byWeekday = new Map();
-  let cost = 0, costed = false;
   for (const d of days) {
     const counted = d.kinds.filter((k) => k.baked != null);
     if (!counted.length) continue;
@@ -108,9 +117,11 @@ function forReport(dates, all) {
       const t = byKind.get(lower(k.kind));
       t.days++;
       const left = Math.max(0, k.left);
-      for (const x of [t, byWeekday.get(wd)]) { x.baked += k.baked; x.sold += k.sold; x.left += left; }
-      const c = costOf(k.kind);
-      if (c != null) { cost += c * left; costed = true; }
+      for (const x of [t, byWeekday.get(wd)]) {
+        x.baked += k.baked; x.sold += k.sold; x.left += left;
+        for (const [per, q] of Object.entries(k.packs)) x.packs[per] = (x.packs[per] || 0) + q;
+        x.money = x.money == null || k.money == null ? null : cents(x.money + k.money);
+      }
     }
   }
   const share = (t) => ({ ...t, leftShare: t.baked ? Math.round((t.left / t.baked) * 100) : null });
@@ -119,7 +130,7 @@ function forReport(dates, all) {
     days,
     kinds: [...byKind.values()].map(share),
     weekdays: [...byWeekday.values()].map(share).sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name)),
-    leftCost: costed ? Math.round(cost * 100) / 100 : null,
+    money: days.reduce((n, d) => d.kinds.reduce((m, k) => (m == null || k.money == null ? null : cents(m + k.money)), n), 0),
   };
 }
 

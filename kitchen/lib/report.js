@@ -293,16 +293,29 @@ function cookieLine(k) {
   if (k.left < 0) return `${k.baked} baked, ${k.sold} sold (${-k.left} more than counted)`;
   return `${k.baked} baked, ${k.sold} sold, ${k.left} left over`;
 }
+// How they sold and what for in Square, before tax: "3 bags of 2, 1 single
+// for $10.75" (Mitch 2026-12-17: 6 sold read as 6 singles).
+function cookieSales(k) {
+  const packs = Object.entries(k.packs || {}).sort((a, b) => b[0] - a[0])
+    .map(([per, q]) => (Number(per) === 1 ? `${q} single${q === 1 ? "" : "s"}` : `${q} bag${q === 1 ? "" : "s"} of ${per}`));
+  if (!packs.length) return "";
+  return `Sold as ${packs.join(", ")}${k.money != null ? ` for ${money(k.money)}` : ""}`;
+}
 function cookiesHtml(r) {
   const c = r.cookies;
   if (!c) return "";
-  const cost = c.leftCost != null ? `<p class="small">Left over cost about ${money(c.leftCost)} to make.</p>` : "";
-  if (r.single) return `<h2>Cookies</h2>` + c.days[0].kinds.map((k) => `<p><b>${esc(k.kind)}:</b> ${cookieLine(k)}</p>`).join("") + cost;
+  const cost = c.money != null ? `<p><b>All cookies:</b> ${money(c.money)} in Square, before tax</p>` : "";
+  if (r.single) return `<h2>Cookies</h2>` + c.days[0].kinds.map((k) => {
+    const sales = cookieSales(k);
+    return `<p><b>${esc(k.kind)}:</b> ${cookieLine(k)}${sales ? `<br><span class="small">${sales}</span>` : ""}</p>`;
+  }).join("") + cost;
   const pct = (n) => (n == null ? "–" : `${n}%`);
-  const rows = (list) => list.map((t) => ({ cells: [esc(t.name), t.days, t.baked, t.sold, t.left, pct(t.leftShare)] }));
+  const bags = (t) => Object.entries(t.packs).filter(([per]) => Number(per) > 1).reduce((n, [, q]) => n + q, 0);
+  const rows = (list) => list.map((t) => ({ cells: [esc(t.name), t.days, t.baked, t.sold, bags(t), t.left, pct(t.leftShare), money(t.money)] }));
   if (!c.kinds.length) return `<h2>Cookies</h2><p class="small">No counts set in Desserts on these days.</p>`;
-  return `<h2>Cookies</h2>` + table(["Kind", "Days", "Baked", "Sold", "Left over", "Of baked"], rows(c.kinds))
-    + table(["Weekday", "Days", "Baked", "Sold", "Left over", "Of baked"], rows(c.weekdays)) + cost;
+  const head = ["Days", "Baked", "Sold", "Bags", "Left over", "Of baked", "Sold for"];
+  return `<h2>Cookies</h2>` + table(["Kind", ...head], rows(c.kinds))
+    + table(["Weekday", ...head], rows(c.weekdays)) + cost;
 }
 
 // Custom amounts (Mitch 2026-12-09): catering keyed in as one is out of
@@ -519,8 +532,9 @@ ${r.big && r.big.orders ? `<p style="margin:0 0 10px"><b>Custom amounts (caterin
 function cookieEmail(r) {
   const c = r.cookies;
   if (!c) return "";
-  const lines = r.single ? c.days[0].kinds.map((k) => `${esc(k.kind)}: ${cookieLine(k)}`)
-    : c.kinds.map((t) => `${esc(t.name)}: ${t.baked} baked, ${t.sold} sold, ${t.left} left over${t.leftShare != null ? ` (${t.leftShare}%)` : ""}`);
+  const lines = r.single ? c.days[0].kinds.map((k) => `${esc(k.kind)}: ${cookieLine(k)}${cookieSales(k) ? `<br>&nbsp;&nbsp;${cookieSales(k)}` : ""}`)
+    : c.kinds.map((t) => `${esc(t.name)}: ${t.baked} baked, ${t.sold} sold, ${t.left} left over${t.leftShare != null ? ` (${t.leftShare}%)` : ""}${cookieSales(t) ? `<br>&nbsp;&nbsp;${cookieSales(t)}` : ""}`);
+  if (c.money != null) lines.push(`All cookies: ${money(c.money)} in Square, before tax`);
   return lines.length ? `<p style="margin:0 0 10px"><b>Cookies:</b><br>${lines.join("<br>")}</p>` : "";
 }
 
