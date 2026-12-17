@@ -7,8 +7,8 @@ const { DIR, DEV, cfg } = require("./config");
 const { localDate, dayWords } = require("./util");
 const { live } = require("./live");
 const { catalog, loadCatalog, modifierListsByName } = require("./catalog");
-const { bump, bumped, platesDone, handedOff, canceled, sentNow, byHand, doneAtFront, keepOnFront, pinned, autoOff, state, unbump, saveState, setSkip, skipSummary } = require("./state");
-const { poll, watched, snapshot, frontSnapshot, lastCleared, lastHandedOff, startDemo, endDemo, resetDay } = require("./orders");
+const { bump, bumped, platesDone, handedOff, canceled, sentNow, byHand, doneAtFront, keepOnFront, pinned, autoOff, dueSeen, newTime, state, unbump, saveState, setSkip, skipSummary } = require("./state");
+const { poll, repoll, watched, snapshot, frontSnapshot, lastCleared, lastHandedOff, startDemo, endDemo, resetDay } = require("./orders");
 const { recordHistoryNow, historyReport, todayView, historyDays } = require("./stats");
 const surveys = require("./surveys");
 const taxExempt = require("./tax-exempt");
@@ -268,6 +268,39 @@ async function handle(req, res) {
     saveState();
     console.log(`Front page: order ...${id.slice(-4)} sent to the kitchen early (${new Date().toLocaleTimeString()}).`);
     return send(res, 200, frontSnapshot());
+  }
+  // Change a pickup time (Mitch 2026-12-17): a customer calls to come later,
+  // or earlier, or a phone order rung up without a time gets one. time is
+  // "13:15" today, or empty for the order's own time again. No PIN, like
+  // Send to kitchen now. The kitchen board goes by the new time; Square and
+  // the customer aren't told. Not a DoorDash delivery: DoorDash sets that.
+  if (req.method === "POST" && url.pathname === "/api/front-time") {
+    const body = await readBody(req);
+    const id = String(body.id || "").replace(/\+\d+$/, ""); // an added-items card is its order's
+    const t = live.all.find((x) => x.id === id);
+    if (!t) return send(res, 200, { ok: false, message: "That order isn't on the board any more." });
+    if (t.kind === "DELIVERY") return send(res, 200, { ok: false, message: "DoorDash sets a delivery's time; change it in DoorDash." });
+    const own = t.ownDueAt || null;
+    let to = null;
+    if (body.time) {
+      const m = /^(\d{1,2}):(\d{2})$/.exec(String(body.time));
+      if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) return send(res, 200, { ok: false, message: "Give it a time, like 12:30 PM." });
+      const at = new Date();
+      at.setHours(Number(m[1]), Number(m[2]), 0, 0);
+      to = at.toISOString();
+    }
+    const at = (iso) => (iso ? new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "no time");
+    if (!to || (own && Math.abs(Date.parse(to) - Date.parse(own)) < 6e4)) delete newTime[id];
+    else newTime[id] = { from: own, to, at: new Date().toISOString() };
+    const due = newTime[id] ? to : own;
+    // Not a time changed in Square: nothing done is undone (lib/orders.js
+    // retimed). One sent to the kitchen early waits for its new time.
+    if (due) dueSeen[id] = { due, at: new Date().toISOString() };
+    delete sentNow[id];
+    saveState();
+    console.log(`Front page: order ...${id.slice(-4)} (${t.label}) due ${at(t.dueAt)} -> ${at(due)}${newTime[id] ? "" : " (its own time again)"} (${new Date().toLocaleTimeString()}).`);
+    await repoll();
+    return send(res, 200, { ok: true, ...frontSnapshot() });
   }
   // Desserts, behind the PIN: read (photos, kinds and counts, options), save
   // kinds and options, replace a photo, and make a new dessert.

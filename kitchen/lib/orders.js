@@ -234,6 +234,21 @@ function autoHandoff() {
   }
 }
 
+// A pickup the front moved further ahead than the WAIT UNTIL row looks:
+// when it goes on the kitchen board, for the front's "Not on the kitchen
+// board yet" band.
+function laterToday(t, now) {
+  return t.timeMoved && !readyAt(t) && hiddenReason(t, now) && Date.parse(t.boardAt) > now ? t.boardAt : null;
+}
+
+// After a change made here (a pickup time changed on the front page): a
+// fresh look at Square, after any look already under way, which may have
+// started before the change.
+async function repoll() {
+  if (polling) await polling.catch(() => {});
+  return poll();
+}
+
 // /front: ready orders first, oldest-ready at the top (the one waiting
 // longest on the counter), then what's still cooking in board order. A
 // pinned order goes first in its own list, the earliest pinned first.
@@ -243,7 +258,7 @@ function frontSnapshot() {
     .filter((t) => !frontHiddenReason(t, now))
     // holdUntil is cleared at once for one sent to the kitchen, not at the next poll of Square.
     // waitUntil: not on the kitchen board yet (a pickup in the WAIT UNTIL row), for Send to kitchen now.
-    .map((t) => ({ ...t, holdUntil: sentNow[t.id] ? null : t.holdUntil, waitUntil: sentNow[t.id] ? null : waitUntil(t, now), readyAt: readyAt(t), platesDone: platesDone[t.id] || null, autoSquare: !!cfg.squareStatus && !t.demo, pinned: pinned[t.id] || null }))
+    .map((t) => ({ ...t, holdUntil: sentNow[t.id] ? null : t.holdUntil, waitUntil: sentNow[t.id] ? null : waitUntil(t, now) || laterToday(t, now), readyAt: readyAt(t), platesDone: platesDone[t.id] || null, autoSquare: !!cfg.squareStatus && !t.demo, pinned: pinned[t.id] || null }))
     .sort((a, b) => {
       if (!!a.readyAt !== !!b.readyAt) return a.readyAt ? -1 : 1;
       if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
@@ -294,4 +309,4 @@ function resetDay(clearBoard, from) {
   console.log(`Reset for the day from ${from} (${new Date().toLocaleTimeString()})${clearBoard ? ", board cleared" : ""}.`);
 }
 
-module.exports = { poll, pollDelay, watched, retimed, snapshot, frontSnapshot, lastCleared, lastHandedOff, startDemo, endDemo, resetDay };
+module.exports = { poll, repoll, pollDelay, watched, retimed, snapshot, frontSnapshot, lastCleared, lastHandedOff, startDemo, endDemo, resetDay };

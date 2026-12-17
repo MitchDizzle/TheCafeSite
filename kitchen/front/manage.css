@@ -485,3 +485,8 @@
   .inv-line { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .inv-line .m-field:first-child { grid-column: 1 / -1; }
 }
+
+/* Change pickup time (an order card's clock, Mitch 2026-12-17). */
+.nt-form { display: grid; gap: 0.6rem; margin: 0.4rem 0 0.8rem; }
+.nt-quick { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.nt-quick .m-mini { font: inherit; font-size: 0.95rem; font-weight: 700; padding: 0.4rem 0.85rem; border: 1.5px solid var(--action); border-radius: 999px; background: transparent; color: var(--action-dark); cursor: pointer; }
