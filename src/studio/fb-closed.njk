@@ -5,19 +5,24 @@ canvasW: "1080px"
 canvasH: "1350px"
 pageCss: "/assets/css/studio/fb-closed.css"
 
-# Which entry of site.json's closedDays this post is for. The holiday, the
-# day back and the thank-you are there, shared with the door sign
-# (sign-closed-bw), and the caption (fb-closed.11tydata.js) reads the same
-# entry, so the picture and the words can't disagree. For another holiday,
-# add its entry, change this date, and reword the studio lines below.
-closedDate: "2026-11-11"
+# The days closed. Either `closedDates`, days marked closed in specials.json
+# (typed on the kitchen board, as the letter door sign sign-closed-letter-bw
+# reads them) with `back`, the next day open, and optional `holiday` and
+# `thanks` in place of the board's reason and message; or `closedDate` alone,
+# an entry of site.json's closedDays (the one-day door sign sign-closed-bw
+# reads the same). The caption (fb-closed.11tydata.js) reads the same
+# closure, so the picture and the words can't disagree. For another holiday,
+# change these and reword the studio lines below.
+closedDates: ["2026-12-24", "2026-12-25"]
+back: "2026-12-28"
+holiday: "Christmas"
 
 tags: studio
 studioWeekly: true
-studioTitle: "Closed for Veterans Day — Facebook post"
+studioTitle: "Closed for Christmas — Facebook post"
 studioCategory: "Social"
 studioSize: "1080 × 1350 px · portrait feed post"
-studioNote: "Closed Wednesday, November 11 for Veterans Day, back Thursday, November 12 (client 2026-10-31). The holiday is the biggest thing on it and the week is shown open or closed, so it can't be read as the cafe closing. Post Monday, November 9; once the day has passed, edit the post to start 'Outdated. Thank You' like the weekly posts. Reads closedDays in site.json."
+studioNote: "Closed Thursday & Friday, December 24 & 25 for Christmas, back Monday, December 28 (Mitch 2026-12-17). The holiday is the biggest thing on it and the week is shown open or closed, so it can't be read as the cafe closing. Post it now; once the days have passed, edit the post to start 'Outdated. Thank You' like the weekly posts. Reads the closed days and message from specials.json (the kitchen board)."
 studioW: 1080
 studioH: 1350
 studioOrder: 25
@@ -34,7 +39,7 @@ studioOrder: 25
 
     Every size is set for the ~540px a portrait post shows at on a phone:
     nothing a customer needs is under 24px. -#}
-{%- set c = (site.closedDays | where("date", closedDate))[0] %}
+{%- set c = closure %}
 {%- set o = site.opening %}
 {%- set opens = (o.opens.time | replace(":00", "")) + o.opens.meridiem %}
 {%- set closes = (o.closes.time | replace(":00", "")) + o.closes.meridiem %}
@@ -52,7 +57,14 @@ studioOrder: 25
     <div class="fc-body">
         <p class="p-display-italic fc-for">Closed for</p>
         <h1 class="p-display fc-holiday">{{ c.name }}</h1>
-        <p class="p-display fc-date">{{ c.date | dayDate("long") }}</p>
+        {%- if c.dates.length == 1 %}
+        <p class="p-display fc-date">{{ c.dates[0] | dayDate("long") }}</p>
+        {%- else %}
+        <p class="p-display fc-date">
+            {%- for d in c.dates %}{{ " & " if not loop.first }}{{ d | dayDate("weekday") }}{% endfor %},
+            {{ c.dates[0] | dayDate("monthDay") }}{% for d in c.dates %}{% if not loop.first %} & {{ d.split("-")[2] | int }}{% endif %}{% endfor -%}
+        </p>
+        {%- endif %}
 
         {% include "partials/studio/closed-week.njk" %}
 
