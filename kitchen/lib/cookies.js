@@ -94,23 +94,18 @@ function dayTally(date, records) {
   return [...rows.values()];
 }
 
-// What one cookie of a kind costs to make, from config.json, or null.
-function costOf(kind) {
-  const hit = Object.entries(cfg.cookieCosts || {}).find(([n]) => lower(n) === lower(kind));
-  const n = hit ? Number(hit[1]) : NaN;
-  return Number.isFinite(n) && n > 0 ? n : null;
-}
-
 // For the report: the days given (with their history records), each day's
-// tally, and totals by kind and by weekday over the days that had a count.
-// null when no cookie was counted or sold on any of them.
+// tally, totals by kind and by weekday over the days that had a count, and
+// money: what every cookie sold for in Square on them, before tax, null if
+// a day saved before the board kept it is among them (Mitch 2026-12-17:
+// what they made, costs worked out later). null when no cookie was counted
+// or sold on any of them.
 function forReport(dates, all) {
   const days = dates.map((date) => ({ date, kinds: dayTally(date, (all[date] || {}).orders) })).filter((d) => d.kinds.length);
   if (!days.length) return null;
   const blank = () => ({ days: 0, baked: 0, sold: 0, left: 0, packs: {}, money: 0 });
   const byKind = new Map();
   const byWeekday = new Map();
-  let cost = 0, costed = false;
   for (const d of days) {
     const counted = d.kinds.filter((k) => k.baked != null);
     if (!counted.length) continue;
@@ -127,8 +122,6 @@ function forReport(dates, all) {
         for (const [per, q] of Object.entries(k.packs)) x.packs[per] = (x.packs[per] || 0) + q;
         x.money = x.money == null || k.money == null ? null : cents(x.money + k.money);
       }
-      const c = costOf(k.kind);
-      if (c != null) { cost += c * left; costed = true; }
     }
   }
   const share = (t) => ({ ...t, leftShare: t.baked ? Math.round((t.left / t.baked) * 100) : null });
@@ -137,7 +130,7 @@ function forReport(dates, all) {
     days,
     kinds: [...byKind.values()].map(share),
     weekdays: [...byWeekday.values()].map(share).sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name)),
-    leftCost: costed ? Math.round(cost * 100) / 100 : null,
+    money: days.reduce((n, d) => d.kinds.reduce((m, k) => (m == null || k.money == null ? null : cents(m + k.money)), n), 0),
   };
 }
 

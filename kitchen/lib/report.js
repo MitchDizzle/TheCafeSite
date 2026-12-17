@@ -304,7 +304,7 @@ function cookieSales(k) {
 function cookiesHtml(r) {
   const c = r.cookies;
   if (!c) return "";
-  const cost = c.leftCost != null ? `<p class="small">Left over cost about ${money(c.leftCost)} to make.</p>` : "";
+  const cost = c.money != null ? `<p><b>All cookies:</b> ${money(c.money)} in Square, before tax</p>` : "";
   if (r.single) return `<h2>Cookies</h2>` + c.days[0].kinds.map((k) => {
     const sales = cookieSales(k);
     return `<p><b>${esc(k.kind)}:</b> ${cookieLine(k)}${sales ? `<br><span class="small">${sales}</span>` : ""}</p>`;
@@ -534,6 +534,7 @@ function cookieEmail(r) {
   if (!c) return "";
   const lines = r.single ? c.days[0].kinds.map((k) => `${esc(k.kind)}: ${cookieLine(k)}${cookieSales(k) ? `<br>&nbsp;&nbsp;${cookieSales(k)}` : ""}`)
     : c.kinds.map((t) => `${esc(t.name)}: ${t.baked} baked, ${t.sold} sold, ${t.left} left over${t.leftShare != null ? ` (${t.leftShare}%)` : ""}${cookieSales(t) ? `<br>&nbsp;&nbsp;${cookieSales(t)}` : ""}`);
+  if (c.money != null) lines.push(`All cookies: ${money(c.money)} in Square, before tax`);
   return lines.length ? `<p style="margin:0 0 10px"><b>Cookies:</b><br>${lines.join("<br>")}</p>` : "";
 }
 

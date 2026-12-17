@@ -47,7 +47,7 @@ test("the report: a day's lines, and a stretch by kind and weekday", () => {
   const c = cookies.forReport([mon, tue], all);
   assert.deepEqual(c.kinds.map(({ name, days, baked, sold, left, leftShare }) => ({ name, days, baked, sold, left, leftShare })), [{ name: "Snicker Doodle", days: 2, baked: 16, sold: 12, left: 4, leftShare: 25 }]);
   assert.deepEqual(c.weekdays.map((w) => [w.name, w.left]), [["Monday", 2], ["Tuesday", 2]]);
-  assert.equal(c.leftCost, null, "no costs in config: no price");
+  assert.equal(c.money, null, "orders saved without what they sold for: no total");
   assert.equal(cookies.forReport(["2026-12-01"], {}), null);
   const { buildReport, renderHtml, emailHtml } = require("../lib/report");
   const r = buildReport(mon, mon, all);
@@ -76,6 +76,8 @@ test("how they sold, and what for in Square", () => {
   assert.match(renderHtml(r), /Sold as 3 bags of 2, 1 single for \$10\.75</);
   assert.match(emailHtml(r), /Sold as 3 bags of 2, 1 single for \$10\.75/);
   assert.equal(cookies.forReport([d], { [d]: { orders: records } }).kinds[0].money, 10.75);
+  assert.match(renderHtml(r), /All cookies:<\/b> \$10\.75 in Square/);
+  assert.match(emailHtml(r), /All cookies: \$10\.75 in Square/);
   // An order saved before the board kept what a line sold for: no total.
   assert.equal(cookies.dayTally(d, [rec(d, 9, [["Snicker Doodle", 1]])])[0].money, null);
 });
