@@ -17,7 +17,7 @@ const step = (TO - FROM) / (HOOKS - 1);
 const hooks = Array.from({ length: HOOKS }, (_, i) => pt(FROM + i * step, R));
 let wire = `M${f(hooks[0][0])} ${f(hooks[0][1])}`;
 const bulbs = [];
-const cols = ["r", "y", "g", "b"];
+const cols = ["r", "g", "r", "g", "y"];   // red and green, a gold now and then
 const tilt = [-8, 6, -4, 9, -6, 3, -9, 5];
 
 hooks.forEach((h, i) => {
@@ -34,6 +34,6 @@ hooks.forEach((h, i) => {
 module.exports = {
     lights: {
         wire,
-        bulbs: bulbs.map((b, i) => ({ x: b[0], y: b[1], col: cols[i % 4], tilt: tilt[i % tilt.length] })),
+        bulbs: bulbs.map((b, i) => ({ x: b[0], y: b[1], col: cols[i % cols.length], tilt: tilt[i % tilt.length] })),
     },
 };
