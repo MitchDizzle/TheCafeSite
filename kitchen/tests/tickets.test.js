@@ -324,6 +324,47 @@ test("the plate's sides apart from its toppings, by the Square list they're on (
   }
 });
 
+test("a Lunch Special side that isn't the day's is flagged with the one it replaced (Mitch 2026-12-18)", () => {
+  const { catalog } = require("../lib/catalog");
+  const saved = { modList: catalog.modList, sideNames: catalog.sideNames, sideDefault: catalog.sideDefault };
+  catalog.sideNames = new Set(["corn"]);
+  catalog.modList = new Map([["M-MASH", "Side 1"], ["M-SALAD", "Side 1"], ["M-CORN", "Side 2"], ["M-BEANS", "Side 2"], ["M-BROC", "Side 3"], ["M-CUKE", "Hot Sandwich Side"]]);
+  // Side 3 is an "or" side: nothing picked, so nothing to flag.
+  catalog.sideDefault = new Map([["side 1", { id: "M-MASH", name: "Mashed Potatoes" }], ["side 2", { id: "M-CORN", name: "Corn" }]]);
+  try {
+    const t = ticketOf(counter({ line_items: [
+      li(1, "Lunch Special", { modifiers: [{ name: "Mashed Potatoes", catalog_object_id: "M-MASH" }, { name: "Green Beans", catalog_object_id: "M-BEANS" }, { name: "Broccoli", catalog_object_id: "M-BROC" }] }),
+      li(1, "Lunch Special", { modifiers: [{ name: "Tossed Salad", catalog_object_id: "M-SALAD" }, { name: "Corn", catalog_object_id: "M-CORN" }] }),
+      li(1, "Patty Melt", { modifiers: [{ name: "Cucumber Salad", catalog_object_id: "M-CUKE" }] }),
+      li(1, "Lunch Special", { modifiers: [{ name: "Corn" }] }),
+    ] }));
+    assert.deepEqual(t.items[0].sideSwaps, [null, "Corn", null]);
+    assert.deepEqual(t.items[1].sideSwaps, ["Mashed Potatoes", null]);
+    assert.deepEqual(t.items[2].sideSwaps, [null], "not a Lunch Special list");
+    assert.deepEqual(t.items[3].sideSwaps, [null], "no id: not flagged");
+  } finally {
+    Object.assign(catalog, saved);
+  }
+});
+
+test("the day's side is read from Square's lists, the item's own pick first, none on a list switched off", () => {
+  const { catalog } = require("../lib/catalog");
+  const { buildCatalog } = require("../lib/catalog");
+  const opt = (id, name, on = false) => ({ id, type: "MODIFIER", modifier_data: { name, on_by_default: on } });
+  const built = buildCatalog([
+    { type: "MODIFIER_LIST", id: "L1", modifier_list_data: { name: "Side 1", modifiers: [opt("A", "Mashed Potatoes", true), opt("B", "Tossed Salad")] } },
+    { type: "MODIFIER_LIST", id: "L2", modifier_list_data: { name: "Side 2", modifiers: [opt("C", "Corn"), opt("D", "Peas")] } },
+    { type: "MODIFIER_LIST", id: "L3", modifier_list_data: { name: "Side 3", modifiers: [opt("E", "Beans", true)] } },
+    { type: "ITEM", id: "I", item_data: { name: "Lunch Special", modifier_list_info: [
+      { modifier_list_id: "L1", enabled: true },
+      { modifier_list_id: "L2", enabled: true, modifier_overrides: [{ modifier_id: "D", on_by_default_override: "YES" }] },
+      { modifier_list_id: "L3", enabled: false },
+    ] } },
+  ]);
+  assert.deepEqual([...built.sideDefault], [["side 1", { id: "A", name: "Mashed Potatoes" }], ["side 2", { id: "D", name: "Peas" }]]);
+  assert.ok(catalog.sideDefault instanceof Map);
+});
+
 test("only chips are the front's: the special's sides, deli salads and soup stay with the kitchen (Mitch 2026-12-03)", () => {
   const t = ticketOf(counter({ line_items: [
     li(1, "Lunch Special", { modifiers: [{ name: "Mac & Cheese" }, { name: "Corn" }] }),
