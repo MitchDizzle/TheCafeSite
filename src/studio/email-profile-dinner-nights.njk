@@ -1,0 +1,34 @@
+---
+layout: layouts/piece.njk
+title: "The Café — Dinner Nights email profile picture (1080 × 1080)"
+canvasW: "1080px"
+canvasH: "1080px"
+pageCss: "/assets/css/studio/fb-profile.css"
+
+tags: studio
+studioTitle: "Dinner Nights email picture"
+studioCategory: "Social"
+studioSize: "1080 × 1080 px · crops to a circle"
+studioNote: "The account picture for the Dinner Nights email address (Mitch 2026-12-18): the Facebook profile picture with Dinner Nights where Leavenworth, Kansas is. Google crops it to a circle and shows it small in the inbox, so the wordmark carries it."
+studioW: 1080
+studioH: 1080
+studioOrder: 21
+---
+<div class="canvas fbpic">
+
+    {# fb-profile.njk with its eyebrow swapped for the dinners' name; the
+       wordmark comes down a little to make room for a second line that
+       still reads in a 96px Google avatar. #}
+    <div class="fbpic-ring" aria-hidden="true"></div>
+
+    <div class="fbpic-content">
+        <div class="wordmark wordmark--light wordmark--hero fbpic-wordmark" style="--mark-w: 760px; margin-top: -40px;">
+            {% inlineSvg "/assets/thecafe.svg", "", site.name %}
+        </div>
+        <div class="fbpic-filigree" style="margin-top: 30px;">
+            {% include "partials/studio/filigree.njk" %}
+        </div>
+        <p class="p-display" style="font-size: 104px; line-height: 1; font-style: italic; color: var(--cream); margin-top: 22px;">Dinner Nights</p>
+    </div>
+
+</div>
