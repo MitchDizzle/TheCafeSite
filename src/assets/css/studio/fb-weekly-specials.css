@@ -274,6 +274,22 @@
     grid-column: 2 / -1;
 }
 
+/* A closed day runs across the soup column, so the rule between the plates
+   and the soups stops for it rather than striking through "Closed for
+   Christmas Eve" (Mitch 2026-12-18). */
+.wk-row--closed {
+    position: relative;
+    z-index: 1;
+    background: var(--th-body, var(--cream));
+}
+
+/* On such a week the rows share out the space themselves instead of leaving
+   gaps between them, so the closed rows cover the rule edge to edge. */
+.wk-table:has(.wk-row--closed) .wk-row {
+    flex: 1 1 auto;
+    align-content: center;
+}
+
 .wk-row--closed .wk-special {
     font-style: italic;
     color: var(--accent);
