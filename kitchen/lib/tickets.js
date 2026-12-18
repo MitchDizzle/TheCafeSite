@@ -5,7 +5,7 @@ const { cfg } = require("./config");
 const { startOfToday } = require("./util");
 const { catalog, isSideList } = require("./catalog");
 const { leadMinutes } = require("./lead");
-const { bumped, canceled, handedOff, markedReady, markedDone, sentNow, skipSets } = require("./state");
+const { bumped, canceled, handedOff, markedReady, markedDone, sentNow, newTime, skipSets } = require("./state");
 
 // An online order the front has picked up, canceled or failed is finished
 // everywhere. PREPARED (marked ready in Order Manager, which texts the
@@ -307,6 +307,15 @@ function toTicket(order) {
   const wanted = !online && !table ? timeInName(ticketName, order.created_at) : null;
   const test = /^test\b/i.test(ticketName);
   if (wanted) dueAt = wanted.at;
+  // A time changed on the front page (Mitch 2026-12-17) wins, while the
+  // order's own time is still the one it was changed from: a time changed
+  // in Square since is newer, and goes. Never a delivery (DoorDash sets it).
+  const ownDueAt = dueAt;
+  const moved = newTime[order.id];
+  // (Compared as times: Square may write a time back its own way.)
+  const sameTime = (a, b) => (!a && !b) || (!!a && !!b && Math.abs(Date.parse(a) - Date.parse(b)) < 6e4);
+  const timeMoved = !!moved && !(online && f && f.type === "DELIVERY") && sameTime(moved.from, ownDueAt);
+  if (timeMoved) dueAt = moved.to;
   // DoorDash writes "Courier Name: ..." into the order's note once a Dasher
   // has taken it (seen 2026-10-21). Until then, and for no more than
   // dasherWaitMinutes, the kitchen doesn't see it: food made the minute it
@@ -361,6 +370,10 @@ function toTicket(order) {
     source: (order.source && order.source.name) || null,
     createdAt: order.created_at,
     dueAt,
+    // Changed on the front page: dueAt is the front's, ownDueAt the order's
+    // time before the front changed it (also when Square took the change).
+    timeMoved,
+    ownDueAt: timeMoved && "was" in moved ? moved.was : ownDueAt,
     // When it goes on the kitchen board, which the kitchen time counts
     // from; holdUntil is that time while a DoorDash order waits for a Dasher.
     boardAt,
@@ -457,6 +470,8 @@ function waitUntil(t, now) {
 function frontHiddenReason(t, now) {
   if (handedOff[t.id]) return "handed off at the front";
   if (canceled[t.id]) return "not paid; canceled at the front";
+  // One the front moved later today stays in sight, so it can be moved again.
+  if (t.timeMoved && Date.parse(t.dueAt) >= startOfToday().getTime()) return null;
   return outOfWindow(t, now, Math.max(cfg.showAheadMinutes, cfg.waitRowMinutes, t.leadMinutes || 0));
 }
 

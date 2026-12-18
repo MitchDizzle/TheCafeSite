@@ -95,6 +95,13 @@ const kitchenLines = {};
 // name) brings a cleared order back on both screens: see retimed() in
 // lib/orders.js (client 2026-11-06).
 const dueSeen = {};
+// orderId -> { from, to, at }: a pickup time changed on the front page (Mitch
+// 2026-12-17: a customer calls to come later, or earlier). to is the new
+// time; from is the order's own time when it was changed (Square's pickup
+// time, the time in a counter order's name, or null for none), so a later
+// change in Square wins: see toTicket in lib/tickets.js. Square and the
+// customer aren't told.
+const newTime = {};
 
 const state = {
   // What the kitchen never makes: item names and whole Square categories.
@@ -128,6 +135,7 @@ function loadState() {
     Object.assign(markedDone, saved.markedDone || {});
     Object.assign(kitchenLines, saved.kitchenLines || {});
     Object.assign(dueSeen, saved.dueSeen || {});
+    Object.assign(newTime, saved.newTime || {});
     state.skipEdited = !!saved.skip;
     state.skip = saved.skip || { items: cfg.skipItems, categories: [] };
     state.undoFloor = saved.undoFloor || null;
@@ -147,10 +155,10 @@ function saveState() {
       if (Date.parse(at) < cutoff) delete map[id];
     }
   }
-  for (const map of [offBoard, kitchenLines, dueSeen]) for (const [id, o] of Object.entries(map)) if (Date.parse(o.at) < cutoff) delete map[id];
+  for (const map of [offBoard, kitchenLines, dueSeen, newTime]) for (const [id, o] of Object.entries(map)) if (Date.parse(o.at) < cutoff) delete map[id];
   // Demo tickets are practice: never written down, gone when the demo ends.
   const real = (map) => Object.fromEntries(Object.entries(map).filter(([id]) => !isDemo(id)));
-  fs.writeFileSync(STATE_FILE, JSON.stringify({ bumped: real(bumped), offBoard: real(offBoard), platesDone: real(platesDone), handedOff: real(handedOff), canceled: real(canceled), sentNow: real(sentNow), keepOnFront: real(keepOnFront), pinned: real(pinned), markedReady: real(markedReady), byHand: real(byHand), doneAtFront: real(doneAtFront), markedDone: real(markedDone), kitchenLines: real(kitchenLines), dueSeen: real(dueSeen), skip: state.skipEdited ? state.skip : undefined, undoFloor: state.undoFloor, statsFloor: state.statsFloor }, null, 2));
+  fs.writeFileSync(STATE_FILE, JSON.stringify({ bumped: real(bumped), offBoard: real(offBoard), platesDone: real(platesDone), handedOff: real(handedOff), canceled: real(canceled), sentNow: real(sentNow), keepOnFront: real(keepOnFront), pinned: real(pinned), markedReady: real(markedReady), byHand: real(byHand), doneAtFront: real(doneAtFront), markedDone: real(markedDone), kitchenLines: real(kitchenLines), dueSeen: real(dueSeen), newTime: real(newTime), skip: state.skipEdited ? state.skip : undefined, undoFloor: state.undoFloor, statsFloor: state.statsFloor }, null, 2));
 }
 
 loadState();
@@ -169,6 +177,6 @@ setSkip(state.skip);
 const skipSummary = () => [...state.skip.categories.map((c) => `all of ${c}`), ...state.skip.items].join(", ") || "nothing";
 
 module.exports = {
-  bumped, platesDone, offBoard, handedOff, canceled, sentNow, keepOnFront, pinned, markedReady, byHand, doneAtFront, markedDone, autoOff, readySince, kitchenLines, dueSeen,
+  bumped, platesDone, offBoard, handedOff, canceled, sentNow, keepOnFront, pinned, markedReady, byHand, doneAtFront, markedDone, autoOff, readySince, kitchenLines, dueSeen, newTime,
   state, bump, unbump, saveState, setSkip, skipSets, skipSummary,
 };

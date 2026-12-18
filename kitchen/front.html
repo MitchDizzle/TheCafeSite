@@ -246,6 +246,8 @@
   .card-tools button:focus-visible { outline: 3px solid var(--teal); outline-offset: 1px; }
   .card-tools svg { width: 1.3rem; height: 1.3rem; }
   .card-tools [data-pin][aria-pressed="true"] { background: var(--teal-dark); color: var(--cream); }
+  /* A pickup time changed here (Mitch 2026-12-17): the clock stays teal. */
+  .card-tools [data-time][aria-pressed="true"] { color: var(--teal-dark); }
   .pin-tag { display: inline-block; padding: 0 0.35rem; margin-right: 0.35rem; border-radius: 0.25rem; background: var(--teal-dark); color: var(--cream); font-weight: 900; }
   .order.pinned { box-shadow: inset 0 0.25rem 0 var(--teal-dark), 0 1px 3px rgba(0, 0, 0, 0.06); }
   .order .brief { display: none; padding: 0.45rem 0.8rem 0.55rem; color: var(--muted); font-size: 0.95rem; }
@@ -563,12 +565,15 @@
     return ` · <span class="dining here">For here</span>${n ? ` <span class="dining">+${n} to go</span>` : ""}`;
   };
 
+  // A time changed here says what it was (its own time, or none).
+  const movedFrom = (o) => o.timeMoved && (!o.ownDueAt || Math.abs(Date.parse(o.ownDueAt) - Date.parse(o.dueAt)) >= 6e4) ? (o.ownDueAt ? fmtTime(o.ownDueAt) : "no time") : null;
+  const dueWords = (o) => `due ${fmtTime(o.dueAt)}${movedFrom(o) ? ` (was ${movedFrom(o)})` : ""}`;
   function kindLabel(o) {
-    if (o.kind === "COUNTER") return o.dueAt ? `Counter · due ${fmtTime(o.dueAt)}` : "Counter";
+    if (o.kind === "COUNTER") return o.dueAt ? `Counter · ${dueWords(o)}` : "Counter";
     // A DoorDash Storefront pickup is the customer coming in, not a Dasher.
     const k = o.kind === "PICKUP" && (!o.source || /square online|ordering profile/i.test(o.source)) ? "Online"
       : o.kind === "PICKUP" && /doordash/i.test(o.source || "") ? "DoorDash pickup" : (o.source || o.kind);
-    return o.dueAt ? `${k} · due ${fmtTime(o.dueAt)}` : k;
+    return o.dueAt ? `${k} · ${dueWords(o)}` : k;
   }
 
   // The kind line with DoorDash as its tag (kitchen.css .dd), so a DoorDash
@@ -595,6 +600,7 @@
 
   const TOOL_ICONS = {
     pin: '<path d="M9 3h6l-1 6 3.5 3.5V15h-11v-2.5L10 9z"/><path d="M12 15v6"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
     fold: '<path d="M6 15l6-6 6 6"/>',
     unfold: '<path d="M6 9l6 6 6-6"/>',
   };
@@ -649,6 +655,7 @@
           <span><span class="name">${esc(label(o))}${o.group || o.tableOf ? ` <span class="dining here">${[o.group ? `Group${o.group !== "1" ? ` ${o.group}` : ""}` : "", o.tableOf ? `${o.tableOf.n} of ${o.tableOf.of}` : ""].filter(Boolean).join(" · ")}</span>` : ""}${o.addOn ? '<span class="added-tag">+ added</span>' : ""}</span><span class="kind">${o.pinned ? '<span class="pin-tag" title="Pinned: stays at the top until Handed off, and never clears itself">PINNED</span>' : ""}${o.demo ? '<span class="demo-tag">DEMO</span>' : ""}${o.test ? '<span class="test-tag">TEST</span>' : ""}${ddHtml(kindLabel(o))}${diningHtml(o)}</span></span>
           <span class="status" data-status></span>
           <span class="card-tools">
+            ${o.kind === "DELIVERY" || o.readyAt ? "" : `<button type="button" data-time${movedFrom(o) ? ' aria-pressed="true"' : ""} aria-label="Change the pickup time" title="Change the pickup time">${toolIcon("clock")}</button>`}
             <button type="button" data-pin aria-pressed="${o.pinned ? "true" : "false"}" aria-label="${o.pinned ? "Unpin" : "Pin to the top"}" title="${o.pinned ? "Unpin" : "Pin to the top: it stays until Handed off"}">${toolIcon("pin", o.pinned)}</button>
             <button type="button" data-fold aria-expanded="${folded ? "false" : "true"}" aria-label="${folded ? "Show the whole order" : "Minimize"}" title="${folded ? "Show the whole order" : "Minimize"}">${toolIcon(folded ? "unfold" : "fold")}</button>
           </span>
@@ -965,6 +972,11 @@
       send("/api/front-pin", { id, on: o.pinned });
       return;
     }
+    if (e.target.closest("[data-time]")) {
+      const o = orders.find((x) => x.id === id);
+      if (o) openTime(o);
+      return;
+    }
     if (e.target.closest("[data-fold]") || (card.classList.contains("mini") && e.target.closest("header, .brief"))) {
       if (mini[id]) delete mini[id];
       else mini[id] = 1;
@@ -1190,6 +1202,44 @@
   }
   const busy = (title, what) => screen({ title, back: false, body: `<p class="m-busy">${esc(what)}</p>` });
   function closeManage() { scrim.hidden = true; dialog.innerHTML = ""; pinValue = savedPin.get(); }
+
+  // Change a pickup time (Mitch 2026-12-17): a customer calls to come later
+  // or earlier, or a phone order rung up without a time gets one. Today
+  // only; the kitchen board goes by it (lib/routes.js, /api/front-time).
+  // Square and the customer aren't told. No PIN, like Send to kitchen now.
+  const hhmm = (d) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  function openTime(o, message) {
+    const base = o.dueAt ? new Date(o.dueAt) : new Date(Math.ceil((Date.now() + 15 * 6e4) / 3e5) * 3e5);
+    const was = movedFrom(o);
+    screen({ title: "Change pickup time", back: false,
+      body: `<p><b>${esc(label(o))}</b><br><span class="m-note">${o.dueAt ? `Due ${esc(fmtTime(o.dueAt))}` : "No pickup time yet"}${was ? `, changed here from ${esc(was)}` : ""}.</span></p>
+        <form id="nt-form" class="nt-form">
+          <label class="m-field">New pickup time<input type="time" id="nt-time" step="300" value="${hhmm(base)}" required></label>
+          <div class="nt-quick" role="group" aria-label="Later by">${[15, 30, 60].map((m) => `<button type="button" class="m-mini" data-nt-add="${m}">+${m === 60 ? "1 hr" : `${m} min`}</button>`).join("")}</div>
+        </form>
+        <p class="m-note">The kitchen board goes by the new time: it goes on the board a little before, and off it until then if it's later.${o.kind === "PICKUP" && !/doordash/i.test(o.source || "") ? " The order's time in Square is changed too, if Square takes it." : " Square isn't told."} Call the customer if they need to know.</p>
+        <p class="m-error" id="nt-msg" role="status" ${message ? "" : "hidden"}>${esc(message || "")}</p>`,
+      buttons: [...(was ? [{ label: `Back to ${was}`, act: "nt-own" }] : []), { label: "Save", submit: "nt-form", kind: "primary" }] });
+    const input = document.getElementById("nt-time");
+    for (const b of dialog.querySelectorAll("[data-nt-add]")) b.addEventListener("click", () => {
+      const [h, m] = input.value.split(":").map(Number);
+      const d = new Date(); d.setHours(h || 0, (m || 0) + Number(b.dataset.ntAdd), 0, 0);
+      if (d.getDate() === new Date().getDate()) input.value = hhmm(d);
+    });
+    const save = async (time) => {
+      const r = await postJson("/api/front-time", { id: o.id, time });
+      if (!r.ok) return openTime(o, r.message);
+      lastJson = "";
+      apply(r);
+      // What Square made of it, when it was asked.
+      if (!r.message) return closeManage();
+      screen({ title: "Change pickup time", back: false,
+        body: `<p class="m-result ${r.warn ? "warn" : "good"}">${r.warn ? "⚠ " : "✓ "}${esc(r.message)}</p>`,
+        buttons: [{ label: "Done", act: "close", kind: "primary" }] });
+    };
+    Front.acts["nt-own"] = () => save("");
+    document.getElementById("nt-form").addEventListener("submit", (e) => { e.preventDefault(); save(input.value); });
+  }
 
   // The outcome of a job, with a way back to the menu.
   function result(title, r) {

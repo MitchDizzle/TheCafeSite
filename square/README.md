@@ -63,6 +63,9 @@ pre-packaged items later.
 
 The import and the Catalog API leave an item's sales channels alone (a write to them is ignored, tried 2026-10-12), so these are ticked in the Dashboard:
 
+Online ordering (the Order Online link, Cash App) is the **Ordering Profile - The Cafe** channel. **Square Online** (the older Square website channel) is a different one, and ticking it doesn't put an item on the online menu (Mitch 2026-12-17: most desserts had Square Online ticked but not the Ordering Profile, so they didn't show). An item shows online only if it has that channel **and** is in a tab of the Breakfast or Lunch menu. **Keep the Square Online site off an item's sales channels** (Mitch 2026-12-17): the cafe has an unpublished Square Online site (not paid for, not wanted), and with it ticked, items dropped off Cash App's menu. On that day only the Frappuccino and Homemade Cookies showed on Breakfast; with every item ticked for the Ordering Profile and the Square Online site taken off, the whole Breakfast menu and its desserts came back.
+
+- **Desserts**: Point of Sale, **Ordering Profile - The Cafe** and DoorDash, not the Square Online site. The board's **New dessert** copies the channels of the dessert with the most, so check a new one once.
 - **Lunch Special**: Point of Sale **and online ordering** (client 2026-10-12), with pickup on. The kitchen board renames its one variation each morning rather than making a new one, so the setting sticks. A day planned with no price is priced at the till, which online ordering can't sell.
 
 ## Modifier lists — create these by hand in the Dashboard
