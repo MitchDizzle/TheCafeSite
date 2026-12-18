@@ -33,9 +33,14 @@ studioOrder: 25
     closed" as the headline, a quick look says the cafe is closed, not that
     it's one day off. THE WEEK under it shows every other day open.
 
-    A cream body between the teal bands, so the red can be read (never red on
-    teal). The red, teal and cream with the stars are all the holiday styling
-    it needs: no flag, no emoji.
+    A cream body between the dark bands, so the red can be read (never red
+    on teal). For Christmas it is dressed like the weekly posts (Mitch
+    2026-12-17), with their own drawings (post-decor.njk), but in its own
+    look so it can't be taken for Christmas week's specials post: a
+    cranberry band with ornaments hanging, gold sparkles and snow, a gold
+    bar, a pine-green foot and flakes in the cream. No tree, stockings,
+    garland, holly or lights on the bar: those are the specials post's.
+    Other holidays keep the plain teal look and red stars: no flag, no emoji.
 
     Every size is set for the ~540px a portrait post shows at on a phone:
     nothing a customer needs is under 24px. -#}
@@ -44,9 +49,17 @@ studioOrder: 25
 {%- set opens = (o.opens.time | replace(":00", "")) + o.opens.meridiem %}
 {%- set closes = (o.closes.time | replace(":00", "")) + o.closes.meridiem %}
 {%- set star = "50,2 60.8,35.2 95.6,35.2 67.4,55.7 78.2,88.8 50,68.3 21.8,88.8 32.6,55.7 4.4,35.2 39.2,35.2" %}
-<div class="canvas fc">
+{%- set xmas = (c.name == "Christmas") %}
+{%- if xmas %}
+{%- set theme = { decor: ["ornaments", "stars", "snow"] } %}
+{% include "partials/studio/post-theme-defs.njk" %}
+{%- endif %}
+<div class="canvas fc{% if xmas %} fc--xmas th-ornaments th-stars th-snow{% endif %}">
 
     <header class="fc-head">
+        {%- if xmas %}
+        {% include "partials/studio/post-decor.njk" %}
+        {%- endif %}
         <div class="wordmark wordmark--light wordmark--hero fc-wordmark">
             {% inlineSvg "/assets/thecafe.svg", "", site.name %}
         </div>
@@ -55,6 +68,20 @@ studioOrder: 25
     </header>
 
     <div class="fc-body">
+        {%- if xmas %}
+        {#- Flakes drifting in the cream, in faint teal. [left %, top %, size px, opacity, turn] -#}
+        <div class="fc-flakes" aria-hidden="true">
+            {%- for f in [[5,8,46,0.22,0],[13,30,26,0.16,20],[4,52,34,0.18,10],[11,74,22,0.14,30],[95,10,40,0.2,15],[88,28,24,0.15,5],[96,50,30,0.18,25],[90,72,20,0.14,0]] %}
+            <svg class="fc-flake" viewBox="-50 -50 100 100" style="left:{{ f[0] }}%;top:{{ f[1] }}%;width:{{ f[2] }}px;height:{{ f[2] }}px;opacity:{{ f[3] }};transform:translate(-50%,-50%) rotate({{ f[4] }}deg)">
+                <g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round">
+                    {%- for a in [0, 60, 120, 180, 240, 300] %}
+                    <path transform="rotate({{ a }})" d="M0 0V-44M0 -27l-12 -11M0 -27l12 -11M0 -13l-8 -8M0 -13l8 -8"/>
+                    {%- endfor %}
+                </g>
+            </svg>
+            {%- endfor %}
+        </div>
+        {%- endif %}
         <p class="p-display-italic fc-for">Closed for</p>
         <h1 class="p-display fc-holiday">{{ c.name }}</h1>
         {%- if c.dates.length == 1 %}
