@@ -30,7 +30,10 @@
   // three for "this" or "next" week.
   // today: the special, sides & soup on one colour sign (Mitch 2026-12-01),
   // in place of the sides and special & soup signs, which stay to tick.
-  let prefs = { today: true, sides: false, day: false, fridge: true, desserts: true, week: false, counter: false, post: false, whichWeek: "next", bw: false };
+  let prefs = { today: true, sides: false, day: false, fridge: true, desserts: true, week: false, counter: false, post: false, whichWeek: "next", bw: false,
+    // Christmas lights on the colour counter sign (Mitch 2026-12-18): on in
+    // December until a tick says otherwise.
+    xmas: /-12-/.test(new Date().toLocaleDateString("en-CA", { timeZone: "America/Chicago" })) };
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
     // A device from before the one sign: the one sign instead of the two,
@@ -41,6 +44,9 @@
     prefs = { ...prefs, ...saved };
   } catch {}
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch {} };
+
+  // The Christmas lights' tick, under the colour counter sign's.
+  const xmasTick = (show) => `<label class="check" id="sg-xmas-row"${show ? "" : " hidden"}><input type="checkbox" id="sg-xmas"${prefs.xmas ? " checked" : ""}><span>Christmas lights on the counter sign</span></label>`;
 
   let shown = null; // the last answer from the kitchen PC
   let days = null;  // { date, today, days } for the pick screen
@@ -54,6 +60,7 @@
     const html = doc.documentElement.classList;
     for (const [page] of PAGES) html.toggle(`no-${page}`, !prefs[page]);
     html.toggle("bw", prefs.bw);
+    html.toggle("xmas", !!prefs.xmas);
     // A page shown again is measured again, so it still fits its sheet.
     if (frame.contentWindow && frame.contentWindow.fitSigns) frame.contentWindow.fitSigns();
   }
@@ -69,7 +76,8 @@
       body: `${dayPick}
         <p class="m-note">Which signs to make?</p>
         <div class="sg-which" id="sg-which">${which}
-          <label class="check"><input type="checkbox" id="sg-bw"${prefs.bw ? " checked" : ""}><span>Special signs in black &amp; white</span></label></div>
+          <label class="check"><input type="checkbox" id="sg-bw"${prefs.bw ? " checked" : ""}><span>Special signs in black &amp; white</span></label>
+          ${xmasTick(prefs.counter)}</div>
         <div class="r-quick" id="sg-week"${weekly() ? "" : " hidden"}><span class="m-note">Week's specials for:</span>
           ${[["this", "This week"], ["next", "Next week"]].map(([v, n]) => `<button type="button" data-week="${v}"${prefs.whichWeek === v ? ' class="on"' : ""}>${n}</button>`).join("")}</div>`,
       buttons: [{ label: "Make signs", act: "sg-make", kind: "primary" }] });
@@ -86,9 +94,12 @@
     });
     document.getElementById("sg-which").addEventListener("change", (e) => {
       if (e.target.dataset.page) prefs[e.target.dataset.page] = e.target.checked;
+      else if (e.target.id === "sg-xmas") prefs.xmas = e.target.checked;
       else prefs.bw = e.target.checked;
       keep();
       document.getElementById("sg-week").hidden = !weekly();
+      const lights = document.getElementById("sg-xmas-row");
+      if (lights) lights.hidden = !prefs.counter;
     });
   }
 
@@ -129,7 +140,8 @@
     screen({ title: "Signs", back: true,
       body: `<p class="m-note">${esc(when)}</p>
         <div class="sg-which" id="sg-which">${which}
-          ${r.made.includes("day") || r.made.includes("today") ? `<label class="check"><input type="checkbox" id="sg-bw"${prefs.bw ? " checked" : ""}><span>Special signs in black &amp; white</span></label>` : ""}</div>
+          ${r.made.includes("day") || r.made.includes("today") ? `<label class="check"><input type="checkbox" id="sg-bw"${prefs.bw ? " checked" : ""}><span>Special signs in black &amp; white</span></label>` : ""}
+          ${r.has.counter ? xmasTick(true) : ""}</div>
         ${fridge}
         ${post}
         ${r.notes.map((n) => `<p class="m-note">${esc(n)}</p>`).join("")}
@@ -145,6 +157,7 @@
     }
     document.getElementById("sg-which").addEventListener("change", (e) => {
       if (e.target.dataset.page) prefs[e.target.dataset.page] = e.target.checked;
+      else if (e.target.id === "sg-xmas") prefs.xmas = e.target.checked;
       else prefs.bw = e.target.checked;
       keep();
       paint();
