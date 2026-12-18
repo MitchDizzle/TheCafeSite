@@ -46,6 +46,15 @@ try {
   cookieName = (item, name) => name;
 }
 
+// The counter sign's light Christmas (Mitch 2026-12-18): the website's own
+// drawing, or none on a board without the website beside it.
+let signFestive;
+try {
+  ({ signFestive } = require(path.join(DIR, "..", "src", "_lib", "sign-festive.js")));
+} catch {
+  signFestive = () => "";
+}
+
 let caption;
 try {
   caption = require(path.join(DIR, "..", "src", "_lib", "specials-caption.js"));
@@ -576,7 +585,10 @@ function weekSign(days, { price, includesDrink, soupSide, swapSides = [], soupSi
   // The half sheet's grid places its children (sign.css), so no .fit there.
   return half
     ? `<div class="sign sign--bw sign--half">${inner}</div>`
-    : `<div class="canvas sign${bw ? " sign--bw" : ""}" data-page="counter"><div class="fit">${inner}</div></div>`;
+    // The colour sign carries the Christmas lights always, shown only with
+    // the Signs page's tick (html.xmas, sign.css), so it turns on and off
+    // without making the signs again.
+    : `<div class="canvas sign${bw ? " sign--bw" : ""}" data-page="counter">${bw ? "" : signFestive()}<div class="fit">${inner}</div></div>`;
 }
 
 // The handout: the black & white specials sign at half size, twice on a

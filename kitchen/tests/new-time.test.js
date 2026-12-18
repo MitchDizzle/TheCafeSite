@@ -73,3 +73,13 @@ test("a delivery's time is DoorDash's", () => {
   assert.equal(t.dueAt, own);
   assert.equal(t.timeMoved, false);
 });
+
+test("taken by Square: the order's time before the change is still known", () => {
+  const was = minutesFromNow(10), to = minutesFromNow(40);
+  // Square has the new time now; the board remembers the old one.
+  newTime.NEWTIMEORDER0001 = { from: to, to, was, at: new Date().toISOString() };
+  const t = toTicket(pickup(to.replace(/\.\d+Z$/, "Z"))).ticket;
+  assert.equal(t.timeMoved, true);
+  assert.equal(t.dueAt, to);
+  assert.equal(t.ownDueAt, was);
+});

@@ -167,3 +167,54 @@
 }
 
 .dot { opacity: 0.55; margin: 0 0.3em; }
+
+/* ── Christmas (Mitch 2026-12-17) ─────────────────────────────
+   Dressed like the weekly posts, with their drawings (post-theme.css,
+   post-decor.njk), but its own colours so it isn't taken for Christmas
+   week's specials post (green band, tree, stockings, garland, lights):
+   a cranberry band with ornaments, sparkles and snow, a gold bar, a
+   pine-green foot. */
+
+.fc--xmas .fc-head {
+    position: relative;
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(232, 200, 114, 0.22) 0%, rgba(232, 200, 114, 0) 55%),
+        linear-gradient(165deg, #4A1410 0%, #7E241D 50%, #9A2C24 100%);
+    border-bottom-color: #E8C872;
+}
+
+.fc--xmas .fc-head > :not(.post-decor):not(.post-bar) {
+    position: relative;
+    z-index: 1;
+}
+
+/* The ornaments' red one would sink into the band: pine green instead. */
+.fc--xmas .pd-orn:first-child > circle:first-of-type { fill: #3E9A62; }
+
+/* Hang the ornaments from the very top, below Facebook's trim. */
+.fc--xmas .pd-orn { top: 0; }
+
+.fc--xmas .fc-range { color: #E8C872; }
+
+.fc--xmas .fc-body { position: relative; }
+.fc--xmas .fc-body > :not(.fc-flakes) { position: relative; z-index: 1; }
+
+.fc-flakes {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    color: var(--teal);
+}
+
+.fc-flake { position: absolute; }
+
+/* Red, gold and green stars in place of three red ones. */
+.fc--xmas .fc-star--side:first-child { color: #2F7A4E; }
+.fc--xmas .fc-star--mid { color: #D4A73A; }
+.fc--xmas .fc-star--side:last-child { color: var(--accent); }
+.fc--xmas .fc-star { fill: currentColor; }
+.fc--xmas .fc-stars { color: inherit; }
+
+.fc--xmas .fc-foot {
+    background: linear-gradient(90deg, #12291F 0%, #1D4635 50%, #12291F 100%);
+}

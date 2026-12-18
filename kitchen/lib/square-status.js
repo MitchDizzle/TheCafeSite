@@ -26,6 +26,7 @@ const FLOW = ["PROPOSED", "RESERVED", "PREPARED", "COMPLETED"];
 const markTries = {}; // orderId -> { n, at, error } (not saved)
 const mockStates = new Map(); // test mode: orderId -> the state the board set
 const mockClosed = new Set(); // test mode: orders the board closed
+const mockTimes = new Map(); // test mode: orderId -> the pickup time the board set
 let syncing = false;
 
 function withMockStates(orders) {
@@ -35,6 +36,8 @@ function withMockStates(orders) {
       o.fulfillments[0].state = state;
     }
     if (mockClosed.has(o.id)) o.state = "COMPLETED";
+    const at = mockTimes.get(o.id);
+    if (at && o.fulfillments && o.fulfillments[0] && o.fulfillments[0].pickup_details) o.fulfillments[0].pickup_details.pickup_at = at;
   }
   return orders;
 }
@@ -88,6 +91,24 @@ async function closeOrder(order) {
   });
 }
 
+// A pickup time changed on the front page, written to the order in Square
+// too (Mitch 2026-12-17), so the POS's Order Manager and the customer's own
+// order say the same. A pickup only, read fresh for its version, and set as
+// a scheduled pickup at that time. Square may refuse (an order it won't let
+// another app change, a state it's locked in): the error goes back to the
+// front page, and the board goes by the new time anyway.
+async function setPickupTime(id, at) {
+  const order = await readOrder(id);
+  const f = order && (order.fulfillments || [])[0];
+  if (!f || f.type !== "PICKUP" || !f.pickup_details) throw new Error("it has no pickup time in Square");
+  if (MOCK) { mockTimes.set(id, at); live.rawOrders.get(id).fulfillments[0].pickup_details.pickup_at = at; return; }
+  await square("PUT", `/orders/${encodeURIComponent(id)}`, {
+    idempotency_key: `kitchen-${id}-time-${Date.parse(at)}-${order.version}`,
+    order: { location_id: order.location_id, version: order.version,
+      fulfillments: [{ uid: f.uid, pickup_details: { schedule_type: "SCHEDULED", pickup_at: at } }] },
+  });
+}
+
 async function mark(t, target, map, words) {
   const tries = markTries[`${t.id}:${target}`];
   if (tries && (tries.n >= 5 || Date.now() - tries.at < 6e4)) return;
@@ -124,4 +145,4 @@ async function syncSquare() {
   }
 }
 
-module.exports = { withMockStates, syncSquare, moveFulfillment };
+module.exports = { withMockStates, syncSquare, moveFulfillment, setPickupTime };

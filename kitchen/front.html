@@ -566,7 +566,8 @@
   };
 
   // A time changed here says what it was (its own time, or none).
-  const dueWords = (o) => `due ${fmtTime(o.dueAt)}${o.timeMoved ? ` (was ${o.ownDueAt ? fmtTime(o.ownDueAt) : "no time"})` : ""}`;
+  const movedFrom = (o) => o.timeMoved && (!o.ownDueAt || Math.abs(Date.parse(o.ownDueAt) - Date.parse(o.dueAt)) >= 6e4) ? (o.ownDueAt ? fmtTime(o.ownDueAt) : "no time") : null;
+  const dueWords = (o) => `due ${fmtTime(o.dueAt)}${movedFrom(o) ? ` (was ${movedFrom(o)})` : ""}`;
   function kindLabel(o) {
     if (o.kind === "COUNTER") return o.dueAt ? `Counter · ${dueWords(o)}` : "Counter";
     // A DoorDash Storefront pickup is the customer coming in, not a Dasher.
@@ -654,7 +655,7 @@
           <span><span class="name">${esc(label(o))}${o.group || o.tableOf ? ` <span class="dining here">${[o.group ? `Group${o.group !== "1" ? ` ${o.group}` : ""}` : "", o.tableOf ? `${o.tableOf.n} of ${o.tableOf.of}` : ""].filter(Boolean).join(" · ")}</span>` : ""}${o.addOn ? '<span class="added-tag">+ added</span>' : ""}</span><span class="kind">${o.pinned ? '<span class="pin-tag" title="Pinned: stays at the top until Handed off, and never clears itself">PINNED</span>' : ""}${o.demo ? '<span class="demo-tag">DEMO</span>' : ""}${o.test ? '<span class="test-tag">TEST</span>' : ""}${ddHtml(kindLabel(o))}${diningHtml(o)}</span></span>
           <span class="status" data-status></span>
           <span class="card-tools">
-            ${o.kind === "DELIVERY" || o.readyAt ? "" : `<button type="button" data-time${o.timeMoved ? ' aria-pressed="true"' : ""} aria-label="Change the pickup time" title="Change the pickup time">${toolIcon("clock")}</button>`}
+            ${o.kind === "DELIVERY" || o.readyAt ? "" : `<button type="button" data-time${movedFrom(o) ? ' aria-pressed="true"' : ""} aria-label="Change the pickup time" title="Change the pickup time">${toolIcon("clock")}</button>`}
             <button type="button" data-pin aria-pressed="${o.pinned ? "true" : "false"}" aria-label="${o.pinned ? "Unpin" : "Pin to the top"}" title="${o.pinned ? "Unpin" : "Pin to the top: it stays until Handed off"}">${toolIcon("pin", o.pinned)}</button>
             <button type="button" data-fold aria-expanded="${folded ? "false" : "true"}" aria-label="${folded ? "Show the whole order" : "Minimize"}" title="${folded ? "Show the whole order" : "Minimize"}">${toolIcon(folded ? "unfold" : "fold")}</button>
           </span>
@@ -1209,14 +1210,14 @@
   const hhmm = (d) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
   function openTime(o, message) {
     const base = o.dueAt ? new Date(o.dueAt) : new Date(Math.ceil((Date.now() + 15 * 6e4) / 3e5) * 3e5);
-    const was = o.timeMoved ? (o.ownDueAt ? fmtTime(o.ownDueAt) : "no time") : null;
+    const was = movedFrom(o);
     screen({ title: "Change pickup time", back: false,
       body: `<p><b>${esc(label(o))}</b><br><span class="m-note">${o.dueAt ? `Due ${esc(fmtTime(o.dueAt))}` : "No pickup time yet"}${was ? `, changed here from ${esc(was)}` : ""}.</span></p>
         <form id="nt-form" class="nt-form">
           <label class="m-field">New pickup time<input type="time" id="nt-time" step="300" value="${hhmm(base)}" required></label>
           <div class="nt-quick" role="group" aria-label="Later by">${[15, 30, 60].map((m) => `<button type="button" class="m-mini" data-nt-add="${m}">+${m === 60 ? "1 hr" : `${m} min`}</button>`).join("")}</div>
         </form>
-        <p class="m-note">The kitchen board goes by the new time: it goes on the board a little before, and off it until then if it's later. Square and the customer aren't told.</p>
+        <p class="m-note">The kitchen board goes by the new time: it goes on the board a little before, and off it until then if it's later.${o.kind === "PICKUP" && !/doordash/i.test(o.source || "") ? " The order's time in Square is changed too, if Square takes it." : " Square isn't told."} Call the customer if they need to know.</p>
         <p class="m-error" id="nt-msg" role="status" ${message ? "" : "hidden"}>${esc(message || "")}</p>`,
       buttons: [...(was ? [{ label: `Back to ${was}`, act: "nt-own" }] : []), { label: "Save", submit: "nt-form", kind: "primary" }] });
     const input = document.getElementById("nt-time");
@@ -1228,9 +1229,13 @@
     const save = async (time) => {
       const r = await postJson("/api/front-time", { id: o.id, time });
       if (!r.ok) return openTime(o, r.message);
-      closeManage();
       lastJson = "";
       apply(r);
+      // What Square made of it, when it was asked.
+      if (!r.message) return closeManage();
+      screen({ title: "Change pickup time", back: false,
+        body: `<p class="m-result ${r.warn ? "warn" : "good"}">${r.warn ? "⚠ " : "✓ "}${esc(r.message)}</p>`,
+        buttons: [{ label: "Done", act: "close", kind: "primary" }] });
     };
     Front.acts["nt-own"] = () => save("");
     document.getElementById("nt-form").addEventListener("submit", (e) => { e.preventDefault(); save(input.value); });
