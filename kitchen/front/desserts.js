@@ -20,13 +20,20 @@
     const r = await postJson("/api/front-desserts", { pin: Front.pin });
     if (!r.ok) return result("Desserts", r);
     const left = (c) => (c === null ? "" : String(c));
+    // The day the cookies' left over is from (lib/cookies.js leftBefore):
+    // "yesterday", or its weekday ("Friday" on a Monday).
+    const lastDay = (date) => {
+      const y = new Date(); y.setDate(y.getDate() - 1);
+      const iso = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, "0")}-${String(y.getDate()).padStart(2, "0")}`;
+      return !date || date === iso ? "yesterday" : `on ${new Date(`${date}T12:00:00`).toLocaleDateString("en-US", { weekday: "long" })}`;
+    };
     const countBox = (name, value) => `<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="${esc(value)}" placeholder="–" aria-label="${esc(name)}: how many left">`;
     // A dessert of one kind has Square's "Regular": shown as the dessert.
     // Under each kind, its name on the dessert signs (Mitch 2026-12-15),
     // the board's own: empty, the sign makes one (signAuto, the placeholder).
     const signBox = (k, it, value = "", auto = "") => `<label class="m-kind-sign">On the sign <input type="text" data-sign data-kind-name="${esc(k)}" data-was="${esc(value)}" value="${esc(value)}" maxlength="60" placeholder="${esc(auto)}" aria-label="${esc(k === "Regular" ? it.name : k)}: name on the dessert sign"></label>`;
     const kindHtml = (k, it) => `<div class="m-kind${k.count === 0 ? " out" : ""}" data-kind="${esc(k.id)}" data-was="${left(k.count)}">
-        <span class="m-kind-name">${esc(k.name === "Regular" ? it.name : k.name)}</span>${countBox(k.name, left(k.count))}<button type="button" data-remove>Remove</button>
+        <span class="m-kind-name">${esc(k.name === "Regular" ? it.name : k.name)}${k.lastLeft ? `<small class="m-kind-last">${k.lastLeft} left over ${lastDay(it.lastLeftDate)}</small>` : ""}</span>${countBox(k.name, left(k.count))}<button type="button" data-remove>Remove</button>
         ${signBox(k.name, it, k.sign || "", k.signAuto || "")}
       </div>`;
     // What online ordering shows under the dessert's name (Mitch 2026-12-15).
@@ -73,6 +80,7 @@
     screen({ title: "Desserts", back: true,
       body: `<p class="m-note"><b>Left</b> is how many are in the case. Square counts it down as they sell, at the till and online,
         and shows a kind sold out online at 0. Leave it blank not to count one.
+        <b>Cookies:</b> set them to 0 at the end of the day so DoorDash can't sell them overnight; the report keeps what was really left over, and in the morning each kind shows it under its name, to add to what's baked.
         <b>Remove</b> a kind once it's gone for good; <b>Add</b> a new one at the same price, or make a <b>new dessert</b> at the bottom for another price.
         Unticked options are hidden from online ordering. A new photo goes to Square straight away.
         <b>On the sign</b> is a kind's name on the dessert signs (blank, the sign makes one); <b>Description</b> is what online ordering shows under the dessert. <b>A treat</b> lists it under Treats at the bottom of the dessert signs.

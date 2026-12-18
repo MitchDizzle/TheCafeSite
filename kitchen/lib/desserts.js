@@ -31,7 +31,7 @@ const { API, SQUARE_VERSION } = require("./square");
 const { catalog, readyCatalog, readObject, writeObject, upsertObject, deleteObjects } = require("./catalog");
 const { readCounts, setCounts } = require("./inventory");
 const { mockImages } = require("./mock");
-const { noteCounts } = require("./cookies");
+const { noteCounts, lastLeft } = require("./cookies");
 
 const plain = (msg) => Object.assign(new Error(msg), { plain: true });
 const cleanName = (raw) => String(raw || "").replace(/\s+/g, " ").trim().slice(0, 60);
@@ -86,7 +86,14 @@ async function dessertItems() {
     }
     const variations = [...(item.item_data.variations || [])].sort(byOrdinal("item_variation_data"));
     const counts = await readCounts(variations.filter(tracked).map((v) => v.id));
-    const kinds = variations.map((v) => ({ id: v.id, name: v.item_variation_data.name, count: tracked(v) ? counts.get(v.id) : null }));
+    // The cookies' left over from the day before, beside each kind's count,
+    // for the morning's count (Mitch 2026-12-18: they get set to 0 at the
+    // end of the day so DoorDash can't sell them, lib/cookies.js).
+    const last = lastLeft(name, require("./stats").historyDays());
+    const kinds = variations.map((v) => ({
+      id: v.id, name: v.item_variation_data.name, count: tracked(v) ? counts.get(v.id) : null,
+      ...(last.left[String(v.item_variation_data.name || "").trim().toLowerCase()] ? { lastLeft: last.left[String(v.item_variation_data.name || "").trim().toLowerCase()] } : {}),
+    }));
     const price = variations.map((v) => (v.item_variation_data.price_money || {}).amount).find((a) => a != null);
     // What the iPad gets wrong about it, for the screen to say.
     const noPrice = variations.some(unpriced);
@@ -104,7 +111,7 @@ async function dessertItems() {
           .map((m) => ({ id: m.id, name: m.modifier_data.name, off: !!m.modifier_data.hidden_online })),
       });
     }
-    out.push({ id, name: item.item_data.name, description: descriptionOf(item), photo, price: price == null ? null : price / 100, kinds, lists, pos: onPos(item, tabs), noPrice, noAsk });
+    out.push({ id, name: item.item_data.name, lastLeftDate: last.date, description: descriptionOf(item), photo, price: price == null ? null : price / 100, kinds, lists, pos: onPos(item, tabs), noPrice, noAsk });
   }
   return out;
 }

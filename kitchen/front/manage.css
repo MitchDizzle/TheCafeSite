@@ -295,6 +295,8 @@
 .m-kind-head { margin: 0; font-weight: 800; font-size: 0.85rem; color: var(--muted); }
 .m-kind-name { font-size: 1.08rem; font-weight: 700; overflow-wrap: anywhere; }
 .m-kind-name small { font-weight: 400; color: var(--muted); }
+/* The cookies' left over from the day before (Mitch 2026-12-18). */
+.m-kind-name .m-kind-last { display: block; font-size: 0.9rem; }
 .m-kind input { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.15rem; text-align: center; padding: 0.35rem 0.3rem; border: 2px solid var(--line); border-radius: 0.4rem; }
 .m-kind input:focus { outline: none; border-color: var(--teal); }
 .m-kind button { font: inherit; font-size: 0.88rem; font-weight: 700; padding: 0.3rem 0.4rem; border: 1.5px solid var(--line); border-radius: 0.35rem; background: transparent; color: var(--muted); cursor: pointer; }
