@@ -97,7 +97,8 @@
             <div>
                 <p class="p-display sw-special ink-teal">{{ d.special }}{% if d.price and d.price != specials.price %} <span class="sw-day-price ink-accent">{{ d.price | money | replace(".00", "") }}</span>{% endif %}</p>
                 {%- if sides %}
-                <p class="sw-sides">{{ sides }}</p>
+                {#- A side at a time, so a line breaks between sides (.sw-side). -#}
+                <p class="sw-sides">{% for part in sides.split(", ") %}<span class="sw-side">{{ part }}{% if not loop.last %},{% endif %}</span>{% if not loop.last %} {% endif %}{% endfor %}</p>
                 {%- endif %}
                 {%- if d.message %}
                 <p class="sw-sides sw-message">{{ d.message }}</p>

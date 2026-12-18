@@ -548,6 +548,10 @@ const choiceNote = (days) => (days.some((d) => d.anySide)
 // counter sign's whole letter page (sign-specials.njk, Mitch 2026-11-20): in
 // colour with the logo in teal over a red rule (its inkLight, to save colour
 // ink), or black ink only with `bw`.
+// The sides a side at a time, so a line breaks between sides, not inside
+// one (.sw-side in sign.css, Mitch 2026-12-18). As sign-specials.njk does.
+const sideSpans = (sides) => sides.split(", ").map((p, i, all) => `<span class="sw-side">${esc(p)}${i < all.length - 1 ? "," : ""}</span>`).join(" ");
+
 function weekSign(days, { price, includesDrink, soupSide, swapSides = [], soupSizes = [] } = {}, { half = false, bw = half } = {}) {
   price = usualPrice(days, price);
   const dayCell = (d) => `<p class="p-display sw-day ink-accent">${esc(dayWords(d.date, { weekday: "short" }))}<span class="p-body sw-date">${esc(dayWords(d.date, { month: "short", day: "numeric" }))}</span></p>`;
@@ -557,7 +561,7 @@ function weekSign(days, { price, includesDrink, soupSide, swapSides = [], soupSi
     const sides = caption.specialSides(d, true);
     return `<li class="sw-row">${dayCell(d)}
       <div><p class="p-display sw-special ink-teal">${esc(d.special || "")}${ownPrice(d, price) ? ` <span class="sw-day-price ink-accent">${dollars(d.price)}</span>` : ""}</p>
-        ${sides ? `<p class="sw-sides">${esc(sides)}</p>` : ""}${message(d)}</div>
+        ${sides ? `<p class="sw-sides">${sideSpans(sides)}</p>` : ""}${message(d)}</div>
       <div class="sw-soup"><p class="sw-soup-name ink-teal">${d.soup ? esc(d.soup) : "&mdash;"}</p></div></li>`;
   }).join("");
   const priceLine = price ? `${dollars(price)}${includesDrink ? ", drink included" : ""}` : includesDrink ? "Drink included" : "";

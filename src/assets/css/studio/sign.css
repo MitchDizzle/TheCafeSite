@@ -274,6 +274,14 @@
     margin-top: 0.03in;
 }
 
+/* Each side kept whole on its line, the line breaking between sides
+   ("Vegetable of the / Day" split one, Mitch 2026-12-18); a side too long
+   for the column still wraps inside itself. */
+.sw-side {
+    display: inline-block;
+    max-width: 100%;
+}
+
 /* The day's soup, beside its plate, past the rule. */
 .sw-soup-name {
     font-size: 0.25in;
