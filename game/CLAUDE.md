@@ -1,0 +1,13 @@
+# Order Up — Claude instructions
+
+Read when working on the game. The top-level `CLAUDE.md` still applies.
+
+- **Order Up**, the phone game at `/play` (`src/play.njk`; the code in `game/js/`, the look in `game/css/`, the drawings in `game/art/`, one SVG each, joined by `game/build.js` before every build into `play.js`, `play.css` and the sprite and storefront partials, which are gitignored: **edit the parts, never those**; open only the part you need, `game/js/01-setup.js` lists them): a short-order cook's week, one shift a day, items by rarity after close, three levels (Easy, Regular, Rush), food that needs flipping (a swipe on Rush), and music made in the browser (slow jazz, or retro electronic from Settings).
+- **Listed** since 2026-11-24 (the owners said go, with no prizes or rewards for it): `site.json` → `game.listed` is the one switch (noindex, the footer link, the `/menu` button; `/play` is in `sitemap.xml` by hand, so take it out if the switch goes back).
+- `game.statsUrl` is where results go (empty = nothing is sent); the receiving script and how results are judged are **private, in CafeWork `game-stats/`**: never describe them in this repo, and leave the game's test shortcuts and their comments (`game/js/02-save.js`) as they read.
+- Sound and music are volumes (Off to High), the music speeds up and fills out as a shift gets close to failing (capped per level by `levels` → `music`), and `/play?debug&sound` on `npm start` is a test page with every sound and the music by hand.
+- The `?debug` handle is for `npm start` only: a build cuts the `DEV-ONLY` block out of `play.js`, puts in the results key from the `OU_KEY` environment variable (on the deploy, the repo secret `OU_SECRET`, passed in by `deploy.yml`; the build warns without it), and minifies and obfuscates the file with `javascript-obfuscator` (a build dependency; `OU_PLAIN=1` skips it). All of this is in `.eleventy.js`.
+- Work on it happens on the `game` branch, which the owner merges himself (GitHub Desktop stashes uncommitted work when he switches: check `git stash list`).
+- Everything tunable (foods, tickets, specials, items, odds, prices, how hard each day and each level is, the family's lines) is `src/_data/game.json`; `play.11tydata.js` warns in the build if a ticket names something no longer in `menu.json`.
+- **`game/README.md` is its plan and style guide; read it before touching the game** (no people drawn, red only for buttons and late tickets, our own SVG drawings before emoji).
+- `game/` also holds the visual sheet (`node game/make-style-sheet.js` after changing a sprite) and `bot.js`, a stand-in player for checking the balance after changing numbers (`/play?debug`).

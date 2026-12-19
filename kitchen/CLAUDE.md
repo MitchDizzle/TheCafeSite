@@ -1,0 +1,11 @@
+# Kitchen board — Claude instructions
+
+Read when working on the kitchen board. The top-level `CLAUDE.md` still applies; `kitchen/README.md` has the full detail.
+
+- `kitchen/` — the kitchen order board for the mini PC: a dependency-free Node program that polls Square's Orders API and serves a kiosk page on `localhost:8090`. Not part of the site. The Square token lives only in `kitchen/config.json` on that PC (gitignored); `KITCHEN_MOCK=1` runs it on fake orders. Test it with `kitchen/start-dev.bat`.
+- For online and DoorDash orders it writes back to Square (`squareStatus`): Done marks them Ready 10 s later (Undo first and Square never hears), Handed off marks them picked up; counter sales are left alone.
+- **Manage → Signs** on its front page prints the day's letter signs (the special, sides & soup on one colour sign, `sign-today`, since 2026-12-01; the older special sides and special & soup signs; the dessert fridge, and the desserts in colour for the counter, `sign-desserts`) and, for this week or next, the specials handout, the colour counter sign and the weekly Facebook post (with its picture, made by the PC's Chrome, and its caption from `fb-weekly-specials.11tydata.js`), from the Specials plan and Square, in the site's own `sign.css` and `fb-weekly-specials.css`, so changing those styles changes what the cafe prints; their markup is copied in `kitchen/lib/signs.js`, so a markup change to `sign-specials` or `fb-weekly-specials` wants the same change there.
+- Each morning it also sets Lunch Special's side lists and the day's words in Lunch Special's and Soup of the Day's descriptions (what online ordering shows) — see `kitchen/README.md`.
+- It reads `/specials.json` to put each day's plate and soup into Square that morning, and its Manage → Specials days are written into `src/_data/specials.json` on `main` by an Action (see `src/_data/CLAUDE.md`).
+- Reservations (Manage → Reservations) come from the Google Apps Script in `kitchen/google-script/Code.gs`; its `CLOSED_DAYS` must match `site.json` → `closedDays`, and the hold time, seating times and days are stated in both `site.json` and `Code.gs`: change both.
+- The survey summary for `/feedback` is made here: Manage → Survey → For the website writes `src/_data/feedbackStats.json` (replace it whole, never edit it).

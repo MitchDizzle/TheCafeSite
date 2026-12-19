@@ -10,6 +10,9 @@ module.exports = function (eleventyConfig) {
   // out once, when the build (or `npm start`) begins.
   const studio = require("./src/_lib/studio-archive.js")(__dirname);
   for (const file of studio.ignore) eleventyConfig.ignores.add(file);
+  // Claude's notes for each area (src/CLAUDE.md, src/_data/CLAUDE.md, …)
+  // are Markdown, which Eleventy would otherwise build into pages.
+  eleventyConfig.ignores.add("src/**/CLAUDE.md");
   eleventyConfig.addGlobalData("studioPieces", studio.pieces);
   eleventyConfig.addGlobalData("studioArchive", studio.archive);
   eleventyConfig.addGlobalData("studioArchiveDays", studio.days);

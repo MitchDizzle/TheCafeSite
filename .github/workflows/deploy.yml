@@ -30,6 +30,7 @@ on:
       - 'game/art/**'
       - 'game/build.js'
       - '!game/**/*.md'
+      - '!**/CLAUDE.md'
   # Started by name too: by "Specials from the kitchen board" after it
   # commits the board's specials (its own push can't start this), or by hand.
   workflow_dispatch:
