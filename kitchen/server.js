@@ -58,10 +58,10 @@
  *   cookies.js        the cookie tally in the report, from Desserts' counts
  *   google-script.js  the cafe's Google script (google-script/Code.gs):
  *                     reservations' sync, the emailed report
- *   modules.js        the jobs in modules/ (Reservations, Tax exempt)
+ *   modules.js        the jobs in modules/ (Reservations, Tax exempt, the
+ *                     drawer check)
  *   report.js         the printed report (Manage -> Print a report)
  *   report-mail.js    the same report emailed as a PDF, every day at 2:10pm
- *   drawer-check.js   mornings: emails the cafe if a cash drawer was left open
  *   mock.js           test mode's and the demo's made-up orders
  *   check.js          /check, and the front page's addresses
  *   system.js         power menu, updates, watchdog
@@ -140,7 +140,6 @@ function start() {
     startBackups();
     require("./lib/modules").start(); // Reservations' sync with Google
     require("./lib/report-mail").start();
-    require("./lib/drawer-check").start();
   });
 }
 

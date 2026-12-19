@@ -14,10 +14,10 @@
 // never send it.
 const fs = require("fs");
 const path = require("path");
-const { DATA, MOCK, DEV, cfg } = require("./config");
-const { localDate } = require("./util");
-const { square, resolveLocations } = require("./square");
-const googleScript = require("./google-script");
+const { DATA, MOCK, DEV, cfg } = require("../../lib/config");
+const { localDate } = require("../../lib/util");
+const { square, resolveLocations } = require("../../lib/square");
+const googleScript = require("../../lib/google-script");
 
 const FILE = path.join(DATA, MOCK ? "drawer-check-mock.json" : "drawer-check.json");
 const CHECK_FROM = 5 * 60 + 45; // 5:45am, before opening at 6
@@ -104,7 +104,7 @@ async function tick(now = new Date()) {
   try {
     const shifts = await openFromBefore(today);
     if (shifts.length) {
-      const { to } = require("./report-mail").settings();
+      const { to } = require("../../lib/report-mail").settings();
       const m2 = mail(shifts);
       await googleScript.callScript({ action: "report", op: `drawer-${today}`, to, subject: m2.subject, html: m2.html, text: m2.text });
       console.log(`${now.toLocaleTimeString()}  Drawer check: ${shifts.length} drawer(s) not cashed out; emailed.`);

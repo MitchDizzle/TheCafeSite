@@ -1,9 +1,9 @@
 // The morning drawer check's email: what it says about the drawers left
-// open. Run: node --test kitchen/tests/
+// open. Run: npm test
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-require("./board.js");
-const dc = require("../lib/drawer-check");
+require("../../../tests/board.js");
+const dc = require("../drawer-check");
 
 test("one drawer left open: the subject says when it was opened, the email says to end it", () => {
   const m = dc.mail([{ opened_at: "2026-11-30T20:08:40Z", state: "OPEN" }]);

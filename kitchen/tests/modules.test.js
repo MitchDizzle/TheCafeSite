@@ -37,7 +37,8 @@ test("modules: tax-exempt is found, with its actions, backup file and page parts
 });
 
 test("modules: reservations' parts: backups, the report, /check, the screens", () => {
-  assert.deepEqual(modules.names(), ["reservations", "tax-exempt"]);
+  for (const name of ["reservations", "tax-exempt", "drawer-check"]) assert.ok(modules.names().includes(name), name);
+  assert.ok(modules.checkLines().some((l) => l.startsWith("Drawer check: ")));
   assert.ok(modules.backupFiles().includes("reservations.json"));
   assert.ok(modules.offsiteFiles().includes("reservations.json"), "the book goes to the private GitHub backup, as before");
   const part = modules.reportParts(["2000-01-01"]).reservations;
