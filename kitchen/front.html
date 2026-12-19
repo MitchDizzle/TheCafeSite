@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="/front/manage.css">
 <link rel="stylesheet" href="/front/dark.css">
 <link rel="stylesheet" href="/christmas.css">
+<!-- module styles -->
 <!-- Dark or light, this device's choice (Settings), put on before the page
      draws so it never flashes white. front/dark.css has the dark look. -->
 <script>
@@ -410,7 +411,8 @@
   .resv-item button { font: inherit; font-weight: 800; padding: 0.35rem 0.9rem; border: 2px solid var(--action); border-radius: 0.4rem; background: var(--action); color: #fff; cursor: pointer; }
   .resv-line { margin: 0; color: var(--teal-dark); font-size: 0.95rem; }
   .resv-line button { font: inherit; font-weight: 800; padding: 0.2rem 0.6rem; border: 2px solid var(--red); border-radius: 0.4rem; background: var(--paper); color: var(--red-dark); cursor: pointer; }
-  /* Today's tax-free sales still without an exemption number (Manage -> Tax exempt). */
+  /* An amber line at the top: an update waiting, and the modules' own
+     (Tax exempt's sales still without an exemption number). */
   .taxfree { padding: 0.5rem 1.2rem; background: #FFF7E6; border-bottom: 1px solid var(--line); }
   .taxfree[hidden] { display: none; }
   .taxfree button { font: inherit; font-weight: 800; padding: 0.3rem 0.8rem; border: 2px solid var(--action); border-radius: 0.4rem; background: var(--paper); color: var(--text); cursor: pointer; text-align: left; }
@@ -452,7 +454,7 @@
   <div class="alert" id="alert" hidden></div>
   <section class="resv" id="resv" aria-label="Reservations today" hidden></section>
   <section class="taxfree upd-wait" id="update-wait" aria-label="Update waiting" hidden></section>
-  <section class="taxfree" id="taxfree" aria-label="Tax-free sales" hidden></section>
+  <div id="module-bands"></div>
   <section class="counts-line" id="counts-line" aria-label="Counts" hidden></section>
   <main>
     <h2>Ready <span class="h-note" id="auto-note"></span></h2>
@@ -870,7 +872,7 @@
     if (!undoMenu.hidden) renderUndoMenu();
     renderStats(data.stats);
     renderResv(data.reservations);
-    renderTaxFree(data.taxFree);
+    renderModules(data.modules);
     renderUpdateWait(data.updateQueued);
     renderCounts(data.counts);
 
@@ -1100,20 +1102,14 @@
     send("/api/reservation-seated", { id });
   });
 
-  // ---- A sale rung today with the tax taken off (a veteran's exemption)
-  // and no exemption number yet: one line, which opens Manage -> Tax exempt.
-  const taxEl = document.getElementById("taxfree");
-  let taxHtml = "";
-  let lastTaxFree = [];
-  function renderTaxFree(list) {
-    lastTaxFree = list || [];
-    const html = lastTaxFree.length ? `<button type="button" data-taxfree>${lastTaxFree.length === 1
-      ? `Tax-free sale at ${fmtTime(lastTaxFree[0].at)} ($${lastTaxFree[0].amount.toFixed(2)}): add the exemption number`
-      : `${lastTaxFree.length} tax-free sales today need their exemption numbers`}</button>` : "";
-    taxEl.hidden = !html;
-    if (html !== taxHtml) taxEl.innerHTML = taxHtml = html;
+  // ---- The modules' lines at the top (lib/modules.js; front.js in each
+  // module's folder registers one with Front.band): each gets its part of
+  // /api/front, data.modules[name], on every refresh.
+  function renderModules(parts) {
+    for (const b of Front.bands) {
+      try { b.render((parts || {})[b.name]); } catch (err) { console.error(`Module ${b.name}:`, err); }
+    }
   }
-  taxEl.addEventListener("click", (e) => { if (e.target.closest("[data-taxfree]")) openManage("tax-exempt"); });
 
   // ---- A queued update (Mitch 2026-12-14): Check for updates mid-service
   // waits for the kitchen board and this page to be clear, then installs by
@@ -1302,6 +1298,15 @@
     rerender() { lastJson = ""; }, // the next poll redraws the orders
     tools: {},
     acts: {},
+    openManage: (to) => openManage(to),
+    // The modules' parts (lib/modules.js), from their front.js: a Manage
+    // tile ({ act, title, icon, sub(), badge() }, after the core's tiles, in
+    // the order they load) and a line at the top ({ name, render(part) }).
+    tiles: [],
+    bands: [],
+    icons: {},
+    tile(t) { this.tiles.push(t); if (t.icon) this.icons[t.act] = t.icon; },
+    band(b) { this.bands.push(b); },
   };
 
   scrim.addEventListener("click", (e) => {
@@ -1378,13 +1383,12 @@
     desserts: '<path d="M5 11h14l-1.5 9h-11z"/><path d="M7 11a5 5 0 0 1 10 0"/><path d="M12 6V4"/>',
     counts: '<path d="M4 7h16M4 12h16M4 17h10"/><path d="M18 15v6M15 18h6"/>',
     photo: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
-    "tax-exempt": '<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 9l6 6M9.5 15h0M14.5 9h0"/>',
     "cash-tips": '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9.5v5M18 9.5v5"/>',
     signs: '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/>',
     numbers: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
     tools: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
   };
-  const icon = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+  const icon = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || Front.icons[name] || ""}</svg>`;
   function showMenu() {
     const tile = (act, title, sub, badge) => `<button type="button" class="m-tile" data-act="${act}">
       ${icon(act)}<b>${title}${badge ? ` <span class="m-badge">${badge}</span>` : ""}</b><small>${sub}</small></button>`;
@@ -1405,7 +1409,7 @@
           ${tile("photo", "Photo post", "A dish's Facebook picture")}
           ${tile("signs", "Signs", "Today's signs, the week's specials, the Facebook post")}
           ${tile("cash-tips", "Cash tips", "The tip jar's count for the day")}
-          ${tile("tax-exempt", "Tax exempt", lastTaxFree.length ? `${lastTaxFree.length} need${lastTaxFree.length === 1 ? "s" : ""} a number` : "Veterans' exemption numbers", lastTaxFree.length)}
+          ${Front.tiles.map((t) => tile(t.act, t.title, t.sub ? t.sub() : "", t.badge ? t.badge() : 0)).join("")}
         </div>
         ${section("numbers", "Numbers", "Today's report · Print a report · Reports · Paid invoice · Survey", [
           row("today", "Today's report", "Sales so far against last week, and what's selling"),
@@ -1528,8 +1532,8 @@
 <script src="/front/saved-photos.js"></script>
 <script src="/front/print-report.js"></script>
 <script src="/front/signs.js"></script>
-<script src="/front/tax-exempt.js"></script>
 <script src="/front/cash-tips.js"></script>
 <script src="/front/invoice.js"></script>
+<!-- module scripts -->
 </body>
 </html>

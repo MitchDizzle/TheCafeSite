@@ -9,8 +9,7 @@ const { bumped, platesDone, offBoard, handedOff, canceled, sentNow, keepOnFront,
 const { splitAdded, seenLate } = require("./addons");
 const { toTicket, markSameTable, keepTablesTogether, hiddenReason, waitUntil, frontHiddenReason, readyAt } = require("./tickets");
 const { withMockStates } = require("./square-status");
-const { statsToday, recordHistory, historyDays } = require("./stats");
-const { toDoToday } = require("./tax-exempt");
+const { statsToday, recordHistory } = require("./stats");
 const { DEMO_MINUTES, isDemo, mockOrders, demoOrders } = require("./mock");
 const { screenView } = require("./reservations");
 
@@ -270,9 +269,9 @@ function frontSnapshot() {
     handedOffList: undoList(handedOff).map((h) => ({ ...h, auto: autoOff.has(h.id) })), stats: statsToday(), demo: live.demo,
     updatePin: !!cfg.updatePin, pollSeconds: pollEvery, autoHandoffMinutes: cfg.autoHandoffMinutes,
     reservations: screenView(), pageVersion: pageVersions.front, updateQueued: require("./system").updateQueued(),
-    // Today's tax-free counter sales still without an exemption number: the
-    // times and amounts only, for the reminder line (Manage -> Tax exempt).
-    taxFree: toDoToday(historyDays()),
+    // Each module's part (lib/modules.js): Tax exempt's sales still without
+    // a number, for its line and tile.
+    modules: require("./modules").snapshots(),
     // Manage -> Counts, one line each that's on ("Biscuits & Gravy: 6 halves left (3 Full)").
     counts: (() => { const c = require("./counts"); return c.countsView().map(c.countLine).filter(Boolean); })() };
 }

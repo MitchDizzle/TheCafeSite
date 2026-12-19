@@ -191,11 +191,14 @@ const DEFAULTS = {
   // DoorDash's commission, in percent, for the printed report's "about $X
   // to DoorDash" line (lib/report.js). 0 leaves the line out.
   doordashFeePercent: 0,
+  // Which of the board's modules (kitchen/modules/<name>, lib/modules.js)
+  // are on, by folder name: ["tax-exempt"]. null = every module there.
+  modules: null,
 };
 
 // Settings that are the cafe's own and have no meaningful default: never
 // flagged as "differs from the default".
-const OWN = new Set(["accessToken", "locationIds", "skipItems", "frontKey", "updatePin", "dailyItems", "dessertItems", "openDays", "autoHandoffMinutes", "backupDir", "backupRepo", "reservationsKey", "reservationsUrl", "reportTime", "reportTo", "doordashFeePercent"]);
+const OWN = new Set(["accessToken", "locationIds", "skipItems", "frontKey", "updatePin", "dailyItems", "dessertItems", "openDays", "autoHandoffMinutes", "backupDir", "backupRepo", "reservationsKey", "reservationsUrl", "reportTime", "reportTo", "doordashFeePercent", "modules"]);
 
 // What's worth knowing about config.json, in plain words. Written to the
 // program window at startup and shown on /check.

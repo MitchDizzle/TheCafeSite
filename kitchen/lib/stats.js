@@ -89,7 +89,7 @@ function dayRecords() {
       custom,
       tip: tipOf(o),
       // The sales tax on it: 0 on a sale rung with the tax taken off (a
-      // veteran's exemption, Manage -> Tax exempt, lib/tax-exempt.js).
+      // veteran's exemption, Manage -> Tax exempt, modules/tax-exempt/).
       tax: taxOf(o),
       items: food.map((li) => ({
         name: itemName(li),

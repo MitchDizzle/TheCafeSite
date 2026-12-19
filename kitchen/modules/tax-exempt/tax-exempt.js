@@ -14,8 +14,8 @@
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
-const { DATA, MOCK } = require("./config");
-const { localDate } = require("./util");
+const { DATA, MOCK } = require("../../lib/config");
+const { localDate } = require("../../lib/util");
 
 const FILE = path.join(DATA, MOCK ? "tax-exempt-mock.json" : "tax-exempt.json");
 

@@ -1,11 +1,38 @@
 // Manage -> Tax exempt: the counter sales rung with the tax taken off (a
 // veteran's exemption; Mitch 2026-11-23), each with its exemption number,
 // for any range of days, with each number's total, a CSV and a printed list
-// for the sales tax return (lib/tax-exempt.js). The board finds the sales
+// for the sales tax return (tax-exempt.js beside it). The board finds the sales
 // itself; one it can't (rung before 2026-11-23, or not in Square) is added
-// by hand. Loaded by front.html after reports.js, whose date ranges it shares.
+// by hand. A module (lib/modules.js): the board puts it in front.html after
+// the core's front/*.js, so reports.js's date ranges are there.
 (() => {
-  const { esc, postJson, screen, dialog } = Front;
+  const { esc, fmtTime, postJson, screen, dialog } = Front;
+
+  // ---- A sale rung today with the tax taken off and no exemption number
+  // yet: one line at the top of the page, which opens Manage -> Tax exempt.
+  // part: today's such sales, times and amounts only (module.js snapshot).
+  const band = document.createElement("section");
+  band.className = "taxfree";
+  band.id = "taxfree";
+  band.setAttribute("aria-label", "Tax-free sales");
+  band.hidden = true;
+  document.getElementById("module-bands").append(band);
+  let bandHtml = "";
+  let toDo = [];
+  Front.band({ name: "tax-exempt", render(part) {
+    toDo = part || [];
+    const html = toDo.length ? `<button type="button" data-taxfree>${toDo.length === 1
+      ? `Tax-free sale at ${fmtTime(toDo[0].at)} ($${toDo[0].amount.toFixed(2)}): add the exemption number`
+      : `${toDo.length} tax-free sales today need their exemption numbers`}</button>` : "";
+    band.hidden = !html;
+    if (html !== bandHtml) band.innerHTML = bandHtml = html;
+  } });
+  band.addEventListener("click", (e) => { if (e.target.closest("[data-taxfree]")) Front.openManage("tax-exempt"); });
+
+  Front.tile({ act: "tax-exempt", title: "Tax exempt",
+    icon: '<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 9l6 6M9.5 15h0M14.5 9h0"/>',
+    sub: () => (toDo.length ? `${toDo.length} need${toDo.length === 1 ? "s" : ""} a number` : "Veterans' exemption numbers"),
+    badge: () => toDo.length });
 
   const money = (n) => `$${(n || 0).toFixed(2)}`;
   const dayName = (date) => new Date(`${date}T12:00:00`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });

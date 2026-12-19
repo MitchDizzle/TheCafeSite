@@ -1,9 +1,9 @@
 // Manage -> Tax exempt: which sales are tax-free, numbers saved against
-// them, sales added by hand, and each number's total. Run: node --test kitchen/tests/
+// them, sales added by hand, and each number's total. Run: npm test
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-require("./board.js");
-const tx = require("../lib/tax-exempt");
+require("../../../tests/board.js");
+const tx = require("../tax-exempt");
 
 const rec = (id, at, extra = {}) => ({ id, at, online: false, paid: true, net: 10, sales: 10.9, tax: 0.9, receipt: id.slice(0, 4).toUpperCase(),
   items: [{ name: "Reuben", variation: null, qty: 1 }], ...extra });

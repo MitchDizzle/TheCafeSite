@@ -268,7 +268,8 @@ To test without sound (on another computer, say), also run `set KITCHEN_MUTE=1` 
 | `front.html` | The front page for the counter (`/front`). |
 | `today.html` | Today's report (`/today`), for the PC or the owner's phone: the day's numbers, the reservations and the open orders. |
 | `google-script\Code.gs` | The reservations' Google Apps Script, pasted into the cafe's Google Sheet (see "Reservations"); it also sends the emailed report. Not run on this PC. |
-| `front\` | The front page's Manage jobs, one file each (Specials, Reservations, Photo post, Saved photos, Reports, Print a report, Signs, Tax exempt, Cash tips, Desserts, Leave off kitchen tickets), and the Manage panel's styles. |
+| `front\` | The front page's Manage jobs, one file each (Specials, Reservations, Photo post, Saved photos, Reports, Print a report, Signs, Cash tips, Desserts, Leave off kitchen tickets), and the Manage panel's styles. |
+| `modules\` | Jobs that plug into the board instead of the board naming them, a folder each: `module.js` (its actions, its part of the front page's data, its backup files; `lib/modules.js` says what a module can have), `front.js` and `front.css` (its Manage tile, its line at the top of the front page and its screen) and `tests\`. **Tax exempt** is the first. `config.json`'s `"modules": ["tax-exempt"]` lists the ones on; without it, every one is. |
 | `kitchen.css` | The colours, fonts and base styles every screen shares: House style (see "The look"). |
 | `christmas.js`, `christmas.css` | The December lights and snow on the board and the front page (see "The look"). |
 | `config.json` | The token and settings. Only on the kitchen PC; gitignored. |

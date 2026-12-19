@@ -9,9 +9,9 @@ const { live } = require("./live");
 const { catalog, loadCatalog, modifierListsByName } = require("./catalog");
 const { bump, bumped, platesDone, handedOff, canceled, sentNow, byHand, doneAtFront, keepOnFront, pinned, autoOff, dueSeen, newTime, state, unbump, saveState, setSkip, skipSummary } = require("./state");
 const { poll, repoll, watched, snapshot, frontSnapshot, lastCleared, lastHandedOff, startDemo, endDemo, resetDay } = require("./orders");
-const { recordHistoryNow, historyReport, todayView, historyDays } = require("./stats");
+const { recordHistoryNow, historyReport, todayView } = require("./stats");
 const surveys = require("./surveys");
-const taxExempt = require("./tax-exempt");
+const modules = require("./modules");
 const cashTips = require("./cash-tips");
 const { dessertItems, saveDesserts, saveDessertPhoto, newDessert } = require("./desserts");
 const { RETRY_MINUTES, pullSite, planView, savePlanDays } = require("./specials/plan");
@@ -97,7 +97,7 @@ function isLocal(req) {
 
 // What another device on the wifi (or the owner's phone over Tailscale) may
 // reach: the front page, the phone page (/today) and their own actions. With frontKey set, it must also carry ?key=<frontKey>.
-const NETWORK_PATHS = new Set(["/front", "/today", "/api/front", "/api/front-today", "/api/handoff", "/api/cancel-unpaid", "/api/send-to-kitchen", "/api/front-skip", "/api/front-skip-save", "/api/front-unlock", "/api/front-desserts", "/api/front-desserts-save", "/api/front-dessert-photo", "/api/front-dessert-new", "/api/handoff-undo", "/api/unhandoff", "/api/front-update", "/api/front-reset", "/api/front-plan", "/api/front-plan-save", "/api/front-report", "/api/front-survey", "/api/front-survey-import", "/api/front-survey-remove", "/api/front-survey-website", "/api/front-photo", "/api/front-photo-save", "/api/front-saved-photos", "/api/front-saved-photo", "/api/front-saved-photos-delete", "/api/front-saved-photos-clear", "/api/front-photo-file", "/api/front-backup", "/api/front-reservations", "/api/front-reservation-save", "/api/front-reservation-act", "/api/reservation-seated", "/api/front-pin", "/api/front-print-report", "/api/front-signs", "/api/front-signs-post", "/api/front-mail-report", "/api/front-mail-report-save", "/api/front-mail-report-send", "/api/front-tax-exempt", "/api/front-tax-exempt-save", "/api/front-tax-exempt-not", "/api/front-tax-exempt-add", "/api/front-tax-exempt-remove", "/api/front-cash-tips", "/api/front-cash-tips-save", "/api/front-counts", "/api/front-counts-save", "/api/front-invoice-list", "/api/front-invoice", "/api/front-invoice-save", "/api/front-invoice-pdf"]);
+const NETWORK_PATHS = new Set(["/front", "/today", "/api/front", "/api/front-today", "/api/handoff", "/api/cancel-unpaid", "/api/send-to-kitchen", "/api/front-skip", "/api/front-skip-save", "/api/front-unlock", "/api/front-desserts", "/api/front-desserts-save", "/api/front-dessert-photo", "/api/front-dessert-new", "/api/handoff-undo", "/api/unhandoff", "/api/front-update", "/api/front-reset", "/api/front-plan", "/api/front-plan-save", "/api/front-report", "/api/front-survey", "/api/front-survey-import", "/api/front-survey-remove", "/api/front-survey-website", "/api/front-photo", "/api/front-photo-save", "/api/front-saved-photos", "/api/front-saved-photo", "/api/front-saved-photos-delete", "/api/front-saved-photos-clear", "/api/front-photo-file", "/api/front-backup", "/api/front-reservations", "/api/front-reservation-save", "/api/front-reservation-act", "/api/reservation-seated", "/api/front-pin", "/api/front-print-report", "/api/front-signs", "/api/front-signs-post", "/api/front-mail-report", "/api/front-mail-report-save", "/api/front-mail-report-send", "/api/front-cash-tips", "/api/front-cash-tips-save", "/api/front-counts", "/api/front-counts-save", "/api/front-invoice-list", "/api/front-invoice", "/api/front-invoice-save", "/api/front-invoice-pdf"]);
 // The front page's home-screen icon and app manifest: what a phone fetches to
 // put /front on its home screen. Nothing in them is private, and a phone
 // fetches the icons without the page's ?key=, so they never need it.
@@ -130,7 +130,6 @@ const STATIC = {
   "/front/reservations.js": "front/reservations.js",
   "/front/print-report.js": "front/print-report.js",
   "/front/signs.js": "front/signs.js",
-  "/front/tax-exempt.js": "front/tax-exempt.js",
   "/front/cash-tips.js": "front/cash-tips.js",
   "/front/invoice.js": "front/invoice.js",
 };
@@ -154,8 +153,11 @@ function pinRefusal(pin) {
   return null;
 }
 
+// The modules' own (lib/modules.js) join them.
+for (const p of modules.networkPaths()) NETWORK_PATHS.add(p);
+
 function networkAllowed(req, url) {
-  if (req.method === "GET" && (url.pathname in APP_FILES || url.pathname in STATIC)) return true;
+  if (req.method === "GET" && (url.pathname in APP_FILES || url.pathname in STATIC || modules.staticFile(url.pathname))) return true;
   if (!NETWORK_PATHS.has(url.pathname)) return false;
   return !cfg.frontKey || url.searchParams.get("key") === cfg.frontKey;
 }
@@ -178,7 +180,7 @@ async function handle(req, res) {
   if (req.method === "POST" || (req.method === "GET" && url.pathname === "/api/front")) require("./auto-off").used();
 
   if (req.method === "GET" && url.pathname === "/front") {
-    return send(res, 200, fs.readFileSync(FRONT_FILE, "utf8"), "text/html; charset=utf-8");
+    return send(res, 200, modules.frontPage(fs.readFileSync(FRONT_FILE, "utf8")), "text/html; charset=utf-8");
   }
   // The owner's phone page: the day's numbers on top, then the open orders.
   if (req.method === "GET" && url.pathname === "/today") {
@@ -209,6 +211,22 @@ async function handle(req, res) {
     const file = STATIC[url.pathname];
     return send(res, 200, fs.readFileSync(path.join(DIR, file), "utf8"),
       file.endsWith(".css") ? "text/css; charset=utf-8" : "text/javascript; charset=utf-8");
+  }
+  // A module's front.css and front.js (lib/modules.js), like STATIC.
+  if (req.method === "GET" && url.pathname.startsWith("/modules/") && modules.staticFile(url.pathname)) {
+    return send(res, 200, fs.readFileSync(modules.staticFile(url.pathname), "utf8"),
+      url.pathname.endsWith(".css") ? "text/css; charset=utf-8" : "text/javascript; charset=utf-8");
+  }
+  // A module's own actions (lib/modules.js): the body read and, unless the
+  // module says not, the PIN checked here, then the module answers.
+  const modRoute = req.method === "POST" && modules.routeFor(url.pathname);
+  if (modRoute) {
+    const body = await readBody(req);
+    if (modRoute.pin) {
+      const refused = pinRefusal(body.pin);
+      if (refused) return send(res, 200, { ok: false, message: refused });
+    }
+    return send(res, 200, await modRoute.handle(body, url));
   }
   if (req.method === "GET" && APP_FILES[url.pathname]) {
     res.writeHead(200, { "Content-Type": url.pathname.endsWith(".svg") ? "image/svg+xml" : "image/png", "Cache-Control": "max-age=86400" });
@@ -563,28 +581,6 @@ async function handle(req, res) {
     }
     recordHistoryNow();
     return send(res, 200, { ok: true, ...historyReport(body.from, body.to, !!body.orders) });
-  }
-  // Manage -> Tax exempt, behind the PIN: the tax-free counter sales for a
-  // range with their exemption numbers, a number saved against one, one
-  // marked not an exemption, a sale added or taken out by hand
-  // (lib/tax-exempt.js). Today is saved first, so a sale just rung is there.
-  if (req.method === "POST" && url.pathname.startsWith("/api/front-tax-exempt")) {
-    const body = await readBody(req);
-    const refused = pinRefusal(body.pin);
-    if (refused) return send(res, 200, { ok: false, message: refused });
-    const id = String(body.id || "");
-    if (url.pathname === "/api/front-tax-exempt") {
-      const day = /^\d{4}-\d{2}-\d{2}$/;
-      if (!day.test(body.from || "") || !day.test(body.to || "") || body.from > body.to) {
-        return send(res, 200, { ok: false, message: "Pick a start date on or before the end date." });
-      }
-      recordHistoryNow();
-      return send(res, 200, { ok: true, ...taxExempt.taxExemptReport(body.from, body.to, historyDays()) });
-    }
-    if (url.pathname === "/api/front-tax-exempt-save") return send(res, 200, taxExempt.setNumber(id, { number: body.number, name: body.name }));
-    if (url.pathname === "/api/front-tax-exempt-not") return send(res, 200, taxExempt.setNotExempt(id, !!body.on));
-    if (url.pathname === "/api/front-tax-exempt-add") return send(res, 200, taxExempt.addSale(body));
-    if (url.pathname === "/api/front-tax-exempt-remove") return send(res, 200, taxExempt.removeAdded(id));
   }
   // Manage -> Cash tips, behind the PIN: the tip jar's count for a day
   // (lib/cash-tips.js). The list is the recent days saved and the chosen

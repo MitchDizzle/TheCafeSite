@@ -22,6 +22,16 @@ function versionOf(page) {
   return hash.digest("hex").slice(0, 12);
 }
 
-const pageVersions = { board: versionOf("board.html"), front: versionOf("front.html") };
+// The front page's also takes in the modules' front.css and front.js
+// (lib/modules.js), which the page is served with.
+function frontVersion() {
+  const hash = crypto.createHash("sha1").update(versionOf("front.html"));
+  for (const f of require("./modules").frontFiles()) {
+    try { hash.update(f.url).update(fs.readFileSync(f.file)); } catch {}
+  }
+  return hash.digest("hex").slice(0, 12);
+}
+
+const pageVersions = { board: versionOf("board.html"), front: frontVersion() };
 
 module.exports = { pageVersions };

@@ -110,6 +110,7 @@ function start() {
   startWatchdog();
   startUpdateQueue();
   require("./lib/auto-off").start();
+  require("./lib/modules").start();
   server.listen(cfg.port, HOST, () => {
     console.log(`Kitchen board on http://localhost:${cfg.port}${MOCK ? "  (MOCK ORDERS)" : ""}`);
     startlog.trim();
