@@ -130,7 +130,7 @@
   /* Items added to an order the kitchen already had: their own card. */
   .added-tag { display: inline-block; padding: 0 0.35rem; margin-left: 0.3rem; border-radius: 0.25rem; background: #D7F3F1; color: #0E2A33; font-size: 0.85em; font-weight: 900; white-space: nowrap; }
 
-  .dining { display: inline-block; padding: 0 0.35rem; border-radius: 0.25rem; background: var(--teal-dark); color: var(--cream); }
+  .dining { display: inline-block; white-space: nowrap; padding: 0 0.35rem; border-radius: 0.25rem; background: var(--teal-dark); color: var(--cream); }
   .dining.here { background: transparent; color: var(--teal-dark); border: 1.5px solid var(--teal-dark); }
 
   main { padding: 1rem 1.2rem max(3rem, env(safe-area-inset-bottom)); max-width: 90rem; margin: 0 auto; }
@@ -225,7 +225,10 @@
      the front calls out, so it never gets cut short for the type line. */
   .order header {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    /* The name side never narrower than 12rem (Mitch 2026-12-14: a long
+       status squeezed "Table 35" into "Tabl / e 35" and the tags one word
+       a line); the status gives way and wraps instead. */
+    grid-template-columns: minmax(min(12rem, 45%), 1fr) auto auto;
     align-items: center;
     gap: 0.6rem;
     padding: 0.55rem 0.5rem 0.55rem 0.8rem;
@@ -256,7 +259,7 @@
   .order.mini > .section, .order.mini > .actions { display: none; }
   .order.mini .brief { display: block; }
   .order.mini header { border-bottom: 0; cursor: pointer; }
-  .order .name { display: block; font-family: var(--font-head); font-size: 1.25rem; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+  .order .name { display: block; font-family: var(--font-head); font-size: 1.25rem; font-weight: 700; line-height: 1.2; overflow-wrap: break-word; }
   .order .kind { display: block; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
   /* A long status ("Plates out 11:52 AM · to go cooking") wraps on its own
      side rather than squeezing the name into a sliver. */
