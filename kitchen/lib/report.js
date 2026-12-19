@@ -286,12 +286,14 @@ function specialsHtml(r) {
 }
 
 // The cookies (lib/cookies.js, Mitch 2026-12-16): baked is the count set in
-// Desserts, so a kind with none set shows its sales only. Baked fresh daily:
-// what's left is left over. A stretch has them by kind and by weekday.
+// Desserts, so a kind with none set shows its sales only. What's left is
+// left over, and the next morning's count takes it back first ("3 from the
+// day before", Mitch 2026-12-18). A stretch has them by kind and by weekday.
 function cookieLine(k) {
   if (k.baked == null) return `${k.sold} sold (no count set in Desserts)`;
-  if (k.left < 0) return `${k.baked} baked, ${k.sold} sold (${-k.left} more than counted)`;
-  return `${k.baked} baked, ${k.sold} sold, ${k.left} left over`;
+  const from = k.carried ? `${k.carried} from the day before, ` : "";
+  if (k.left < 0) return `${from}${k.baked} baked, ${k.sold} sold (${-k.left} more than counted)`;
+  return `${from}${k.baked} baked, ${k.sold} sold, ${k.left} left over`;
 }
 // How they sold and what for in Square, before tax: "3 bags of 2, 1 single
 // for $10.75" (Mitch 2026-12-17: 6 sold read as 6 singles).
@@ -311,9 +313,9 @@ function cookiesHtml(r) {
   }).join("") + cost;
   const pct = (n) => (n == null ? "–" : `${n}%`);
   const bags = (t) => Object.entries(t.packs).filter(([per]) => Number(per) > 1).reduce((n, [, q]) => n + q, 0);
-  const rows = (list) => list.map((t) => ({ cells: [esc(t.name), t.days, t.baked, t.sold, bags(t), t.left, pct(t.leftShare), money(t.money)] }));
+  const rows = (list) => list.map((t) => ({ cells: [esc(t.name), t.days, t.carried, t.baked, t.sold, bags(t), t.left, pct(t.leftShare), money(t.money)] }));
   if (!c.kinds.length) return `<h2>Cookies</h2><p class="small">No counts set in Desserts on these days.</p>`;
-  const head = ["Days", "Baked", "Sold", "Bags", "Left over", "Of baked", "Sold for"];
+  const head = ["Days", "From the day before", "Baked", "Sold", "Bags", "Left over", "Of what was out", "Sold for"];
   return `<h2>Cookies</h2>` + table(["Kind", ...head], rows(c.kinds))
     + table(["Weekday", ...head], rows(c.weekdays)) + cost;
 }
@@ -533,7 +535,7 @@ function cookieEmail(r) {
   const c = r.cookies;
   if (!c) return "";
   const lines = r.single ? c.days[0].kinds.map((k) => `${esc(k.kind)}: ${cookieLine(k)}${cookieSales(k) ? `<br>&nbsp;&nbsp;${cookieSales(k)}` : ""}`)
-    : c.kinds.map((t) => `${esc(t.name)}: ${t.baked} baked, ${t.sold} sold, ${t.left} left over${t.leftShare != null ? ` (${t.leftShare}%)` : ""}${cookieSales(t) ? `<br>&nbsp;&nbsp;${cookieSales(t)}` : ""}`);
+    : c.kinds.map((t) => `${esc(t.name)}: ${t.carried ? `${t.carried} from the day before, ` : ""}${t.baked} baked, ${t.sold} sold, ${t.left} left over${t.leftShare != null ? ` (${t.leftShare}%)` : ""}${cookieSales(t) ? `<br>&nbsp;&nbsp;${cookieSales(t)}` : ""}`);
   if (c.money != null) lines.push(`All cookies: ${money(c.money)} in Square, before tax`);
   return lines.length ? `<p style="margin:0 0 10px"><b>Cookies:</b><br>${lines.join("<br>")}</p>` : "";
 }

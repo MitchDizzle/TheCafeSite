@@ -1,0 +1,66 @@
+---
+layout: layouts/piece.njk
+title: "The Café — Facebook Profile Picture, New Year's (1080 × 1080)"
+canvasW: "1080px"
+canvasH: "1080px"
+pageCss: "/assets/css/studio/fb-profile.css"
+
+tags: studio
+studioTitle: "Facebook Profile Picture, New Year's"
+studioCategory: "Social"
+studioSize: "1080 × 1080 px · crops to a circle"
+studioNote: "The profile picture for the week after Christmas (Mitch 2026-12-18), in the weekly post's New Year's look: a midnight ground, a gold ring, fireworks over the wordmark, confetti, and 2027 in gold at the bottom where the Christmas one has its tree. The wordmark is the same size as the everyday one, so it still reads at 40 px. Put the everyday fb-profile back in the second week of January."
+studioW: 1080
+studioH: 1080
+studioOrder: 21
+---
+{%- set postThemes = postThemes %}
+{% include "partials/studio/post-theme-defs.njk" %}
+<link rel="stylesheet" href="{{ '/assets/css/studio/fb-profile-new-year.css' | bust }}">
+<div class="canvas fbpic fbpic--ny">
+
+    <div class="fbpic-ring" aria-hidden="true"></div>
+
+    {#- Fireworks over the wordmark (the 11tydata works out the rays). -#}
+    <svg class="fbpic-fireworks" viewBox="0 0 1080 1080" aria-hidden="true">
+        {%- for b in bursts %}
+        <g stroke="{{ b.col }}" stroke-width="{{ b.w }}" stroke-linecap="round">
+            {%- for r in b.rays %}
+            <line x1="{{ r.x1 }}" y1="{{ r.y1 }}" x2="{{ r.x2 }}" y2="{{ r.y2 }}"/>
+            {%- endfor %}
+        </g>
+        <g fill="{{ b.col }}">
+            {%- for r in b.rays %}
+            <circle cx="{{ r.sx }}" cy="{{ r.sy }}" r="{{ b.w * 1.2 }}"/>
+            {%- endfor %}
+        </g>
+        {%- endfor %}
+    </svg>
+
+    {#- Sparkles: [x, y, size, colour] -#}
+    <div class="fbpic-sparkles" aria-hidden="true">
+        {%- for s in [[120,560,40,"#E8C872"],[960,575,34,"#E8C872"],[205,760,26,"#FAF7F2"],[880,770,28,"#FAF7F2"],[420,300,20,"#FAF7F2"],[660,320,18,"#E8C872"]] %}
+        <svg class="pd-star" style="left:{{ s[0] }}px;top:{{ s[1] }}px;width:{{ s[2] }}px;height:{{ s[2] }}px;color:{{ s[3] }}"><use href="#pd-star"/></svg>
+        {%- endfor %}
+    </div>
+
+    {#- Confetti in the lower ground: [x, y, w, h, turn, colour] -#}
+    <div class="fbpic-confetti" aria-hidden="true">
+        {%- for c in [[150,690,10,26,20,"#8ED9D4"],[250,860,10,24,-35,"#C0392F"],[330,800,12,12,0,"#E8C872"],[300,930,9,22,50,"#FAF7F2"],[780,860,10,26,-25,"#E8C872"],[850,690,12,12,0,"#C0392F"],[740,940,9,22,40,"#8ED9D4"],[935,680,11,11,0,"#FAF7F2"],[180,620,9,22,-10,"#C0392F"],[905,840,10,24,30,"#8ED9D4"],[400,960,11,11,0,"#8ED9D4"],[680,975,10,24,-15,"#C0392F"]] %}
+        <span style="left:{{ c[0] }}px;top:{{ c[1] }}px;width:{{ c[2] }}px;height:{{ c[3] }}px;transform:translate(-50%,-50%) rotate({{ c[4] }}deg);background:{{ c[5] }}{% if c[2] == c[3] %};border-radius:50%{% endif %}"></span>
+        {%- endfor %}
+    </div>
+
+    <div class="fbpic-content">
+        <div class="wordmark wordmark--light wordmark--hero fbpic-wordmark">
+            {% inlineSvg "/assets/thecafe.svg", "", site.name %}
+        </div>
+        <div class="fbpic-filigree">
+            {% include "partials/studio/filigree.njk" %}
+        </div>
+        <p class="p-eyebrow fbpic-eyebrow">Leavenworth, Kansas</p>
+    </div>
+
+    <p class="fbpic-year">2027</p>
+
+</div>

@@ -37,6 +37,19 @@ function isSideMod(m) {
   return catalog.sideNames.has(name.toLowerCase()) || CHIPS.test(name) || /^no side$/i.test(name);
 }
 
+// A Lunch Special side that isn't the one Square had picked already (the
+// day's side on Side 1, 2 or 3): that one's name, so the board can flag the
+// swap (Mitch 2026-12-18), or null. Only by its id: without one, or on a
+// list with nothing picked ("Tossed Salad or Cooked Broccoli"), nothing is
+// flagged.
+function sideSwap(m) {
+  const id = m.catalog_object_id;
+  const list = id && catalog.modList.get(id);
+  const usual = list != null && catalog.sideDefault && catalog.sideDefault.get(String(list).trim().toLowerCase());
+  if (!usual || usual.id === id) return null;
+  return String(m.name || "").trim().toLowerCase() === usual.name.trim().toLowerCase() ? null : usual.name;
+}
+
 // A plate that is one of two ("Cranberry Chicken or Ham Salad Croissant")
 // with the one picked as a Specials Modifier ("Cranberry Ham Salad"): the
 // ticket shows the one picked in place of the plate's long name (client
@@ -210,6 +223,8 @@ function toTicket(order) {
       // An online order's packets stay on its items: the kitchen bags it all.
       mods: mods.map(modText),
       sides: sides.map(modText),
+      // Per side: the day's side it replaced, or null (the board highlights it).
+      sideSwaps: sides.map(sideSwap),
       note: li.name && li.note ? noteWithoutToGo(li.note) : null,
       toGo: (li.modifiers || []).some(isToGoMod) || noteToGo(li) || lineToGo.get(li.uid) === true,
     };

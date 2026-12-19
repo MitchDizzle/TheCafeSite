@@ -295,6 +295,8 @@
 .m-kind-head { margin: 0; font-weight: 800; font-size: 0.85rem; color: var(--muted); }
 .m-kind-name { font-size: 1.08rem; font-weight: 700; overflow-wrap: anywhere; }
 .m-kind-name small { font-weight: 400; color: var(--muted); }
+/* The cookies' left over from the day before (Mitch 2026-12-18). */
+.m-kind-name .m-kind-last { display: block; font-size: 0.9rem; }
 .m-kind input { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.15rem; text-align: center; padding: 0.35rem 0.3rem; border: 2px solid var(--line); border-radius: 0.4rem; }
 .m-kind input:focus { outline: none; border-color: var(--teal); }
 .m-kind button { font: inherit; font-size: 0.88rem; font-weight: 700; padding: 0.3rem 0.4rem; border: 1.5px solid var(--line); border-radius: 0.35rem; background: transparent; color: var(--muted); cursor: pointer; }
@@ -421,6 +423,7 @@
 /* ---- Signs: the day, which pages, the fridge's desserts, the pages ---- */
 .sg-which { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; margin: 0 0 0.6rem; }
 .sg-which .check { margin: 0; font-size: 1.05rem; align-items: center; }
+.sg-which .check[hidden] { display: none; }
 .sg-which .check input, .sg-fridge .check input { width: 1.2rem; height: 1.2rem; margin: 0; }
 .sg-fridge { margin: 0 0 0.8rem; }
 .sg-fridge-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.1rem 1rem; margin: 0.5rem 0; }

@@ -511,6 +511,20 @@
      the item, indented, after "Side:". */
   .sides { margin: 0.2rem 0 0 1.1rem; padding: 0; list-style: none; font-size: 1.1rem; font-weight: 800; }
   .sides li::before { content: "Side: "; font-weight: 600; color: var(--muted); }
+  /* Not the day's side on the Lunch Special (Mitch 2026-12-18): red, like a
+     meat swap, with the side it replaced. */
+  .sides li.swap {
+    display: table;
+    margin-top: 0.15rem;
+    padding: 0.05rem 0.45rem;
+    border-radius: 0.3rem;
+    background: var(--red-dark);
+    color: #fff;
+    font-size: 1.2rem;
+    text-transform: uppercase;
+  }
+  .sides li.swap::before { color: inherit; text-transform: none; opacity: 0.9; }
+  .sides li.swap small { font-size: 0.85rem; font-weight: 700; text-transform: none; opacity: 0.9; white-space: nowrap; }
   .note {
     margin-top: 0.3rem;
     padding: 0.25rem 0.5rem;
@@ -930,7 +944,7 @@
                   ${it.variation ? it.insteadOf ? `<div class="variation swap">${esc(it.variation)} <small>not ${esc(it.insteadOf.toLowerCase())}</small></div>` : `<div class="variation">${esc(it.variation)}</div>` : ""}
                   ${it.mods.length ? `<ul class="mods">${it.mods.map((m) => `<li${modClass(m)}>${esc(m)}</li>`).join("")}</ul>` : ""}
                   ${it.note ? noteHtml(it.note) : ""}
-                  ${(it.sides || []).length ? `<ul class="sides">${it.sides.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
+                  ${(it.sides || []).length ? `<ul class="sides">${it.sides.map((m, i) => { const was = (it.sideSwaps || [])[i]; return was ? `<li class="swap">${esc(m)} <small>not ${esc(was.toLowerCase())}</small></li>` : `<li>${esc(m)}</li>`; }).join("")}</ul>` : ""}
                 </div>
               </li>`).join("")}
           </ul>

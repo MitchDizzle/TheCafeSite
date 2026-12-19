@@ -7,9 +7,10 @@
 // /studio/downloads/, and the caption is the one /studio/downloads/ shows with
 // its Copy button, read off the pieces themselves so the feed can't disagree
 // with them. Which pictures go in the post follows the rule the pieces' notes
-// give: three open days or fewer, the one combined picture (fb-weekly-combo);
-// a fuller week, the specials picture and, when any of the week's plates has
-// a photo, the photos picture beside it.
+// give, except that a short week (three open days or fewer) is now the
+// specials picture alone, not fb-weekly-combo (Mitch 2026-12-18); a fuller
+// week, the specials picture and, when any of the week's plates has a photo,
+// the photos picture beside it.
 //
 // `problems` lists what looks unfinished (a weekday not filled in, a day with
 // no plate or no soup, a post with no picture or caption), in plain words, so
@@ -37,8 +38,11 @@ function weeklyFeed(studio, specials, site) {
   const piece = (slug) => (studio || []).find((p) => (p.data.studioSlug || p.fileSlug) === slug);
   const open = withClosed(week, site.closedDays).filter((d) => !d.closed).length;
 
+  // A short week is the usual specials picture alone, closed days as rows,
+  // no food photos and no week's extra (Mitch 2026-12-18: not the combined
+  // picture, whose layout he didn't like for Christmas week).
   let slugs;
-  if (open <= 3) slugs = ["fb-weekly-combo"];
+  if (open <= 3) slugs = ["fb-weekly-specials"];
   else {
     const photos = piece("fb-weekly-photos");
     slugs = ["fb-weekly-specials", ...(photos && (photos.data.tiles || []).length ? ["fb-weekly-photos"] : [])];

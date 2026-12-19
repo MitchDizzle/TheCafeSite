@@ -37,7 +37,15 @@
 {%- set range = first + " – " + last %}
 {%- set longRange = true %}
 {%- endif %}
-<div class="{% if not half %}canvas {% endif %}sign{% if bw %} sign--bw{% endif %}{% if half %} sign--half{% endif %}">
+{#- A light Christmas (Mitch 2026-12-18): lights across the top and a few
+    snowflakes by the logo, on the colour sign for a week in site.json's
+    seasonal.christmas dates. Drawn in src/_lib/sign-festive.js, shared with
+    the kitchen board's copy, where it is a tick. -#}
+{%- set festive = not bw and not half and (week[0].date | inSeason(site.seasonal.christmas)) %}
+<div class="{% if not half %}canvas {% endif %}sign{% if bw %} sign--bw{% endif %}{% if half %} sign--half{% endif %}{% if festive %} sign--xmas{% endif %}">
+    {%- if festive %}
+    {% signFestive %}
+    {%- endif %}
     {% include "partials/studio/sign-mast.njk" %}
 
     {#- The dates are the headline (Mitch 2026-11-18: which week it is, at a
@@ -89,7 +97,8 @@
             <div>
                 <p class="p-display sw-special ink-teal">{{ d.special }}{% if d.price and d.price != specials.price %} <span class="sw-day-price ink-accent">{{ d.price | money | replace(".00", "") }}</span>{% endif %}</p>
                 {%- if sides %}
-                <p class="sw-sides">{{ sides }}</p>
+                {#- A side at a time, so a line breaks between sides (.sw-side). -#}
+                <p class="sw-sides">{% for part in sides.split(", ") %}<span class="sw-side">{{ part }}{% if not loop.last %},{% endif %}</span>{% if not loop.last %} {% endif %}{% endfor %}</p>
                 {%- endif %}
                 {%- if d.message %}
                 <p class="sw-sides sw-message">{{ d.message }}</p>

@@ -119,6 +119,10 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter("distinctBy", require("./src/_lib/specials-caption.js").distinctBy);
   // Monday to Friday of a date's week, for the closed post and door sign.
   eleventyConfig.addFilter("workWeek", require("./src/_lib/specials-caption.js").workWeek);
+  // A light Christmas on the specials counter sign (Mitch 2026-12-18): the
+  // lights and snowflakes, and whether a day is in site.json's season.
+  eleventyConfig.addShortcode("signFestive", require("./src/_lib/sign-festive.js").signFestive);
+  eleventyConfig.addFilter("inSeason", require("./src/_lib/sign-festive.js").inSeason);
   // A plate that is one of two, and the other breads it comes on: its
   // Specials Modifiers as the kitchen board reads them (_lib/specials-caption.js).
   eleventyConfig.addFilter("versionsOf", require("./src/_lib/specials-caption.js").versionsOf);

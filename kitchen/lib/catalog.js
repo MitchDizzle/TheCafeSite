@@ -16,7 +16,7 @@ const { forget } = require("./square-cache");
 // today can be picked without a restart.
 const CATALOG_MINUTES = 10;
 // The same object for as long as the program runs: loadCatalog fills it in.
-const catalog = { modList: new Map(), sideNames: new Set(), byVariation: new Map(), byName: new Map(), firstVariation: new Map(), itemIds: new Map(), categories: [], menuItems: [], menuCategories: [], loadedAt: null, error: null };
+const catalog = { modList: new Map(), sideNames: new Set(), sideDefault: new Map(), byVariation: new Map(), byName: new Map(), firstVariation: new Map(), itemIds: new Map(), categories: [], menuItems: [], menuCategories: [], loadedAt: null, error: null };
 
 // A side list (Mitch 2026-12-09: a plate's side on its own line on the
 // ticket): the Lunch Special's Side 1, 2, 3, the Hot Sandwich Side, and any
@@ -41,6 +41,33 @@ function buildCatalog(objects) {
       modList.set(m.id, d.name || "");
       if (isSideList(d.name)) sideNames.add(String((m.modifier_data || {}).name || "").trim().toLowerCase());
     }
+  }
+  // The option the Lunch Special's Side 1, 2, 3 have picked already: the
+  // day's side, set each morning (specials/sides.js), so the board can flag
+  // a ticket whose side was changed (Mitch 2026-12-18). List name (lower
+  // case) -> { id, name }; a list with nothing picked (an "or" side, a choice
+  // of side with no default) has none. The item's own pick wins; the
+  // option's is written the same, and read when the item has none.
+  const sideDefault = new Map();
+  const lunchLists = new Set((cfg.sideLists || []).map((n) => n.trim().toLowerCase()));
+  for (const o of objects) {
+    if (o.type !== "MODIFIER_LIST" || o.is_deleted) continue;
+    const d = o.modifier_list_data || {};
+    const key = String(d.name || "").trim().toLowerCase();
+    if (!lunchLists.has(key)) continue;
+    const m = (d.modifiers || []).find((x) => (x.modifier_data || {}).on_by_default);
+    if (m) sideDefault.set(key, { id: m.id, name: m.modifier_data.name || "" });
+  }
+  const sideItem = objects.find((o) => o.type === "ITEM" && !o.is_deleted && cfg.sideItem
+    && String((o.item_data || {}).name || "").trim().toLowerCase() === cfg.sideItem.trim().toLowerCase());
+  for (const info of ((sideItem || {}).item_data || {}).modifier_list_info || []) {
+    const list = objects.find((o) => o.id === info.modifier_list_id);
+    const key = String(((list || {}).modifier_list_data || {}).name || "").trim().toLowerCase();
+    if (!lunchLists.has(key)) continue;
+    if (info.enabled === false) { sideDefault.delete(key); continue; }
+    const over = (info.modifier_overrides || []).find((x) => x.on_by_default_override === "YES");
+    const m = over && (list.modifier_list_data.modifiers || []).find((x) => x.id === over.modifier_id);
+    if (m) sideDefault.set(key, { id: m.id, name: (m.modifier_data || {}).name || "" });
   }
   // Ordinary categories only. The Restaurants POS also keeps MENU categories
   // (the Breakfast and Lunch screens and their tabs), with some of the same
@@ -94,7 +121,7 @@ function buildCatalog(objects) {
   const menuCategories = objects
     .filter((o) => o.type === "CATEGORY" && !o.is_deleted && (o.category_data || {}).category_type === "MENU_CATEGORY")
     .map((o) => ({ id: o.id, name: (o.category_data || {}).name || "" }));
-  return { modList, sideNames, byVariation, byName, firstVariation, itemIds, categories, menuItems, menuCategories };
+  return { modList, sideNames, sideDefault, byVariation, byName, firstVariation, itemIds, categories, menuItems, menuCategories };
 }
 
 async function loadCatalog() {
@@ -216,4 +243,4 @@ async function deleteObjects(ids) {
   await square("POST", "/catalog/batch-delete", { object_ids: ids });
 }
 
-module.exports = { isSideList, CATALOG_MINUTES, deleteObjects, catalog, loadCatalog, readyCatalog, readItem, writeItem, readObject, writeObject, modifierListsByName, upsertObject };
+module.exports = { isSideList, buildCatalog, CATALOG_MINUTES, deleteObjects, catalog, loadCatalog, readyCatalog, readItem, writeItem, readObject, writeObject, modifierListsByName, upsertObject };

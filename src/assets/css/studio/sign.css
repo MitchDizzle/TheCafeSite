@@ -274,6 +274,14 @@
     margin-top: 0.03in;
 }
 
+/* Each side kept whole on its line, the line breaking between sides
+   ("Vegetable of the / Day" split one, Mitch 2026-12-18); a side too long
+   for the column still wraps inside itself. */
+.sw-side {
+    display: inline-block;
+    max-width: 100%;
+}
+
 /* The day's soup, beside its plate, past the rule. */
 .sw-soup-name {
     font-size: 0.25in;
@@ -1979,3 +1987,37 @@
 .sign--half .sw-qr { flex-basis: 0.85in; }
 .sign--half .sw-qr .qr { padding: 0.04in; }
 .sign--half .sw-qr-label { font-size: 0.09in; margin-top: 0.02in; }
+
+/* ── A light Christmas on the specials counter sign ──────────
+   Lights across the top of the sheet and a few snowflakes by the logo
+   (Mitch 2026-12-18), drawn in src/_lib/sign-festive.js. On the website's
+   piece in the Christmas dates (.sign--xmas); on the kitchen board's copy,
+   always in the markup and shown by the Signs page's tick (html.xmas). The
+   top margin deepens so the bulbs hang above the logo, not on it. */
+
+.sign-xmas {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 8.5in;
+    height: 2.0833in;
+    pointer-events: none;
+}
+
+.sign-xmas svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.sign--xmas,
+html.xmas .sign:has(> .sign-xmas) {
+    position: relative;
+    padding-top: 0.8in;
+}
+
+.sign--xmas > .sign-xmas,
+html.xmas .sign-xmas {
+    display: block;
+}
