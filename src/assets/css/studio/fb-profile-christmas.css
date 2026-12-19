@@ -8,11 +8,16 @@
    the open ground, and nothing crosses the words.
    ============================================================ */
 
+/* Red and green (Mitch 2026-12-18): a deep evergreen inside the ring and a
+   red rim outside it, which is all Facebook's circle keeps of the corners. */
 .fbpic--xmas {
     background:
-        radial-gradient(ellipse at 85% 10%, rgba(160, 47, 38, 0.38) 0%, rgba(160, 47, 38, 0) 45%),
-        linear-gradient(160deg, #173328 0%, #1F4552 50%, #2C5E70 100%);
+        radial-gradient(circle 540px at 50% 50%,
+            #1E6A3E 0%, #17532F 60%, #0F3D22 91%,
+            #8E2118 92%, #C0392F 96%, #A02F26 100%);
 }
+
+.fbpic--xmas .fbpic-ring { border-color: #E8C872; opacity: 0.8; }
 
 .fbpic-snow,
 .fbpic-lights {
@@ -26,15 +31,18 @@
 .fbpic-snow .pd-flake { position: absolute; }
 .fbpic-snow > :nth-child(3n) { filter: blur(1.2px); }
 
-/* The two sprigs' berries meet at the centre line. */
-.fbpic-holly {
+/* The tree, centred under the town line, its presents just inside the ring. */
+.fbpic-tree {
     position: absolute;
-    top: 792px;
-    width: 264px;
-    height: 187px;
+    left: 50%;
+    top: 748px;
+    width: 200px;
+    height: 280px;
+    transform: translateX(-50%);
+    overflow: visible;
 }
-.fbpic-holly--l { left: 364px; }
-.fbpic-holly--r { left: 452px; transform: scaleX(-1); }
 
-/* The town line in the ring's mint-cream, a touch warmer for the season. */
+.fbpic--xmas .fbpic-filigree { color: #E8C872; }
+
+/* The town line in a warm cream. */
 .fbpic--xmas .fbpic-eyebrow { color: #E6E4CC; opacity: 0.9; }
