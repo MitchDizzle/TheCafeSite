@@ -16,10 +16,9 @@
   band.id = "taxfree";
   band.setAttribute("aria-label", "Tax-free sales");
   band.hidden = true;
-  document.getElementById("module-bands").append(band);
   let bandHtml = "";
   let toDo = [];
-  Front.band({ name: "tax-exempt", render(part) {
+  Front.band({ name: "tax-exempt", order: 30, el: band, render(part) {
     toDo = part || [];
     const html = toDo.length ? `<button type="button" data-taxfree>${toDo.length === 1
       ? `Tax-free sale at ${fmtTime(toDo[0].at)} ($${toDo[0].amount.toFixed(2)}): add the exemption number`
@@ -29,7 +28,7 @@
   } });
   band.addEventListener("click", (e) => { if (e.target.closest("[data-taxfree]")) Front.openManage("tax-exempt"); });
 
-  Front.tile({ act: "tax-exempt", title: "Tax exempt",
+  Front.tile({ act: "tax-exempt", title: "Tax exempt", order: 80,
     icon: '<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 9l6 6M9.5 15h0M14.5 9h0"/>',
     sub: () => (toDo.length ? `${toDo.length} need${toDo.length === 1 ? "s" : ""} a number` : "Veterans' exemption numbers"),
     badge: () => toDo.length });

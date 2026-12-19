@@ -155,7 +155,7 @@ function copyIn() {
   for (const [from, to] of [["read-history.js", "tools/read-history.js"], ["HOW-TO-READ.md", "HOW-TO-READ.md"]]) {
     try { put(path.join(REPO, to), fs.readFileSync(path.join(tools, from), "utf8")); } catch {}
   }
-  for (const name of ["specials-plan.json", "state.json", "reservations.json", "start-log.txt", ...require("./modules").offsiteFiles()]) {
+  for (const name of ["specials-plan.json", "state.json", ...require("./modules").offsiteFiles(), "start-log.txt"]) {
     try { put(path.join(REPO, name), fs.readFileSync(path.join(DATA, name), "utf8")); } catch {}
   }
   const photos = path.join(DATA, "photos");

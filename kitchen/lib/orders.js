@@ -11,7 +11,6 @@ const { toTicket, markSameTable, keepTablesTogether, hiddenReason, waitUntil, fr
 const { withMockStates } = require("./square-status");
 const { statsToday, recordHistory } = require("./stats");
 const { DEMO_MINUTES, isDemo, mockOrders, demoOrders } = require("./mock");
-const { screenView } = require("./reservations");
 
 // Everything cleared that could come back, newest first: what Undo offers.
 // Kept on the server, so Undo still works after the page or PC restarts.
@@ -268,9 +267,10 @@ function frontSnapshot() {
   return { orders, lastOkAt: live.lastOkAt, error: live.lastError, mock: MOCK, lastHandedOff: lastHandedOff(),
     handedOffList: undoList(handedOff).map((h) => ({ ...h, auto: autoOff.has(h.id) })), stats: statsToday(), demo: live.demo,
     updatePin: !!cfg.updatePin, pollSeconds: pollEvery, autoHandoffMinutes: cfg.autoHandoffMinutes,
-    reservations: screenView(), pageVersion: pageVersions.front, updateQueued: require("./system").updateQueued(),
-    // Each module's part (lib/modules.js): Tax exempt's sales still without
-    // a number, for its line and tile.
+    pageVersion: pageVersions.front, updateQueued: require("./system").updateQueued(),
+    // Each module's part (lib/modules.js): Reservations' tables for the
+    // front's band and Today's card, Tax exempt's sales still without a
+    // number, for its line and tile.
     modules: require("./modules").snapshots(),
     // Manage -> Counts, one line each that's on ("Biscuits & Gravy: 6 halves left (3 Full)").
     counts: (() => { const c = require("./counts"); return c.countsView().map(c.countLine).filter(Boolean); })() };

@@ -17,7 +17,7 @@ const path = require("path");
 const { DATA, MOCK, DEV, cfg } = require("./config");
 const { localDate } = require("./util");
 const { square, resolveLocations } = require("./square");
-const reservations = require("./reservations");
+const googleScript = require("./google-script");
 
 const FILE = path.join(DATA, MOCK ? "drawer-check-mock.json" : "drawer-check.json");
 const CHECK_FROM = 5 * 60 + 45; // 5:45am, before opening at 6
@@ -93,7 +93,7 @@ function mail(shifts) {
 
 let running = false;
 async function tick(now = new Date()) {
-  if (running || MOCK || DEV || !reservations.google()) return;
+  if (running || MOCK || DEV || !googleScript.google()) return;
   const today = localDate(now);
   if (saved.checked[today] || !openToday(now)) return;
   const m = minutesNow(now);
@@ -106,7 +106,7 @@ async function tick(now = new Date()) {
     if (shifts.length) {
       const { to } = require("./report-mail").settings();
       const m2 = mail(shifts);
-      await reservations.callScript({ action: "report", op: `drawer-${today}`, to, subject: m2.subject, html: m2.html, text: m2.text });
+      await googleScript.callScript({ action: "report", op: `drawer-${today}`, to, subject: m2.subject, html: m2.html, text: m2.text });
       console.log(`${now.toLocaleTimeString()}  Drawer check: ${shifts.length} drawer(s) not cashed out; emailed.`);
     } else {
       console.log(`${now.toLocaleTimeString()}  Drawer check: the last open day was cashed out.`);

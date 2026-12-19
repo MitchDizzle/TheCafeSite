@@ -4,7 +4,7 @@
 //   - Manage -> Reservations on the front page (a phone call, a walk-in
 //     booking, the paper book copied over): saved here straight away;
 //   - the website's /reserve form, through the cafe's Google Apps Script
-//     (google-script/Code.gs). The PC asks it for new requests every
+//     (google-script/Code.gs, through lib/google-script.js). The PC asks it for new requests every
 //     SYNC_MINUTES while the cafe is busy, QUIET_MINUTES otherwise ("pull",
 //     then "ack" once they're saved here), so the PC
 //     only ever calls out and stays closed to the internet. A request waits
@@ -31,8 +31,8 @@
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
-const { DIR, DATA, MOCK, DEV, cfg } = require("./config");
-const { localDate } = require("./util");
+const { DATA, MOCK, DEV, cfg } = require("../../lib/config");
+const { localDate } = require("../../lib/util");
 
 const FILE = path.join(DATA, MOCK ? "reservations-mock.json" : "reservations.json");
 const SYNC_MINUTES = 2; // BUSY_HOURS, on this PC's clock
@@ -42,19 +42,7 @@ const UPCOMING_DAYS = 14;
 const KEEP_DAYS = 400; // older days are dropped from the file (the sheet keeps them)
 const STATUSES = new Set(["request", "booked", "seated", "declined", "canceled", "removed"]);
 
-// The website's settings (src/_data/site.json, reservations): the script's
-// address and how long a table is held. config.json can override the address.
-function siteSettings() {
-  try {
-    const s = JSON.parse(fs.readFileSync(path.join(DIR, "..", "src", "_data", "site.json"), "utf8"));
-    return { ...(s.reservations || {}), phone: s.phone || "" };
-  } catch {
-    return {};
-  }
-}
-const scriptUrl = () => cfg.reservationsUrl || siteSettings().formUrl || "";
-const holdMinutes = () => Number(siteSettings().holdMinutes) || 20;
-const google = () => !MOCK && !!cfg.reservationsKey && !!scriptUrl();
+const { siteSettings, holdMinutes, scriptUrl, google, callScript } = require("../../lib/google-script");
 
 // For /check and Manage: the last call to Google, good or not.
 const syncStatus = { at: null, error: null };
@@ -102,46 +90,6 @@ function clean(input) {
 }
 
 // ---------------------------------------------------------------- Google
-
-// One call to the script. Google runs it on the POST and answers with a
-// redirect to a second address that hands over the reply; that second step
-// loses the reply about one time in three (2026-10-19), after the script
-// has run. So the redirect is followed here by hand, and a lost reply is
-// tried again: up to TRIES times, a few seconds apart. That's safe because
-// pull and ack can be repeated, and a save carries its `op`, which the
-// script answers from memory the second time instead of doing (and
-// emailing) it again.
-const TRIES = 3;
-async function callScript(body) {
-  let last;
-  for (let i = 0; i < TRIES; i++) {
-    if (i) await new Promise((r) => setTimeout(r, 2000 * i));
-    try {
-      const post = await fetch(scriptUrl(), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ key: cfg.reservationsKey, ...body }),
-        redirect: "manual",
-        signal: AbortSignal.timeout(20000),
-      });
-      let res = post;
-      if (post.status >= 300 && post.status < 400 && post.headers.get("location")) {
-        res = await fetch(post.headers.get("location"), { redirect: "manual", signal: AbortSignal.timeout(15000) });
-      }
-      if (res.status === 401 || res.status === 403) throw Object.assign(new Error("Google wants a sign-in: deploy the script to Anyone, executed as Me"), { final: true });
-      const text = await res.text().catch(() => "");
-      let json = null;
-      try { json = JSON.parse(text); } catch {}
-      if (!json) throw new Error(`Google's answer got lost on the way (${res.status}${res.status === 200 ? `: ${text.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 120)}` : ""})`);
-      if (!json.ok) throw Object.assign(new Error(json.message || "Google refused it"), { final: true });
-      return json;
-    } catch (err) {
-      last = err;
-      if (err.final) break;
-    }
-  }
-  throw last;
-}
 
 function syncFailed(err) {
   if (syncStatus.error !== err.message) console.error(`Reservations: Google: ${err.message}`);
@@ -417,4 +365,4 @@ function mockList() {
 
 load();
 
-module.exports = { callScript, google, fromSheet, book, load, startReservations, syncNow, saveReservation, actOn, markSeated, screenView, manageView, reservationsLine, phase, clean };
+module.exports = { fromSheet, book, load, startReservations, syncNow, saveReservation, actOn, markSeated, screenView, manageView, reservationsLine, phase, clean };

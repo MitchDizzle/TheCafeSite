@@ -397,20 +397,6 @@
     cursor: pointer;
   }
   .send-kitchen:hover { background: #fff; }
-  /* Reservations: today's tables, under the bar. One coming up (within
-     reservationAheadMinutes) gets its own row with Seated; amber from 15
-     minutes before its time to the end of the hold, as amber means time. */
-  .resv { display: grid; gap: 0.45rem; padding: 0.6rem 1.2rem; background: #E3EEF1; border-bottom: 1px solid var(--line); }
-  .resv[hidden] { display: none; }
-  .resv-item { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.9rem; padding: 0.5rem 0.8rem; background: var(--paper); border: 2px solid var(--teal); border-radius: 0.5rem; }
-  .resv-item.now { border-color: var(--amber); background: #FFF7E6; }
-  .resv-item .who { font-size: 1.15rem; font-weight: 800; }
-  .resv-item .notes { color: var(--muted); }
-  .resv-item .when { margin-left: auto; font-weight: 800; color: var(--teal-dark); white-space: nowrap; }
-  .resv-item.now .when { color: #8A5A0B; }
-  .resv-item button { font: inherit; font-weight: 800; padding: 0.35rem 0.9rem; border: 2px solid var(--action); border-radius: 0.4rem; background: var(--action); color: #fff; cursor: pointer; }
-  .resv-line { margin: 0; color: var(--teal-dark); font-size: 0.95rem; }
-  .resv-line button { font: inherit; font-weight: 800; padding: 0.2rem 0.6rem; border: 2px solid var(--red); border-radius: 0.4rem; background: var(--paper); color: var(--red-dark); cursor: pointer; }
   /* An amber line at the top: an update waiting, and the modules' own
      (Tax exempt's sales still without an exemption number). */
   .taxfree { padding: 0.5rem 1.2rem; background: #FFF7E6; border-bottom: 1px solid var(--line); }
@@ -452,9 +438,9 @@
     <div class="xk-lights" data-xmas-lights></div>
   </div>
   <div class="alert" id="alert" hidden></div>
-  <section class="resv" id="resv" aria-label="Reservations today" hidden></section>
-  <section class="taxfree upd-wait" id="update-wait" aria-label="Update waiting" hidden></section>
-  <div id="module-bands"></div>
+  <div id="module-bands">
+    <section class="taxfree upd-wait" id="update-wait" aria-label="Update waiting" data-order="20" hidden></section>
+  </div>
   <section class="counts-line" id="counts-line" aria-label="Counts" hidden></section>
   <main>
     <h2>Ready <span class="h-note" id="auto-note"></span></h2>
@@ -871,7 +857,6 @@
       ? `· clears itself after ${data.autoHandoffMinutes} min` : "";
     if (!undoMenu.hidden) renderUndoMenu();
     renderStats(data.stats);
-    renderResv(data.reservations);
     renderModules(data.modules);
     renderUpdateWait(data.updateQueued);
     renderCounts(data.counts);
@@ -1062,44 +1047,6 @@
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") openUndoMenu(false);
-  });
-
-  // ---- Reservations: today's tables at the top. The ones coming up get a
-  // row each with Seated (no PIN, like Handed off); the rest of today is one
-  // line, and the website's requests waiting for an answer another.
-  const resvEl = document.getElementById("resv");
-  let resvHtml = "";
-  let lastResv = null; // for the Reservations tile's count in Manage
-  const clockWords = (t) => { const [h, m] = t.split(":").map(Number); return `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""}${h < 12 ? "am" : "pm"}`; };
-  function renderResv(rv) {
-    lastResv = rv || null;
-    if (!rv) { resvEl.hidden = true; return; }
-    const now = Date.now();
-    const close = rv.today.filter((r) => ["soon", "now", "held"].includes(r.phase));
-    const later = rv.today.filter((r) => r.phase === "later");
-    const when = (r) => {
-      const m = Math.round((Date.parse(r.at) - now) / 6e4);
-      if (r.phase === "held") return `held till ${fmtTime(r.heldUntil)}`;
-      return m > 0 ? `in ${m} min` : "due now";
-    };
-    const html = [
-      ...close.map((r) => `<div class="resv-item${r.phase === "soon" ? "" : " now"}" data-resv="${esc(r.id)}">
-        <span class="who">Table for ${r.party} · ${esc(r.name)} · ${clockWords(r.time)}</span>
-        ${r.notes ? `<span class="notes">${esc(r.notes)}</span>` : ""}
-        <span class="when">${when(r)}</span>
-        <button type="button" data-seated>Seated</button></div>`),
-      later.length ? `<p class="resv-line">${close.length ? "Later today" : "Tables today"}: ${later.map((r) => `${clockWords(r.time)} ${esc(r.name)} (${r.party})`).join(" · ")}</p>` : "",
-      rv.requests ? `<p class="resv-line"><button type="button" data-resv-requests>${rv.requests} table request${rv.requests === 1 ? "" : "s"} from the website to answer</button></p>` : "",
-    ].join("");
-    resvEl.hidden = !html;
-    if (html !== resvHtml) resvEl.innerHTML = resvHtml = html;
-  }
-  resvEl.addEventListener("click", (e) => {
-    if (e.target.closest("[data-resv-requests]")) return openManage("reservations");
-    const id = e.target.closest("[data-seated]") && e.target.closest("[data-resv]").dataset.resv;
-    if (!id) return;
-    e.target.closest("[data-resv]").remove();
-    send("/api/reservation-seated", { id });
   });
 
   // ---- The modules' lines at the top (lib/modules.js; front.js in each
@@ -1294,6 +1241,7 @@
   const listWords = (a) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
   window.Front = {
     esc, fmtTime, postJson, screen, busy, result, dialog, listWords, api, photoThumbs,
+    send, // a press that waits and retries when the PC can't be reached (Seated)
     get pin() { return pinValue; },
     rerender() { lastJson = ""; }, // the next poll redraws the orders
     tools: {},
@@ -1306,7 +1254,17 @@
     bands: [],
     icons: {},
     tile(t) { this.tiles.push(t); if (t.icon) this.icons[t.act] = t.icon; },
-    band(b) { this.bands.push(b); },
+    // order: where among the core's tiles (Specials 10, Desserts 30,
+    // Counts 40, Photo post 50, Signs 60, Cash tips 70) and the lines at
+    // the top (an update waiting 20). el: the line's element, put in place.
+    band(b) {
+      this.bands.push(b);
+      if (!b.el) return;
+      const box = document.getElementById("module-bands");
+      b.el.dataset.order = b.order || 100;
+      const after = [...box.children].find((c) => Number(c.dataset.order || 100) > Number(b.el.dataset.order));
+      box.insertBefore(b.el, after || null);
+    },
   };
 
   scrim.addEventListener("click", (e) => {
@@ -1379,7 +1337,6 @@
   };
   const ICONS = {
     plan: '<path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/>',
-    reservations: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     desserts: '<path d="M5 11h14l-1.5 9h-11z"/><path d="M7 11a5 5 0 0 1 10 0"/><path d="M12 6V4"/>',
     counts: '<path d="M4 7h16M4 12h16M4 17h10"/><path d="M18 15v6M15 18h6"/>',
     photo: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
@@ -1398,18 +1355,18 @@
     const section = (sec, title, inside, rows) => `<details class="m-sec" data-sec="${sec}"${open[sec] ? " open" : ""}>
       <summary>${icon(sec)}<span><b>${title}</b><small>${inside}</small></span></summary>
       <div class="m-sec-rows">${rows.join("")}</div></details>`;
-    const requests = (lastResv && lastResv.requests) || 0;
     screen({ title: "Manage", back: false,
       body: `<div class="m-menu">
         <div class="m-tiles">
-          ${tile("plan", "Specials", "Today and the days ahead")}
-          ${tile("reservations", "Reservations", requests ? `${requests} request${requests === 1 ? "" : "s"} to answer` : "Book a table, answer requests", requests)}
-          ${tile("desserts", "Desserts", "What's in, how many left")}
-          ${tile("counts", "Counts", "Biscuits & gravy and soup, every size from one count")}
-          ${tile("photo", "Photo post", "A dish's Facebook picture")}
-          ${tile("signs", "Signs", "Today's signs, the week's specials, the Facebook post")}
-          ${tile("cash-tips", "Cash tips", "The tip jar's count for the day")}
-          ${Front.tiles.map((t) => tile(t.act, t.title, t.sub ? t.sub() : "", t.badge ? t.badge() : 0)).join("")}
+          ${[
+            [10, tile("plan", "Specials", "Today and the days ahead")],
+            [30, tile("desserts", "Desserts", "What's in, how many left")],
+            [40, tile("counts", "Counts", "Biscuits & gravy and soup, every size from one count")],
+            [50, tile("photo", "Photo post", "A dish's Facebook picture")],
+            [60, tile("signs", "Signs", "Today's signs, the week's specials, the Facebook post")],
+            [70, tile("cash-tips", "Cash tips", "The tip jar's count for the day")],
+            ...Front.tiles.map((t) => [t.order || 100, tile(t.act, t.title, t.sub ? t.sub() : "", t.badge ? t.badge() : 0)]),
+          ].sort((a, b) => a[0] - b[0]).map((t) => t[1]).join("")}
         </div>
         ${section("numbers", "Numbers", "Today's report · Print a report · Reports · Paid invoice · Survey", [
           row("today", "Today's report", "Sales so far against last week, and what's selling"),
@@ -1522,7 +1479,6 @@
 })();
 </script>
 <script src="/front/specials.js"></script>
-<script src="/front/reservations.js"></script>
 <script src="/front/photo-post.js"></script>
 <script src="/front/reports.js"></script>
 <script src="/front/survey.js"></script>

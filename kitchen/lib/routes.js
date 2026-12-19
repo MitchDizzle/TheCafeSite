@@ -40,7 +40,6 @@ const { allPhotos, photoFile } = require("./specials/photos");
 const { backupNow } = require("./backup");
 const { offsiteStatus, pushOffsite } = require("./offsite");
 const { checkPage } = require("./check");
-const { syncNow, saveReservation, actOn, markSeated, manageView } = require("./reservations");
 const { power, checkUpdates, boardCheckedIn, cancelQueuedUpdate } = require("./system");
 
 const BOARD_FILE = path.join(DIR, "board.html");
@@ -97,7 +96,7 @@ function isLocal(req) {
 
 // What another device on the wifi (or the owner's phone over Tailscale) may
 // reach: the front page, the phone page (/today) and their own actions. With frontKey set, it must also carry ?key=<frontKey>.
-const NETWORK_PATHS = new Set(["/front", "/today", "/api/front", "/api/front-today", "/api/handoff", "/api/cancel-unpaid", "/api/send-to-kitchen", "/api/front-skip", "/api/front-skip-save", "/api/front-unlock", "/api/front-desserts", "/api/front-desserts-save", "/api/front-dessert-photo", "/api/front-dessert-new", "/api/handoff-undo", "/api/unhandoff", "/api/front-update", "/api/front-reset", "/api/front-plan", "/api/front-plan-save", "/api/front-report", "/api/front-survey", "/api/front-survey-import", "/api/front-survey-remove", "/api/front-survey-website", "/api/front-photo", "/api/front-photo-save", "/api/front-saved-photos", "/api/front-saved-photo", "/api/front-saved-photos-delete", "/api/front-saved-photos-clear", "/api/front-photo-file", "/api/front-backup", "/api/front-reservations", "/api/front-reservation-save", "/api/front-reservation-act", "/api/reservation-seated", "/api/front-pin", "/api/front-print-report", "/api/front-signs", "/api/front-signs-post", "/api/front-mail-report", "/api/front-mail-report-save", "/api/front-mail-report-send", "/api/front-cash-tips", "/api/front-cash-tips-save", "/api/front-counts", "/api/front-counts-save", "/api/front-invoice-list", "/api/front-invoice", "/api/front-invoice-save", "/api/front-invoice-pdf"]);
+const NETWORK_PATHS = new Set(["/front", "/today", "/api/front", "/api/front-today", "/api/handoff", "/api/cancel-unpaid", "/api/send-to-kitchen", "/api/front-skip", "/api/front-skip-save", "/api/front-unlock", "/api/front-desserts", "/api/front-desserts-save", "/api/front-dessert-photo", "/api/front-dessert-new", "/api/handoff-undo", "/api/unhandoff", "/api/front-update", "/api/front-reset", "/api/front-plan", "/api/front-plan-save", "/api/front-report", "/api/front-survey", "/api/front-survey-import", "/api/front-survey-remove", "/api/front-survey-website", "/api/front-photo", "/api/front-photo-save", "/api/front-saved-photos", "/api/front-saved-photo", "/api/front-saved-photos-delete", "/api/front-saved-photos-clear", "/api/front-photo-file", "/api/front-backup", "/api/front-pin", "/api/front-print-report", "/api/front-signs", "/api/front-signs-post", "/api/front-mail-report", "/api/front-mail-report-save", "/api/front-mail-report-send", "/api/front-cash-tips", "/api/front-cash-tips-save", "/api/front-counts", "/api/front-counts-save", "/api/front-invoice-list", "/api/front-invoice", "/api/front-invoice-save", "/api/front-invoice-pdf"]);
 // The front page's home-screen icon and app manifest: what a phone fetches to
 // put /front on its home screen. Nothing in them is private, and a phone
 // fetches the icons without the page's ?key=, so they never need it.
@@ -127,7 +126,6 @@ const STATIC = {
   "/front/counts.js": "front/counts.js",
   "/front/leave-off.js": "front/leave-off.js",
   "/front/saved-photos.js": "front/saved-photos.js",
-  "/front/reservations.js": "front/reservations.js",
   "/front/print-report.js": "front/print-report.js",
   "/front/signs.js": "front/signs.js",
   "/front/cash-tips.js": "front/cash-tips.js",
@@ -184,7 +182,7 @@ async function handle(req, res) {
   }
   // The owner's phone page: the day's numbers on top, then the open orders.
   if (req.method === "GET" && url.pathname === "/today") {
-    return send(res, 200, fs.readFileSync(TODAY_FILE, "utf8"), "text/html; charset=utf-8");
+    return send(res, 200, modules.frontPage(fs.readFileSync(TODAY_FILE, "utf8"), "today"), "text/html; charset=utf-8");
   }
   // Added to a phone's home screen, /front (or /today) opens like an app:
   // its own icon, full screen, no address bar. start_url carries the key
@@ -226,7 +224,8 @@ async function handle(req, res) {
       const refused = pinRefusal(body.pin);
       if (refused) return send(res, 200, { ok: false, message: refused });
     }
-    return send(res, 200, await modRoute.handle(body, url));
+    const answer = await modRoute.handle(body, url);
+    return modules.isReply(answer) ? send(res, answer.status, answer.body) : send(res, 200, answer);
   }
   if (req.method === "GET" && APP_FILES[url.pathname]) {
     res.writeHead(200, { "Content-Type": url.pathname.endsWith(".svg") ? "image/svg+xml" : "image/png", "Cache-Control": "max-age=86400" });
@@ -399,38 +398,6 @@ async function handle(req, res) {
         ? "Square won't take that change from here. If it's marked sold out on the iPad, take the mark off there and save again."
         : `Square didn't take it: ${err.message}` });
     }
-  }
-  // Reservations, behind the PIN: the book (Google's new requests fetched
-  // first), a new or changed reservation, and Accept / Decline / Cancel /
-  // Seated and the rest. A change that emails the customer waits for Google
-  // so the front can say whether it went.
-  if (req.method === "POST" && /^\/api\/front-reservation(s|-save|-act)$/.test(url.pathname)) {
-    const body = await readBody(req);
-    const refused = pinRefusal(body.pin);
-    if (refused) return send(res, 200, { ok: false, message: refused });
-    try {
-      // Google gets a few seconds to hand over new requests; a slow one
-      // carries on behind the screen (it's checked every 2 minutes anyway).
-      if (url.pathname === "/api/front-reservations") {
-        const done = await Promise.race([syncNow().then(() => true), new Promise((r) => setTimeout(() => r(false), 8000))]);
-        return send(res, 200, { ok: true, ...manageView(), stillChecking: !done });
-      }
-      const done = url.pathname === "/api/front-reservation-save"
-        ? await saveReservation(body.reservation || {}, !!body.email)
-        : { message: await actOn(String(body.id || ""), String(body.act || ""), !!body.email) };
-      return send(res, 200, { ok: true, ...done, ...manageView() });
-    } catch (err) {
-      console.error(`Reservations: ${err.message}`);
-      return send(res, 200, { ok: false, message: err.plain ? err.message : `Didn't work: ${err.message}` });
-    }
-  }
-  // Seated, from the band at the top of the front page: no PIN, like
-  // Handed off. Anything else about a reservation is in Manage.
-  if (req.method === "POST" && url.pathname === "/api/reservation-seated") {
-    const { id } = await readBody(req);
-    if (typeof id !== "string" || !id) return send(res, 400, { error: "id required" });
-    markSeated(id);
-    return send(res, 200, frontSnapshot());
   }
   // Manage's first screen: is the PIN right? (Every action checks it again;
   // this only lets the front say "Wrong PIN" before showing the menu.)

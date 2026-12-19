@@ -1,0 +1,8 @@
+/* Today's report (today.js): today's tables and the next two weeks', one line each. */
+.resv { display: grid; gap: 0.1rem; }
+.resv .day { margin: 0.5rem 0 0.1rem; font-weight: 800; font-size: 0.9rem; color: var(--teal-dark); }
+.resv .day:first-child { margin-top: 0; }
+.resv .r { display: grid; grid-template-columns: 4.2rem 1fr; gap: 0.5rem; padding: 0.2rem 0; }
+.resv .r .t { font-weight: 800; font-variant-numeric: tabular-nums; }
+.resv .r.seated { color: var(--muted); }
+.resv .r small { display: block; color: var(--muted); }

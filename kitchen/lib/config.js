@@ -169,7 +169,7 @@ const DEFAULTS = {
   // (lib/offsite.js), as "git@github.com:<owner>/<repo>.git" or its web
   // address. "" = not pushed anywhere.
   backupRepo: "",
-  // Reservations (lib/reservations.js): the key setup() in
+  // Reservations (modules/reservations, lib/google-script.js): the key setup() in
   // google-script/Code.gs prints, which lets this PC read the website's
   // table requests and save the book to the cafe's Google Sheet. "" = the
   // book stays on this PC and nothing is emailed. The script's address comes

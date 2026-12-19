@@ -1,7 +1,8 @@
-// The module registry (lib/modules.js), with Tax exempt as the module:
-// found, its actions answered behind the PIN and open to the front page,
-// its file in the backup, its page parts put in /front, its line in
-// /api/front. Run: npm test
+// The module registry (lib/modules.js), with Reservations and Tax exempt:
+// found, their actions answered behind the PIN (Seated without) and open to
+// the front page, their files in the backups (Tax exempt's never GitHub),
+// their page parts put in /front and /today, their parts of /api/front, the
+// report and /check. Run: npm test
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const http = require("http");
@@ -35,6 +36,22 @@ test("modules: tax-exempt is found, with its actions, backup file and page parts
   assert.ok(Array.isArray(modules.snapshots()["tax-exempt"]));
 });
 
+test("modules: reservations' parts: backups, the report, /check, the screens", () => {
+  assert.deepEqual(modules.names(), ["reservations", "tax-exempt"]);
+  assert.ok(modules.backupFiles().includes("reservations.json"));
+  assert.ok(modules.offsiteFiles().includes("reservations.json"), "the book goes to the private GitHub backup, as before");
+  const part = modules.reportParts(["2000-01-01"]).reservations;
+  assert.deepEqual(part, { tables: 0, people: 0 });
+  assert.ok(modules.checkLines().some((l) => l.startsWith("Reservations: ")));
+  const view = modules.snapshots().reservations;
+  assert.ok(Array.isArray(view.today) && Array.isArray(view.upcoming));
+  assert.ok(!JSON.stringify(view).includes("555-01"), "no phone numbers on the screens");
+  const page = modules.frontPage("<!-- module styles --><!-- module scripts -->", "today");
+  assert.match(page, /\/modules\/reservations\/today.css/);
+  assert.match(page, /\/modules\/reservations\/today.js/);
+  assert.doesNotMatch(page, /tax-exempt/, "Tax exempt has no Today card");
+});
+
 test("modules: config.json's modules list switches them off", () => {
   const was = board.cfg.modules;
   board.cfg.modules = [];
@@ -66,6 +83,16 @@ test("modules: the core answers a module's actions behind the PIN, and serves it
     assert.ok(!r.text.includes("<!-- module scripts -->"));
     r = await call(server, "GET", "/api/front");
     assert.ok(Array.isArray(JSON.parse(r.text).modules["tax-exempt"]));
+    // Seated: no PIN, and an id it needs.
+    r = await call(server, "POST", "/api/reservation-seated", {});
+    assert.equal(r.status, 400);
+    r = await call(server, "POST", "/api/reservation-seated", { id: "no-such-table" });
+    assert.equal(r.status, 200);
+    assert.ok(JSON.parse(r.text).modules.reservations, "answers with the front page's data");
+    r = await call(server, "GET", "/today");
+    assert.match(r.text, /\/modules\/reservations\/today.js/);
+    r = await call(server, "GET", "/modules/reservations/today.js");
+    assert.match(r.text, /Today\.card\(/);
   } finally {
     board.cfg.updatePin = pinWas;
     server.close();

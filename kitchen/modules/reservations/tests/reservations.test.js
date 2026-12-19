@@ -1,12 +1,12 @@
-// Reservations (lib/reservations.js): what a reservation may say, when a
+// Reservations (reservations.js): what a reservation may say, when a
 // table shows on the screens, and that the screens never get a customer's
 // phone number or email. In test mode, so nothing reaches Google.
-// Run: node --test kitchen/tests/
+// Run: npm test
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-require("./board.js");
-const rv = require("../lib/reservations");
-const { localDate } = require("../lib/util");
+require("../../../tests/board.js");
+const rv = require("../reservations");
+const { localDate } = require("../../../lib/util");
 
 const pad = (n) => String(n).padStart(2, "0");
 // A table `min` minutes from now, as the book keeps it.

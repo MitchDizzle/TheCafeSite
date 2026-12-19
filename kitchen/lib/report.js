@@ -13,7 +13,7 @@
 // every day (Mitch 2026-11-10), with a short summary as the email itself
 // (emailHtml below).
 const stats = require("./stats");
-const reservations = require("./reservations");
+const modules = require("./modules");
 const lead = require("./lead");
 const cashTips = require("./cash-tips");
 const cookies = require("./cookies");
@@ -76,12 +76,6 @@ function row(label, date, list, dates) {
     counter: ch[0].orders, online: ch[1].orders, doordash: ch[2].orders, avgMinutes: s.avgMinutes };
 }
 
-function tablesOn(dates) {
-  const set = new Set(dates);
-  const list = reservations.book.list.filter((r) => set.has(r.date) && (r.status === "booked" || r.status === "seated"));
-  return { tables: list.length, people: list.reduce((a, r) => a + (Number(r.party) || 0), 0) };
-}
-
 // The sales tax Square added to DoorDash orders: what's left of the order
 // after the net and the tip. DoorDash collects and pays that tax itself
 // (Kansas's marketplace law; its payout export says "tax remitted by
@@ -135,7 +129,7 @@ function buildReport(from, to, all = days()) {
     kitchen: { avgMinutes: s.avgMinutes, longestMinutes: s.longestMinutes, done: s.kitchenDone, bySize: s.bySize.filter((b) => b.orders), slowest: s.slowest },
     toGo: s.toGo, forHere: s.forHere,
     specials: stats.specialsSold(dates.map((date) => ({ date, orders: all[date].orders }))),
-    items: s.items, reservations: tablesOn(dates),
+    items: s.items, reservations: modules.reportParts(dates).reservations || { tables: 0, people: 0 }, // modules/reservations
     // Cookies baked (the counts set in Desserts), sold and left over.
     cookies: cookies.forReport(dates, all),
   };

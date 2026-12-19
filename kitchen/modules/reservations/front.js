@@ -1,9 +1,59 @@
 // Manage -> Reservations: the book of tables, the website's requests to
 // accept or decline, and a new one taken by phone. Loaded by front.html
 // after its own script, which shares its helpers as window.Front (see
-// "Manage" there). The kitchen program's side is lib/reservations.js.
+// "Manage" there). The kitchen program's side is reservations.js beside it.
+// Also today's tables at the top of the page and the Manage tile.
 (() => {
-  const { esc, postJson, screen, busy, result } = Front;
+  const { esc, fmtTime, postJson, screen, busy, result } = Front;
+
+  // ---- Today's tables at the top. The ones coming up get a row each with
+  // Seated (no PIN, like Handed off); the rest of today is one line, and the
+  // website's requests waiting for an answer another. part: module.js
+  // snapshot (screenView: no phone numbers or emails).
+  const resvEl = document.createElement("section");
+  resvEl.className = "resv";
+  resvEl.id = "resv";
+  resvEl.setAttribute("aria-label", "Reservations today");
+  resvEl.hidden = true;
+  let resvHtml = "";
+  let lastResv = null; // for the Reservations tile's count in Manage
+  const clockWords = (t) => { const [h, m] = t.split(":").map(Number); return `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""}${h < 12 ? "am" : "pm"}`; };
+  function renderResv(rv) {
+    lastResv = rv || null;
+    if (!rv) { resvEl.hidden = true; return; }
+    const now = Date.now();
+    const close = rv.today.filter((r) => ["soon", "now", "held"].includes(r.phase));
+    const later = rv.today.filter((r) => r.phase === "later");
+    const when = (r) => {
+      const m = Math.round((Date.parse(r.at) - now) / 6e4);
+      if (r.phase === "held") return `held till ${fmtTime(r.heldUntil)}`;
+      return m > 0 ? `in ${m} min` : "due now";
+    };
+    const html = [
+      ...close.map((r) => `<div class="resv-item${r.phase === "soon" ? "" : " now"}" data-resv="${esc(r.id)}">
+        <span class="who">Table for ${r.party} · ${esc(r.name)} · ${clockWords(r.time)}</span>
+        ${r.notes ? `<span class="notes">${esc(r.notes)}</span>` : ""}
+        <span class="when">${when(r)}</span>
+        <button type="button" data-seated>Seated</button></div>`),
+      later.length ? `<p class="resv-line">${close.length ? "Later today" : "Tables today"}: ${later.map((r) => `${clockWords(r.time)} ${esc(r.name)} (${r.party})`).join(" · ")}</p>` : "",
+      rv.requests ? `<p class="resv-line"><button type="button" data-resv-requests>${rv.requests} table request${rv.requests === 1 ? "" : "s"} from the website to answer</button></p>` : "",
+    ].join("");
+    resvEl.hidden = !html;
+    if (html !== resvHtml) resvEl.innerHTML = resvHtml = html;
+  }
+  resvEl.addEventListener("click", (e) => {
+    if (e.target.closest("[data-resv-requests]")) return Front.openManage("reservations");
+    const id = e.target.closest("[data-seated]") && e.target.closest("[data-resv]").dataset.resv;
+    if (!id) return;
+    e.target.closest("[data-resv]").remove();
+    Front.send("/api/reservation-seated", { id });
+  });
+  Front.band({ name: "reservations", order: 10, el: resvEl, render: renderResv });
+
+  Front.tile({ act: "reservations", title: "Reservations", order: 20,
+    icon: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    sub: () => { const n = (lastResv && lastResv.requests) || 0; return n ? `${n} request${n === 1 ? "" : "s"} to answer` : "Book a table, answer requests"; },
+    badge: () => (lastResv && lastResv.requests) || 0 });
   const TITLE = "Reservations";
   let view = null; // the last answer from the PC: the list and its settings
 
