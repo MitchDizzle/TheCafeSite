@@ -12,7 +12,6 @@ const { poll, repoll, watched, snapshot, frontSnapshot, lastCleared, lastHandedO
 const { recordHistoryNow, historyReport, todayView } = require("./stats");
 const modules = require("./modules");
 const cashTips = require("./cash-tips");
-const { dessertItems, saveDesserts, saveDessertPhoto, newDessert } = require("./desserts");
 const { RETRY_MINUTES, pullSite, planView, savePlanDays } = require("./specials/plan");
 const { applyToday, recheckToday } = require("./specials/today");
 const { plan } = require("./specials/plan");
@@ -34,7 +33,7 @@ function spellingOf(dates) {
   }
   return lines.join("; ");
 }
-const { photoSetup, savePhotoPost, savedPhotos, savedPhotoFile, deleteSavedPhotos, clearBackedUpPhotos } = require("./photo-post");
+const { savedPhotos, savedPhotoFile, deleteSavedPhotos, clearBackedUpPhotos } = require("./kept-photos");
 const { allPhotos, photoFile } = require("./specials/photos");
 const { backupNow } = require("./backup");
 const { offsiteStatus, pushOffsite } = require("./offsite");
@@ -95,7 +94,7 @@ function isLocal(req) {
 
 // What another device on the wifi (or the owner's phone over Tailscale) may
 // reach: the front page, the phone page (/today) and their own actions. With frontKey set, it must also carry ?key=<frontKey>.
-const NETWORK_PATHS = new Set(["/front", "/today", "/api/front", "/api/front-today", "/api/handoff", "/api/cancel-unpaid", "/api/send-to-kitchen", "/api/front-skip", "/api/front-skip-save", "/api/front-unlock", "/api/front-desserts", "/api/front-desserts-save", "/api/front-dessert-photo", "/api/front-dessert-new", "/api/handoff-undo", "/api/unhandoff", "/api/front-update", "/api/front-reset", "/api/front-plan", "/api/front-plan-save", "/api/front-report", "/api/front-photo", "/api/front-photo-save", "/api/front-saved-photos", "/api/front-saved-photo", "/api/front-saved-photos-delete", "/api/front-saved-photos-clear", "/api/front-photo-file", "/api/front-backup", "/api/front-pin", "/api/front-print-report", "/api/front-signs", "/api/front-signs-post", "/api/front-mail-report", "/api/front-mail-report-save", "/api/front-mail-report-send", "/api/front-cash-tips", "/api/front-cash-tips-save"]);
+const NETWORK_PATHS = new Set(["/front", "/today", "/api/front", "/api/front-today", "/api/handoff", "/api/cancel-unpaid", "/api/send-to-kitchen", "/api/front-skip", "/api/front-skip-save", "/api/front-unlock", "/api/handoff-undo", "/api/unhandoff", "/api/front-update", "/api/front-reset", "/api/front-plan", "/api/front-plan-save", "/api/front-report", "/api/front-saved-photos", "/api/front-saved-photo", "/api/front-saved-photos-delete", "/api/front-saved-photos-clear", "/api/front-photo-file", "/api/front-backup", "/api/front-pin", "/api/front-print-report", "/api/front-signs", "/api/front-signs-post", "/api/front-mail-report", "/api/front-mail-report-save", "/api/front-mail-report-send", "/api/front-cash-tips", "/api/front-cash-tips-save"]);
 // The front page's home-screen icon and app manifest: what a phone fetches to
 // put /front on its home screen. Nothing in them is private, and a phone
 // fetches the icons without the page's ?key=, so they never need it.
@@ -118,9 +117,7 @@ const STATIC = {
   "/front/manage.css": "front/manage.css",
   "/front/dark.css": "front/dark.css",
   "/front/specials.js": "front/specials.js",
-  "/front/photo-post.js": "front/photo-post.js",
   "/front/reports.js": "front/reports.js",
-  "/front/desserts.js": "front/desserts.js",
   "/front/leave-off.js": "front/leave-off.js",
   "/front/saved-photos.js": "front/saved-photos.js",
   "/front/print-report.js": "front/print-report.js",
@@ -336,46 +333,6 @@ async function handle(req, res) {
       : null;
     return send(res, 200, { ok: true, message, warn: !!squareError, ...frontSnapshot() });
   }
-  // Desserts, behind the PIN: read (photos, kinds and counts, options), save
-  // kinds and options, replace a photo, and make a new dessert.
-  if (req.method === "POST" && /^\/api\/front-dessert(s|s-save|-photo|-new)$/.test(url.pathname)) {
-    const body = await readBody(req);
-    const refused = pinRefusal(body.pin);
-    if (refused) return send(res, 200, { ok: false, message: refused });
-    try {
-      if (url.pathname === "/api/front-desserts") return send(res, 200, { ok: true, items: require("./signs").withSignSettings(await dessertItems()) });
-      if (url.pathname === "/api/front-dessert-photo") {
-        await loadCatalog();
-        await saveDessertPhoto(body.itemId, body.photo);
-        return send(res, 200, { ok: true, message: "Photo saved. Online ordering shows it within a few minutes." });
-      }
-      if (url.pathname === "/api/front-dessert-new") {
-        const name = await newDessert(body);
-        return send(res, 200, { ok: true, message: `${name} is in Square, under Desserts. Online ordering shows it within a minute or so.` });
-      }
-      await loadCatalog();
-      const saved = await saveDesserts({ kinds: body.kinds, lists: body.lists, pos: body.pos });
-      // The sign names and treats are the signs', kept here, not Square's.
-      const signed = require("./signs").saveSignSettings({ names: body.signNames, treats: body.treats });
-      const said = [
-        saved.length ? `Saved in Square: ${saved.join(", ")}. Online ordering updates within a minute or so.` : "",
-        signed.length ? `For the signs: ${signed.join(", ")}.` : "",
-      ].filter(Boolean);
-      return send(res, 200, { ok: true, message: said.length ? said.join(" ") : "Nothing changed." });
-    } catch (err) {
-      console.error(`Desserts: ${err.message}`);
-      if (err.plain) return send(res, 200, { ok: false, message: err.message });
-      const conflict = /409|VERSION_MISMATCH|version/i.test(err.message);
-      // A kind marked sold out on the iPad: Square won't let another program
-      // touch that item until the iPad takes the mark off.
-      const soldOut = /may not be changed in place/i.test(err.message);
-      return send(res, 200, { ok: false, message: conflict
-        ? "Someone changed that in Square a moment ago. Open Desserts again."
-        : soldOut
-          ? "Square won't take that change to this dessert from here. If it's marked sold out on the iPad, take the mark off there and save again."
-          : `Square didn't take it: ${err.message}` });
-    }
-  }
   // Manage's first screen: is the PIN right? (Every action checks it again;
   // this only lets the front say "Wrong PIN" before showing the menu.)
   if (req.method === "POST" && url.pathname === "/api/front-unlock") {
@@ -448,21 +405,6 @@ async function handle(req, res) {
     } catch (err) {
       console.error(`Specials: ${err.message}`);
       return send(res, 200, { ok: false, message: err.plain ? err.message : `Didn't work: ${err.message}` });
-    }
-  }
-  // Photo post, behind the PIN: what the screen starts from, and keeping
-  // the photo and the finished post on this PC.
-  if (req.method === "POST" && (url.pathname === "/api/front-photo" || url.pathname === "/api/front-photo-save")) {
-    const body = await readBody(req);
-    const refused = pinRefusal(body.pin);
-    if (refused) return send(res, 200, { ok: false, message: refused });
-    try {
-      if (url.pathname === "/api/front-photo") return send(res, 200, { ok: true, ...(await photoSetup()) });
-      const name = savePhotoPost(body);
-      return send(res, 200, { ok: true, message: `Kept on the kitchen PC for the website (data\\photos\\${name}).` });
-    } catch (err) {
-      console.error(`Photo post: ${err.message}`);
-      return send(res, 200, { ok: false, message: err.plain ? err.message : `Couldn't keep it: ${err.message}` });
     }
   }
   // Saved photos, behind the PIN: the list, one picture (as a JPEG, for the

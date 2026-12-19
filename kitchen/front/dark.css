@@ -37,7 +37,6 @@
 [data-theme="dark"] .bar .filter-menu .f-apply,
 [data-theme="dark"] .d-tag.now,
 [data-theme="dark"] .d-chip,
-[data-theme="dark"] .pp--adjust .pp-adjust-btn,
 [data-theme="dark"] .items li.togo-split .dining { color: #0E2A33; }
 [data-theme="dark"] .dining.here { color: var(--teal-dark); }
 [data-theme="dark"] .handoff { color: #0B2416; }
@@ -72,12 +71,9 @@
 [data-theme="dark"] .m-foot,
 [data-theme="dark"] .m-sec .m-row,
 [data-theme="dark"] .r-hour-orders td { background: #182226; }
-[data-theme="dark"] .m-day.edited,
-[data-theme="dark"] .m-kind.new { background: #2A2416; }
+[data-theme="dark"] .m-day.edited { background: #2A2416; }
 [data-theme="dark"] .d-tag.site { background: #172C33; }
 [data-theme="dark"] .d-sides input[type="text"]:disabled,
-[data-theme="dark"] .m-photo img,
-[data-theme="dark"] .m-photo .m-nophoto,
 [data-theme="dark"] .sp-card img,
 [data-theme="dark"] .sp-card .m-nophoto { background: #26353C; }
 [data-theme="dark"] .r-stats button.stat.on,

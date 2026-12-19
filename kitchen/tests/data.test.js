@@ -7,7 +7,7 @@ const os = require("os");
 const path = require("path");
 require("./board.js");
 const { moveIntoData } = require("../lib/data");
-const { siteDetails } = require("../lib/photo-post");
+const { siteDetails } = require("../modules/photo-post/photo-post");
 
 test("data folder: the loose files move in, Square's photo paths follow", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kitchen-move-"));

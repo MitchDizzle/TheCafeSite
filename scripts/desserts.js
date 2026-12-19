@@ -1,5 +1,5 @@
 // Reads the desserts from Square, as the kitchen board's Manage -> Desserts
-// has them (kitchen/lib/desserts.js: config.json's dessertItems, then the
+// has them (kitchen/modules/desserts/desserts.js: config.json's dessertItems, then the
 // rest of the Desserts category), and writes src/_data/desserts.json for
 // the dessert signs. `npm run desserts`; `npm run build` runs it first.
 //
@@ -36,7 +36,7 @@ async function main() {
   }
   // A development copy: the kitchen lib then never acts like the kitchen PC.
   process.env.KITCHEN_DEV = "1";
-  const { dessertItems } = require("../kitchen/lib/desserts");
+  const { dessertItems } = require("../kitchen/modules/desserts/desserts");
   const items = (await dessertItems())
     .filter((i) => !i.missing && i.pos !== false) // off the POS: not being sold
     .map((i) => ({

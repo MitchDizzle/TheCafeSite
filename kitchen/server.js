@@ -53,12 +53,12 @@
  *   stats.js          today's numbers and the daily history (Reports)
  *   specials/         the plan, and the day's names, prices, sides,
  *                     descriptions and photos in Square
- *   desserts.js, photo-post.js   Manage -> Desserts and Photo post
- *   counts.js         Manage -> Counts
+ *   kept-photos.js    the photos kept for the website, Saved photos
  *   cookies.js        the cookie tally in the report, from Desserts' counts
  *   google-script.js  the cafe's Google script (google-script/Code.gs):
  *                     reservations' sync, the emailed report
- *   modules.js        the jobs in modules/ (Reservations, Tax exempt, the
+ *   modules.js        the jobs in modules/ (Reservations, Desserts, Counts,
+ *                     Photo post, Paid invoice, Survey, Tax exempt, the
  *                     drawer check)
  *   report.js         the printed report (Manage -> Print a report)
  *   report-mail.js    the same report emailed as a PDF, every day at 2:10pm

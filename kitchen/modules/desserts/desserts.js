@@ -26,12 +26,12 @@
 //     tab. A dessert off the POS is left off the fridge sign too.
 // Each save reads the item and list fresh and writes them back with
 // Square's version, like Specials.
-const { MOCK, cfg } = require("./config");
-const { API, SQUARE_VERSION } = require("./square");
-const { catalog, readyCatalog, readObject, writeObject, upsertObject, deleteObjects } = require("./catalog");
-const { readCounts, setCounts } = require("./inventory");
-const { mockImages } = require("./mock");
-const { noteCounts, lastLeft } = require("./cookies");
+const { MOCK, cfg } = require("../../lib/config");
+const { API, SQUARE_VERSION } = require("../../lib/square");
+const { catalog, readyCatalog, readObject, writeObject, upsertObject, deleteObjects } = require("../../lib/catalog");
+const { readCounts, setCounts } = require("../../lib/inventory");
+const { mockImages } = require("../../lib/mock");
+const { noteCounts, lastLeft } = require("../../lib/cookies");
 
 const plain = (msg) => Object.assign(new Error(msg), { plain: true });
 const cleanName = (raw) => String(raw || "").replace(/\s+/g, " ").trim().slice(0, 60);
@@ -89,7 +89,7 @@ async function dessertItems() {
     // The cookies' left over from the day before, beside each kind's count,
     // for the morning's count (Mitch 2026-12-18: they get set to 0 at the
     // end of the day so DoorDash can't sell them, lib/cookies.js).
-    const last = lastLeft(name, require("./stats").historyDays());
+    const last = lastLeft(name, require("../../lib/stats").historyDays());
     const kinds = variations.map((v) => ({
       id: v.id, name: v.item_variation_data.name, count: tracked(v) ? counts.get(v.id) : null,
       ...(last.left[String(v.item_variation_data.name || "").trim().toLowerCase()] ? { lastLeft: last.left[String(v.item_variation_data.name || "").trim().toLowerCase()] } : {}),

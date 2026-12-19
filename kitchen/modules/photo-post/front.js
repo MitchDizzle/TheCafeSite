@@ -17,7 +17,7 @@
   // words, the wordmark, the phone and the web address.
   // Phone, web address, menu and order links, hours: the website's
   // src/_data/site.json, sent by the kitchen PC when the screen opens
-  // (siteDetails in lib/photo-post.js).
+  // (siteDetails in photo-post.js beside it).
   let SITE = null;
   const INK = { cream: "#FAF7F2", teal: "#2C5E70", tealDark: "#1F4552", mint: "#8ED9D4", accent: "#C0392F", coral: "#EB5E64" };
   const SERIF = '"Playfair Display", Georgia, serif';
@@ -518,6 +518,8 @@
   }
 
   Front.tools.photo = openPhoto;
+  Front.tile({ act: "photo", title: "Photo post", order: 50, sub: () => "A dish's Facebook picture",
+    icon: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>' });
   Front.acts["pp-edit"] = () => { pp.keptPost = null; showPhotoEditor(); };
   Front.acts["pp-make"] = makePhotoPost;
 })();

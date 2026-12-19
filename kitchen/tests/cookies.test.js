@@ -59,7 +59,7 @@ test("the report: a day's lines, and a stretch by kind and weekday", () => {
 });
 
 test("Desserts' Save keeps the cookie counts as baked", async () => {
-  const { saveDesserts } = require("../lib/desserts");
+  const { saveDesserts } = require("../modules/desserts/desserts");
   await saveDesserts({ kinds: [{ item: "ITEM-Homemade Cookies", counts: [{ id: "VAR-HC-TC", count: "9" }] }] });
   const t = cookies.dayTally(localDate(), []);
   assert.deepEqual(t.map(pick), [{ kind: "Triple Chocolate Chip", baked: 9, sold: 0, left: 9 }]);
@@ -124,7 +124,7 @@ test("left over goes back in the case the next morning, Friday's on a Monday", (
 });
 
 test("Desserts shows each cookie kind's left over from the day before", async () => {
-  const { dessertItems } = require("../lib/desserts");
+  const { dessertItems } = require("../modules/desserts/desserts");
   const y = new Date(); y.setDate(y.getDate() - 1); y.setHours(5, 0, 0, 0);
   cookies.noteCounts("Homemade Cookies", [{ name: "Triple Chocolate Chip", count: 40 }], y);
   const it = (await dessertItems()).find((i) => i.name === "Homemade Cookies");

@@ -231,4 +231,6 @@
   }
 
   Front.tools.desserts = openDesserts;
+  Front.tile({ act: "desserts", title: "Desserts", order: 30, sub: () => "What's in, how many left",
+    icon: '<path d="M5 11h14l-1.5 9h-11z"/><path d="M7 11a5 5 0 0 1 10 0"/><path d="M12 6V4"/>' });
 })();

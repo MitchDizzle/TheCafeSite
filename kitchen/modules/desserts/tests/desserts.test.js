@@ -1,10 +1,10 @@
 // Manage -> Desserts against test mode's stand-in for Square: each kind is
 // a variation with a count left, and the cheesecake's sauce is its own list.
-// Run: node --test kitchen/tests/
+// Run: npm test
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-require("./board.js");
-const { dessertItems, saveDesserts } = require("../lib/desserts");
+require("../../../tests/board.js");
+const { dessertItems, saveDesserts } = require("../desserts");
 
 const item = async (name) => (await dessertItems()).find((i) => i.name === name);
 const kind = (it, name) => it.kinds.find((k) => k.name === name);
@@ -58,12 +58,12 @@ test("desserts: everything in the Desserts category is listed, one kind shown as
 });
 
 test("desserts: a new dessert at its own price, set up like the one on the most channels", async () => {
-  const { newDessert } = require("../lib/desserts");
+  const { newDessert } = require("../desserts");
   assert.equal(await newDessert({ name: "  Pecan  Pie ", price: "4.25", count: "3" }), "Pecan Pie");
   const pie = await item("Pecan Pie");
   assert.equal(pie.price, 4.25);
   assert.deepEqual(pie.kinds.map((k) => [k.name, k.count]), [["Regular", 3]]);
-  const { mockItems } = require("../lib/mock");
+  const { mockItems } = require("../../../lib/mock");
   const made = [...mockItems.values()].find((o) => o.item_data && o.item_data.name === "Pecan Pie");
   assert.deepEqual(made.item_data.channels, ["CH-POS", "CH-Online"]);
   assert.deepEqual(made.item_data.categories, [{ id: "CAT-Desserts" }, { id: "MENU-Lunch-Desserts", ordinal: 16777216 * 2 }, { id: "MENU-Breakfast-Desserts", ordinal: 16777216 * 2 }],
@@ -73,7 +73,7 @@ test("desserts: a new dessert at its own price, set up like the one on the most 
 });
 
 test("desserts: On the POS takes one off the POS's Desserts tabs and puts it back at the end", async () => {
-  const { readObject } = require("../lib/catalog");
+  const { readObject } = require("../../../lib/catalog");
   const tabs = ["MENU-Lunch-Desserts", "MENU-Breakfast-Desserts"];
   const inTabs = async (id) => ((await readObject(id)).item_data.categories || []).filter((c) => tabs.includes(c.id));
   assert.equal((await item("Cheesecake")).pos, true);
@@ -95,7 +95,7 @@ test("desserts: On the POS takes one off the POS's Desserts tabs and puts it bac
 });
 
 test("desserts: one off the POS is left off the fridge sign", () => {
-  const { fridgeRows } = require("../lib/signs");
+  const { fridgeRows } = require("../../../lib/signs");
   const rows = fridgeRows([
     { name: "Cream Puffs", price: 3, pos: false, kinds: [{ name: "Regular", count: 4 }], lists: [] },
     { name: "Dessert Bar", price: 1.5, pos: true, kinds: [{ name: "Magic Bar", count: null }], lists: [] },
@@ -104,14 +104,14 @@ test("desserts: one off the POS is left off the fridge sign", () => {
 });
 
 test("desserts: a dessert given a second kind gets the iPad asking which again", async () => {
-  const { newDessert } = require("../lib/desserts");
-  const { readObject } = require("../lib/catalog");
+  const { newDessert } = require("../desserts");
+  const { readObject } = require("../../../lib/catalog");
   await newDessert({ name: "Cobbler", price: "3.50" });
   let cob = await item("Cobbler");
   assert.equal((await readObject(cob.id)).item_data.skip_modifier_screen, true, "one kind: straight in");
   assert.equal(cob.noAsk, false);
   // A kind added in Square (as with Cookies and Pies): Square still skips the screen.
-  const { mockItems } = require("../lib/mock");
+  const { mockItems } = require("../../../lib/mock");
   const o = mockItems.get(cob.id);
   o.item_data.variations.push({ type: "ITEM_VARIATION", id: "VAR-Cob-Peach", item_variation_data: { item_id: cob.id, name: "Peach", ordinal: 1, pricing_type: "VARIABLE_PRICING" } });
   cob = await item("Cobbler");
@@ -131,7 +131,7 @@ test("desserts: a description for online ordering, written to Square and taken o
   let done = await saveDesserts({ kinds: [{ item: cake.id, description: "  New York style,\n baked here " }] });
   assert.match(done.join(), /Cheesecake \(description\)/);
   assert.equal((await item("Cheesecake")).description, "New York style, baked here");
-  const { readObject } = require("../lib/catalog");
+  const { readObject } = require("../../../lib/catalog");
   assert.equal((await readObject(cake.id)).item_data.description_html, "<p>New York style, baked here</p>");
   done = await saveDesserts({ kinds: [{ item: cake.id, description: "New York style, baked here" }] });
   assert.deepEqual(done, [], "the same words are nothing to save");

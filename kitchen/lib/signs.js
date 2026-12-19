@@ -35,7 +35,7 @@ const { isSaladKey } = require("./specials/salad");
 // Square's answers, kept until Refresh from Square (lib/square-cache.js).
 const { cached, readAt, takeStale } = require("./square-cache");
 const squareDaily = (fresh) => cached("daily", () => require("./specials/daily").dailyItems(), fresh);
-const squareDesserts = (fresh) => cached("desserts", () => require("./desserts").dessertItems(), fresh);
+const squareDesserts = (fresh) => cached("desserts", () => require("../modules/desserts/desserts").dessertItems(), fresh);
 const squareDrinks = (fresh) => cached("drinks", () => fridgeDrinks(), fresh);
 
 // A cookie that doesn't say so: "Snicker Doodle Cookie" (src/_lib/dessert-name.js).

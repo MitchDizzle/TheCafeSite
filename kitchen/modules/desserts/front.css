@@ -1,0 +1,76 @@
+/* Desserts (modules/desserts/front.js): photo on the left, options beside it. */
+.m-dessert { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; align-items: start; }
+.m-photo { display: grid; gap: 0.4rem; justify-items: center; }
+.m-photo img, .m-photo .m-nophoto { width: 7.5rem; height: 7.5rem; object-fit: cover; border-radius: 0.45rem; border: 1px solid var(--line); background: #F1ECE3; }
+.m-photo label { font-weight: 800; font-size: 0.92rem; color: var(--teal-dark); cursor: pointer; text-decoration: underline; }
+.m-photo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.m-photo-msg { font-size: 0.85rem; color: var(--muted); text-align: center; }
+.m-list-name { font-weight: 800; font-size: 0.92rem; color: var(--muted); margin: 0 0 0.3rem; }
+.m-opts { display: grid; gap: 0.15rem; }
+.m-opts .check { margin: 0; padding: 0.3rem 0; font-size: 1.05rem; }
+.m-opts .check input { width: 1.2rem; height: 1.2rem; }
+.m-opts .off span { color: var(--muted); text-decoration: line-through; }
+.m-add { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+.m-add input { flex: 1; min-width: 0; font: inherit; padding: 0.4rem 0.6rem; border: 2px solid var(--line); border-radius: 0.4rem; }
+.m-add button { font: inherit; font-weight: 800; padding: 0.4rem 0.8rem; border: 2px solid var(--action); border-radius: 0.4rem; background: transparent; color: var(--action-dark); cursor: pointer; }
+.m-dessert > * { min-width: 0; }
+.m-dessert h3 small { font-weight: 400; color: var(--muted); margin-left: 0.3rem; }
+.m-dessert .m-pos { margin: -0.3rem 0 0.6rem; font-weight: 700; }
+.m-dessert .m-price { display: flex; align-items: center; gap: 0.4rem; margin: -0.3rem 0 0.5rem; font-size: 0.95rem; color: var(--muted); }
+.m-dessert .m-price .m-money { font-size: 1rem; }
+.m-dessert .m-price input { width: 4.2rem; padding: 0.25rem 0.4rem; color: var(--text); }
+.m-dessert.off-pos .m-price, .m-dessert.off-pos .m-warn { display: none; }
+.m-dessert .m-pos input { width: 1.2rem; height: 1.2rem; }
+/* On the POS and A treat, side by side (Mitch 2026-12-15). */
+.m-dessert .m-ticks { display: flex; flex-wrap: wrap; gap: 0 1.4rem; margin: -0.3rem 0 0.6rem; }
+.m-dessert .m-ticks .m-pos { margin: 0; }
+.m-dessert .m-treat small { font-weight: 400; color: var(--muted); }
+.m-dessert.off-pos .m-treat { display: none; }
+/* Off the POS: dimmed and folded to its name, photo and tick. */
+.m-dessert.off-pos { opacity: 0.7; }
+.m-dessert.off-pos .m-kinds, .m-dessert.off-pos .m-list { display: none; }
+.m-dessert.off-pos { grid-template-columns: 4rem 1fr; }
+.m-dessert.off-pos .m-photo img, .m-dessert.off-pos .m-photo .m-nophoto { width: 4rem; height: 4rem; }
+.m-dessert.off-pos .m-photo label, .m-dessert.off-pos .m-photo-msg { display: none; }
+.m-off-head { margin: 1.2rem 0 0.6rem; font-size: 1.05rem; }
+.m-off-head small { font-weight: 400; color: var(--muted); margin-left: 0.3rem; }
+/* Its kinds: name, how many are left, Remove. */
+.m-kinds { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.35rem; margin: 0 0 0.9rem; }
+.m-kind-head, .m-kind { display: grid; grid-template-columns: minmax(0, 1fr) 4.2rem 5rem; gap: 0.5rem; align-items: center; }
+.m-kind-head { margin: 0; font-weight: 800; font-size: 0.85rem; color: var(--muted); }
+.m-kind-name { font-size: 1.08rem; font-weight: 700; overflow-wrap: anywhere; }
+.m-kind-name small { font-weight: 400; color: var(--muted); }
+/* The cookies' left over from the day before (Mitch 2026-12-18). */
+.m-kind-name .m-kind-last { display: block; font-size: 0.9rem; }
+.m-kind input { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.15rem; text-align: center; padding: 0.35rem 0.3rem; border: 2px solid var(--line); border-radius: 0.4rem; }
+.m-kind input:focus { outline: none; border-color: var(--teal); }
+.m-kind button { font: inherit; font-size: 0.88rem; font-weight: 700; padding: 0.3rem 0.4rem; border: 1.5px solid var(--line); border-radius: 0.35rem; background: transparent; color: var(--muted); cursor: pointer; }
+.m-kind.out .m-kind-name::after { content: " · sold out"; font-weight: 400; color: var(--red-dark); font-size: 0.9rem; }
+.m-kind.out input { border-color: var(--red-dark); }
+.m-kind.gone .m-kind-name { color: var(--muted); text-decoration: line-through; }
+.m-kind.gone .m-kind-name::after { content: none; }
+.m-kind.new { background: #FFFBF2; border-radius: 0.35rem; }
+/* Under each kind, its name on the dessert signs (Mitch 2026-12-15). */
+.m-kind .m-kind-sign { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.5rem; margin: -0.15rem 0 0.35rem; font-size: 0.85rem; font-weight: 700; color: var(--muted); }
+.m-kind .m-kind-sign input { flex: 1; min-width: 0; font-size: 0.98rem; text-align: left; padding: 0.25rem 0.45rem; border-width: 1.5px; }
+.m-kind .m-kind-sign input::placeholder { color: var(--muted); font-style: italic; opacity: 0.75; }
+.m-kind.gone .m-kind-sign { display: none; }
+/* What online ordering shows under the dessert (Mitch 2026-12-15). */
+.m-dessert .m-desc { display: grid; gap: 0.2rem; margin: 0 0 0.7rem; font-size: 0.92rem; font-weight: 700; color: var(--muted); }
+.m-dessert .m-desc small { font-weight: 400; }
+.m-dessert .m-desc textarea { font: inherit; font-size: 1rem; font-weight: 400; color: var(--text); padding: 0.35rem 0.5rem; border: 2px solid var(--line); border-radius: 0.4rem; resize: vertical; width: 100%; box-sizing: border-box; }
+.m-dessert .m-desc textarea:focus { outline: none; border-color: var(--teal); }
+.m-dessert.off-pos .m-desc { display: none; }
+.m-add-kind input:nth-child(2) { flex: 0 0 4.2rem; text-align: center; }
+/* New dessert: name, price, how many, then the button. */
+.m-new-fields { display: grid; grid-template-columns: minmax(0, 1fr) 6.5rem 4.2rem; gap: 0.6rem; align-items: end; }
+.m-new-fields .m-money input { width: 100%; min-width: 0; box-sizing: border-box; }
+.m-new-fields .m-field input { width: 100%; box-sizing: border-box; }
+.m-new-btn { margin-top: 0.7rem; font: inherit; font-weight: 800; padding: 0.5rem 1rem; border: 2px solid var(--action); border-radius: 0.4rem; background: transparent; color: var(--action-dark); cursor: pointer; }
+@media (max-width: 36rem) {
+  .m-dessert { grid-template-columns: 1fr; }
+  .m-dessert .m-photo { justify-self: start; }
+}
+[data-theme="dark"] .m-kind.new { background: #2A2416; }
+[data-theme="dark"] .m-photo img,
+[data-theme="dark"] .m-photo .m-nophoto { background: #26353C; }

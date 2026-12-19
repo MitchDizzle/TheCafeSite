@@ -29,7 +29,7 @@ const { DIR, MOCK, cfg } = require("../config");
 const { API, SQUARE_VERSION } = require("../square");
 const { catalog, readyCatalog, readItem, writeItem } = require("../catalog");
 const { nextMockId } = require("../mock");
-const { PHOTO_DIR } = require("../photo-post");
+const { PHOTO_DIR } = require("../kept-photos");
 const { REPO } = require("../offsite");
 const { plan, savePlan, RETRY_MINUTES } = require("./plan");
 
