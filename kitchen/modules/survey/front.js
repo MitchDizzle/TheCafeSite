@@ -1,9 +1,10 @@
 // Manage -> Survey: the customer survey's answers (paper cards and the
 // website's /survey) for any range of days, importing a typed-up sheet, and
-// the summary the website's /feedback page is built from (lib/surveys.js).
-// Loaded by front.html after reports.js, whose date ranges it shares.
+// the summary the website's /feedback page is built from (surveys.js beside
+// it). A module: put in front.html after reports.js, whose date ranges it shares.
 (() => {
   const { esc, postJson, screen, busy, dialog } = Front;
+  Front.row({ section: "numbers", order: 50, act: "survey", title: "Survey", sub: "Answers, comments, the website's summary" });
 
   const pct = (n, of) => (of ? Math.round((n / of) * 100) : 0);
   const dayName = (date) => new Date(`${date}T12:00:00`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });

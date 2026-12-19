@@ -1,11 +1,11 @@
 // Manage -> Survey: a typed-up sheet of survey answers read into the kitchen
 // PC, summed up, and the website's /feedback summary (lib/surveys.js,
-// client 2026-10-27). Run: node --test kitchen/tests/
+// client 2026-10-27). Run: npm test
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const zlib = require("zlib");
-require("./board.js");
-const surveys = require("../lib/surveys");
+require("../../../tests/board.js");
+const surveys = require("../surveys");
 
 const CSV = [
   "Date,The food,The service,How long it took,Value for the price,Cleanliness & seating,How did you hear about us?,What should we add to the menu?,Anything we could do better?,Name,Phone or email,OK to share",

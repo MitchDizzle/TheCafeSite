@@ -14,9 +14,9 @@
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
-const { DIR, DATA, MOCK } = require("./config");
-const { localDate } = require("./util");
-const { readXlsx } = require("./xlsx");
+const { DIR, DATA, MOCK } = require("../../lib/config");
+const { localDate } = require("../../lib/util");
+const { readXlsx } = require("../../lib/xlsx");
 
 const FILE = path.join(DATA, MOCK ? "surveys-mock.json" : "surveys.json");
 const SURVEY_JSON = path.join(DIR, "..", "src", "_data", "survey.json");
