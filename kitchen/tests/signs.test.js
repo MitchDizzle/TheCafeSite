@@ -276,8 +276,11 @@ test("signs: the week's colour counter sign and the Facebook post, with its capt
   delete plan.days[mon]; delete plan.days[tue];
 });
 
-const chrome = require("../lib/report-mail").chromePath();
-test("signs: the post's picture is 1080 x 1350", { skip: !chrome && "no Chrome here", timeout: 90000 }, async () => {
+// Starts a real Chrome (about a second, most of the whole run), so only
+// when asked: KITCHEN_CHROME_TEST=1 npm test. The post's markup and caption
+// are checked above without it.
+const chrome = process.env.KITCHEN_CHROME_TEST === "1" && require("../lib/report-mail").chromePath();
+test("signs: the post's picture is 1080 x 1350", { skip: !chrome && "starts Chrome: set KITCHEN_CHROME_TEST=1", timeout: 90000 }, async () => {
   const next = new Date(); next.setHours(12, 0, 0, 0); next.setDate(next.getDate() + ((8 - next.getDay()) % 7 || 7));
   const mon = localDate(next);
   plan.days[mon] = day("Meatloaf", "Potato Cheese", { sides: ["Mashed Potatoes", "Corn"] });

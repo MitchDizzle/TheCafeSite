@@ -254,7 +254,7 @@ To test without sound (on another computer, say), also run `set KITCHEN_MUTE=1` 
 
 ## Tests
 
-`npm test` (or `node --test` in this folder) checks the rules that turn Square's orders into tickets: names, table numbers, to go and for here, the to-go split, items added to an order, packets and the skip list, online and DoorDash, which screen a ticket is on, and the specials' words in Square. No `npm install` needed. The tests run on demo orders, with `config.example.json`'s settings and a scratch folder for the board's own files, so they never touch Square, `config.json` or this PC's files. Add a test when an order surprises the board: copy its **raw** copy from `/check` into a test, minus names.
+`npm test` (or `node --test` in this folder) checks the rules that turn Square's orders into tickets: names, table numbers, to go and for here, the to-go split, items added to an order, packets and the skip list, online and DoorDash, which screen a ticket is on, and the specials' words in Square. No `npm install` needed. The tests run on demo orders, with `config.example.json`'s settings and a scratch folder for the board's own files, so they never touch Square, `config.json` or this PC's files. Add a test when an order surprises the board: copy its **raw** copy from `/check` into a test, minus names. Tests live in `tests\` and in each module's own `tests\` (`modules\<name>\tests\`). The one that makes the Facebook post's picture starts Chrome, so it's skipped unless `KITCHEN_CHROME_TEST=1` is set (`$env:KITCHEN_CHROME_TEST=1; npm test` in PowerShell); run it after changing Signs' picture.
 
 ## Files
 

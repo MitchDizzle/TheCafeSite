@@ -9,6 +9,12 @@ const board = require("./board.js");
 
 const { toTicket, isOnline, hiddenReason, frontHiddenReason, readyAt, minutesFromNow } = board;
 const { waitUntil, markSameTable } = require("../lib/tickets");
+// How far ahead an order goes on is learned from the daily history, and
+// test mode's made-up history changes with the date (lib/mock.js), so one
+// day a 1-item pickup went on 16 minutes ahead. These tests go by the
+// fallback (showAheadMinutes, 15), learned from no history for today;
+// lead.test.js covers the learning.
+require("../lib/lead").learn({}, require("../lib/util").localDate());
 
 const li = (quantity, name, extra = {}) => ({ quantity: String(quantity), name, ...extra });
 
@@ -67,30 +73,25 @@ beforeEach(() => board.reset());
 
 // ---------------------------------------------------------------- names
 
-test("a typed ticket name is what the ticket is called", () => {
-  const t = ticketOf(counter({ ticket_name: "Bob" }));
-  assert.equal(t.label, "Bob");
-  assert.equal(t.name, "Bob");
-  assert.equal(t.table, null);
-});
-
-test("an online order goes by the customer's name", () => {
-  assert.equal(ticketOf(online()).label, "Pat");
-});
-
-test("a ticket name that is just a number is a table, and counts as For Here", () => {
-  const t = ticketOf(counter({ ticket_name: "5" }));
-  assert.equal(t.label, "Table 5");
-  assert.equal(t.table, "5");
-  // Rung up To Go (the POS default), but a table number means eating here.
-  assert.equal(t.toGo, false);
-});
-
-test("a number is only a table on a counter order", () => {
-  const t = ticketOf(online({ ticket_name: "12" }, { pickup_details: { pickup_at: minutesFromNow(10) } }));
-  assert.equal(t.table, null);
-  assert.equal(t.label, "12");
-  assert.equal(t.toGo, true);
+test("what a ticket is called: its name, a table, the customer, the receipt, or the order id", () => {
+  // [order, label, table, to go]. A bare number on a counter sale is a table
+  // and For Here (rung To Go, the POS default, but a table means eating
+  // here); on an online order it's just a name.
+  const cases = [
+    [counter({ ticket_name: "Bob" }), "Bob", null, true],
+    [online(), "Pat", null, true],
+    [counter({ ticket_name: "5" }), "Table 5", "5", false],
+    [online({ ticket_name: "12" }, { pickup_details: { pickup_at: minutesFromNow(10) } }), "12", null, true],
+    [counter(), "#R7KQ", null, true], // no name, paid: the receipt number
+    [counter({ tenders: [], state: "OPEN" }), "#0001", null, true], // no name, no payment
+  ];
+  for (const [o, label, table, toGo] of cases) {
+    const t = ticketOf(o);
+    assert.deepEqual([t.label, t.table, t.toGo], [label, table, toGo], label);
+  }
+  assert.equal(ticketOf(counter({ ticket_name: "Bob" })).name, "Bob");
+  // A ticket named TEST is a practice order.
+  for (const [name, test] of [["Test order", true], ["TEST", true], ["Testa", false]]) assert.equal(ticketOf(counter({ ticket_name: name })).test, test, name);
 });
 
 test("a time in a counter ticket's name makes it due then", () => {
@@ -122,20 +123,6 @@ test("a time cut off by Square's 30-character name limit is read as early as it 
   assert.equal(due("Krystal (frontier heritage 11:3", rung(10, 11)).dueAt, new Date(2026, 9, 27, 11, 30).toISOString());
   // Shorter than the limit, nothing was cut: a bare number is still just a name.
   assert.equal(due("Krystal 11", rung(10, 11)).dueAt, null);
-});
-
-test("with no name, a paid order shows its receipt number", () => {
-  assert.equal(ticketOf(counter()).label, "#R7KQ");
-});
-
-test("with no name and no payment, the end of Square's order id", () => {
-  assert.equal(ticketOf(counter({ tenders: [], state: "OPEN" })).label, "#0001");
-});
-
-test("a ticket named TEST is marked as a practice order", () => {
-  assert.equal(ticketOf(counter({ ticket_name: "Test order" })).test, true);
-  assert.equal(ticketOf(counter({ ticket_name: "TEST" })).test, true);
-  assert.equal(ticketOf(counter({ ticket_name: "Testa" })).test, false);
 });
 
 test("a * in a counter ticket's name keeps the sale off both screens", () => {
@@ -506,14 +493,11 @@ test("a Ready the board wrote itself follows Undo: the ticket comes back", () =>
 
 // ---------------------------------------------------------------- paid or not
 
-test("a counter sale with nothing paid is tagged NOT PAID with what's due", () => {
+test("NOT PAID: a counter sale with nothing paid, with what's due; never paid or online", () => {
   const t = ticketOf(counter({ state: "OPEN", tenders: [], ticket_name: "Tammy", net_amount_due_money: { amount: 1200, currency: "USD" } }));
   assert.equal(t.unpaid, true);
   assert.equal(t.due, 12);
   assert.equal(hiddenReason(t, Date.now()), null, "cooked anyway");
-});
-
-test("paid, or online, is never NOT PAID", () => {
   assert.equal(ticketOf(counter({ state: "OPEN" })).unpaid, false);
   assert.equal(ticketOf(online()).unpaid, false);
   assert.equal(ticketOf(online()).due, null);
