@@ -63,7 +63,6 @@
 [data-theme="dark"] .send-kitchen:hover { background: var(--hover); }
 [data-theme="dark"] .taxfree,
 [data-theme="dark"] .skip-cat[data-whole="1"] > summary { background: #2A2416; }
-[data-theme="dark"] .counts-line { background: #172C2E; }
 [data-theme="dark"] .test-tag { background: #3A474D; }
 [data-theme="dark"] .undo-menu button:hover,
 [data-theme="dark"] .bar .undo-menu button:hover,

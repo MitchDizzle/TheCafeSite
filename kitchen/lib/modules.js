@@ -19,6 +19,8 @@
 //                 page and Today's report both read it)
 //   report(dates) its part of the printed and emailed report, as
 //                 reportParts(dates)[name]
+//   orders(real)  after each check of Square, the real orders seen (not
+//                 test or demo ones)
 //   start()       its timers, run once when the board starts
 //   checkLine()   a line for /check
 //   backupFiles   its files in data\ the nightly backup copies (this PC,
@@ -108,6 +110,13 @@ function snapshots() {
   return out;
 }
 
+function orders(real) {
+  for (const mod of all()) {
+    if (!mod.orders) continue;
+    try { mod.orders(real); } catch (err) { console.error(`Module ${mod.name}: ${err.message}`); }
+  }
+}
+
 function start() {
   for (const mod of all()) {
     if (!mod.start) continue;
@@ -136,4 +145,4 @@ const isReply = (x) => !!(x && x[REPLY]);
 const backupFiles = () => all().flatMap((m) => m.backupFiles || []);
 const offsiteFiles = () => all().flatMap((m) => m.offsiteFiles || []);
 
-module.exports = { names, all, frontFiles, staticFile, frontPage, routeFor, networkPaths, snapshots, reportParts, start, checkLines, backupFiles, offsiteFiles, reply, isReply };
+module.exports = { names, all, frontFiles, staticFile, frontPage, routeFor, networkPaths, snapshots, reportParts, orders, start, checkLines, backupFiles, offsiteFiles, reply, isReply };

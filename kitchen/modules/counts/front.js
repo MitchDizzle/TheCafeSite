@@ -1,4 +1,4 @@
-// Manage -> Counts: one count for every size of a dish (lib/counts.js, Mitch
+// Manage -> Counts: one count for every size of a dish (counts.js, Mitch
 // 2026-12-02). Biscuits & Gravy is counted in halves (a Full is 2), the soup
 // in cups (a Bowl is 2, a Cup of Soup side 1); the board takes off what sells
 // and sets each size's count in Square from what's left.
@@ -6,6 +6,24 @@
 // window.Front (see "Manage" there).
 (() => {
   const { esc, postJson, screen, busy, result } = Front;
+
+  // ---- What's left, one line each that's counted today, at the top of the
+  // page (module.js snapshot); a tap opens Manage -> Counts.
+  const countsEl = document.createElement("section");
+  countsEl.className = "counts-line";
+  countsEl.id = "counts-line";
+  countsEl.setAttribute("aria-label", "Counts");
+  countsEl.hidden = true;
+  let countsHtml = "";
+  Front.band({ name: "counts", order: 40, el: countsEl, render(lines) {
+    const html = (lines || []).map((l) => `<button type="button" data-counts class="${/more sold than counted/.test(l) ? "over" : ""}">${esc(l)}</button>`).join("");
+    countsEl.hidden = !html;
+    if (html !== countsHtml) countsEl.innerHTML = countsHtml = html;
+  } });
+  countsEl.addEventListener("click", (e) => { if (e.target.closest("[data-counts]")) Front.openManage("counts"); });
+
+  Front.tile({ act: "counts", title: "Counts", order: 40, sub: () => "Biscuits & gravy and soup, every size from one count",
+    icon: '<path d="M4 7h16M4 12h16M4 17h10"/><path d="M18 15v6M15 18h6"/>' });
 
   async function openCounts() {
     busy("Counts", "Reading…");

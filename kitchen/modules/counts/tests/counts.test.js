@@ -1,12 +1,12 @@
-// Manage -> Counts (lib/counts.js, Mitch 2026-12-02): one count for every
+// Manage -> Counts (counts.js, Mitch 2026-12-02): one count for every
 // size of a dish, taken down as orders come in, every size's count in Square
 // set from what's left. Demo mode: Square is the stand-in catalog.
-// Run: node --test kitchen/tests/
+// Run: npm test
 const { test, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
-const board = require("./board.js");
-const counts = require("../lib/counts");
-const { mockStock } = require("../lib/mock");
+const board = require("../../../tests/board.js");
+const counts = require("../counts");
+const { mockStock } = require("../../../lib/mock");
 
 const li = (uid, quantity, name, extra = {}) => ({ uid, quantity: String(quantity), name, ...extra });
 const order = (id, lines, extra = {}) => ({ id, state: "COMPLETED", created_at: board.minutesFromNow(1), line_items: lines, ...extra });

@@ -1,0 +1,14 @@
+/* Counts (modules/counts/front.js): what's left today, a line at the top of the front page. */
+.counts-line { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0.4rem 1.2rem; background: #EAF4F3; border-bottom: 1px solid var(--line); }
+.counts-line[hidden] { display: none; }
+.counts-line button { font: inherit; font-weight: 800; padding: 0.25rem 0.7rem; border: 2px solid var(--teal); border-radius: 0.4rem; background: var(--paper); color: var(--text); cursor: pointer; }
+.counts-line button.over { border-color: var(--red); color: var(--red-dark); }
+[data-theme="dark"] .counts-line { background: #172C2E; }
+
+/* Manage -> Counts (front.js): a short box for the count, a shorter one for each size's share. */
+.m-count-left { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; margin: 0.5rem 0; }
+.m-count-left input { width: 5rem; font-size: 1.3rem; padding: 0.35rem 0.5rem; text-align: center; }
+.m-shares { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin: 0.3rem 0; }
+.m-share { display: inline-flex; align-items: center; gap: 0.35rem; }
+.m-share input { width: 2.6rem; padding: 0.2rem 0.3rem; text-align: center; font-size: 1rem; }
+

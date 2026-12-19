@@ -145,8 +145,8 @@ async function pollOnce() {
     live.lastError = null;
     autoHandoff();
     recordHistory();
-    // Manage -> Counts: what sold comes off the shared counts (real orders only).
-    require("./counts").fromOrders(real);
+    // The modules that follow what sells (Counts: off the shared counts), real orders only.
+    require("./modules").orders(real);
   } catch (err) {
     if (err.message !== live.lastError) console.error(new Date().toLocaleTimeString(), err.message);
     live.lastError = err.message; // keep showing the last good tickets
@@ -269,11 +269,10 @@ function frontSnapshot() {
     updatePin: !!cfg.updatePin, pollSeconds: pollEvery, autoHandoffMinutes: cfg.autoHandoffMinutes,
     pageVersion: pageVersions.front, updateQueued: require("./system").updateQueued(),
     // Each module's part (lib/modules.js): Reservations' tables for the
-    // front's band and Today's card, Tax exempt's sales still without a
-    // number, for its line and tile.
+    // front's band and Today's card, Counts' lines, Tax exempt's sales still
+    // without a number, for its line and tile.
     modules: require("./modules").snapshots(),
-    // Manage -> Counts, one line each that's on ("Biscuits & Gravy: 6 halves left (3 Full)").
-    counts: (() => { const c = require("./counts"); return c.countsView().map(c.countLine).filter(Boolean); })() };
+  };
 }
 
 // ---------------------------------------------------------------- demo

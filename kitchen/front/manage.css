@@ -411,13 +411,6 @@
 .d-closed-more[hidden] { display: none; }
 .m-day.closed .d-item, .m-day.closed .d-more { display: none; }
 
-/* Manage -> Counts (front/counts.js): a short box for the count, a shorter one for each size's share. */
-.m-count-left { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; margin: 0.5rem 0; }
-.m-count-left input { width: 5rem; font-size: 1.3rem; padding: 0.35rem 0.5rem; text-align: center; }
-.m-shares { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin: 0.3rem 0; }
-.m-share { display: inline-flex; align-items: center; gap: 0.35rem; }
-.m-share input { width: 2.6rem; padding: 0.2rem 0.3rem; text-align: center; font-size: 1rem; }
-
 /* Settings (front.html): this device's look. */
 .s-group { margin: 0 0 1rem; padding: 0.4rem 0.8rem 0.6rem; border: 1px solid var(--line); border-radius: 0.55rem; }
 .s-group legend { padding: 0 0.3rem; font-weight: 800; font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }

@@ -17,10 +17,10 @@
 // counting those sizes, until someone counts again.
 const fs = require("fs");
 const path = require("path");
-const { DATA, MOCK, cfg } = require("./config");
-const { localDate } = require("./util");
-const { catalog, readyCatalog, readObject, upsertObject } = require("./catalog");
-const { setCounts } = require("./inventory");
+const { DATA, MOCK, cfg } = require("../../lib/config");
+const { localDate } = require("../../lib/util");
+const { catalog, readyCatalog, readObject, upsertObject } = require("../../lib/catalog");
+const { setCounts } = require("../../lib/inventory");
 
 const FILE = path.join(DATA, MOCK ? "counts-mock.json" : "counts.json");
 
