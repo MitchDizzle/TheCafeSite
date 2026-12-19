@@ -1240,6 +1240,11 @@
     // order: where among the core's tiles (Specials 10, Desserts 30,
     // Photo post 50, Signs 60, Cash tips 70) and the lines at the top (an
     // update waiting 20). el: the line's element, put in place.
+    // A row in a section of the Manage menu: { section: "numbers" or
+    // "tools", order (Today's report 10, Print a report 20, Reports 30,
+    // Survey 50), act, title, short, sub }.
+    rows: [],
+    row(r) { this.rows.push(r); },
     band(b) {
       this.bands.push(b);
       if (!b.el) return;
@@ -1334,9 +1339,14 @@
     const row = (act, title, sub, warn) => `<button type="button" class="m-row${warn ? " warn" : ""}" data-act="${act}">
       <span><b>${title}</b><small>${sub}</small></span><span class="m-chev" aria-hidden="true">›</span></button>`;
     const open = menuOpen.get();
-    const section = (sec, title, inside, rows) => `<details class="m-sec" data-sec="${sec}"${open[sec] ? " open" : ""}>
-      <summary>${icon(sec)}<span><b>${title}</b><small>${inside}</small></span></summary>
-      <div class="m-sec-rows">${rows.join("")}</div></details>`;
+    // A section's rows: the core's and the modules' (Front.row, by section),
+    // in order; its summary names each (short, or the title).
+    const section = (sec, title, core) => {
+      const rows = [...core, ...Front.rows.filter((r) => r.section === sec)].sort((a, b) => (a.order || 100) - (b.order || 100));
+      return `<details class="m-sec" data-sec="${sec}"${open[sec] ? " open" : ""}>
+      <summary>${icon(sec)}<span><b>${title}</b><small>${rows.map((r) => r.short || r.title).join(" · ")}</small></span></summary>
+      <div class="m-sec-rows">${rows.map((r) => row(r.act, r.title, r.sub, r.warn)).join("")}</div></details>`;
+    };
     screen({ title: "Manage", back: false,
       body: `<div class="m-menu">
         <div class="m-tiles">
@@ -1349,19 +1359,18 @@
             ...Front.tiles.map((t) => [t.order || 100, tile(t.act, t.title, t.sub ? t.sub() : "", t.badge ? t.badge() : 0)]),
           ].sort((a, b) => a[0] - b[0]).map((t) => t[1]).join("")}
         </div>
-        ${section("numbers", "Numbers", "Today's report · Print a report · Reports · Paid invoice · Survey", [
-          row("today", "Today's report", "Sales so far against last week, and what's selling"),
-          row("print-report", "Print a report", "A day, a week or any dates, on one page. Emailed every day"),
-          row("report", "Reports", "Sales, kitchen times and items, any days"),
-          row("invoice", "Paid invoice", "For a catering sale paid in Square, to print or email"),
-          row("survey", "Survey", "Answers, comments, the website's summary"),
+        ${section("numbers", "Numbers", [
+          { order: 10, act: "today", title: "Today's report", sub: "Sales so far against last week, and what's selling" },
+          { order: 20, act: "print-report", title: "Print a report", sub: "A day, a week or any dates, on one page. Emailed every day" },
+          { order: 30, act: "report", title: "Reports", sub: "Sales, kitchen times and items, any days" },
+          { order: 50, act: "survey", title: "Survey", sub: "Answers, comments, the website's summary" },
         ])}
-        ${section("tools", "Tools", "Kitchen tickets · Saved photos · Backup · Updates · Reset", [
-          row("skip", "Leave off kitchen tickets", "Items the front adds instead"),
-          row("saved", "Saved photos", "Delete test shots, move them to GitHub"),
-          row("backup", "Back up now", "Orders, specials plan and photos. Sales carry on."),
-          row("update", "Check for updates", "Install a new version of the board"),
-          row("reset", "Reset for the day", "After testing: today's numbers and Undo start fresh", true),
+        ${section("tools", "Tools", [
+          { order: 10, act: "skip", title: "Leave off kitchen tickets", short: "Kitchen tickets", sub: "Items the front adds instead" },
+          { order: 20, act: "saved", title: "Saved photos", sub: "Delete test shots, move them to GitHub" },
+          { order: 30, act: "backup", title: "Back up now", short: "Backup", sub: "Orders, specials plan and photos. Sales carry on." },
+          { order: 40, act: "update", title: "Check for updates", short: "Updates", sub: "Install a new version of the board" },
+          { order: 50, act: "reset", title: "Reset for the day", short: "Reset", sub: "After testing: today's numbers and Undo start fresh", warn: true },
         ])}
       </div>`,
       buttons: [savedPin.get() ? { label: "Forget the PIN here", act: "forget" } : null, { label: "Close", act: "close" }].filter(Boolean) });
@@ -1469,7 +1478,6 @@
 <script src="/front/print-report.js"></script>
 <script src="/front/signs.js"></script>
 <script src="/front/cash-tips.js"></script>
-<script src="/front/invoice.js"></script>
 <!-- module scripts -->
 </body>
 </html>

@@ -1,10 +1,10 @@
-// Manage -> Numbers -> Paid invoice (lib/invoice.js): the money is Square's,
+// Manage -> Numbers -> Paid invoice (invoice.js): the money is Square's,
 // a custom amount starts as "Catering", and the typed fields are checked.
-// Run: node --test kitchen/tests/
+// Run: npm test
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-require("./board.js");
-const invoice = require("../lib/invoice");
+require("../../../tests/board.js");
+const invoice = require("../invoice");
 
 // A catering order rung as a custom amount and paid by a card over the phone.
 const order = {

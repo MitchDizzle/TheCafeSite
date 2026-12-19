@@ -24,10 +24,10 @@ const { offsiteStatus, pushOffsite } = require("./offsite");
 // the modules' own files (lib/modules.js backupFiles: Reservations' book,
 // Tax exempt's veterans' exemption numbers), which go to GitHub only if
 // they say so (Reservations does, Tax exempt never). cash-tips.json (Manage ->
-// Cash tips) is copied here too, and invoices.json (Manage -> Paid
+// Cash tips) is copied here too, and invoices.json (modules/invoice: Paid
 // invoice), the catering customers' names and addresses: here, never GitHub.
 // cookies.json (the cookie counts, lib/cookies.js) here only as well.
-const FILES = ["stats-history.json", "specials-plan.json", "state.json", "surveys.json", "cash-tips.json", "invoices.json", "cookies.json",
+const FILES = ["stats-history.json", "specials-plan.json", "state.json", "surveys.json", "cash-tips.json", "cookies.json",
   ...require("./modules").backupFiles()];
 const BACKUP_HOUR = 14; // 2pm, closing time: the PC may be off by 3
 const KEEP_DAYS = 30;

@@ -12,9 +12,9 @@
 // local backup, never GitHub or the website.
 const fs = require("fs");
 const path = require("path");
-const { DIR, DATA, MOCK } = require("./config");
-const { localDate } = require("./util");
-const stats = require("./stats");
+const { DIR, DATA, MOCK } = require("../../lib/config");
+const { localDate } = require("../../lib/util");
+const stats = require("../../lib/stats");
 
 const FILE = path.join(DATA, MOCK ? "invoices-mock.json" : "invoices.json");
 
@@ -56,7 +56,7 @@ function choices(date) {
 // The order as the invoice needs it: its lines, the money and the payment.
 async function sale(id) {
   if (MOCK) return mockSale(id);
-  const { square, resolveLocations } = require("./square");
+  const { square, resolveLocations } = require("../../lib/square");
   const [location_id] = await resolveLocations();
   const { orders = [] } = await square("POST", "/orders/batch-retrieve", { location_id, order_ids: [id] });
   const o = orders[0];

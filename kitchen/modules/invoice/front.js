@@ -1,10 +1,11 @@
 // Manage -> Numbers -> Paid invoice (Mitch 2026-12-09): a paid invoice for a
-// catering sale, from Square's order (lib/invoice.js). Pick the sale, type
+// catering sale, from Square's order (invoice.js beside it). Pick the sale, type
 // who it's for and what it was, then Print it or Download PDF to email.
 // The money is always Square's: nothing typed here changes what it says
 // was paid. Loaded by front.html after its own script (window.Front).
 (() => {
   const { esc, postJson, screen, busy, dialog } = Front;
+  Front.row({ section: "numbers", order: 40, act: "invoice", title: "Paid invoice", sub: "For a catering sale paid in Square, to print or email" });
 
   const money = (n) => `$${Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const when = (iso) => new Date(iso).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
