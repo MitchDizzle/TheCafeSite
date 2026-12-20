@@ -30,7 +30,7 @@ const { dailyItems } = require("./daily");
 // the words as typed.
 let sideWord = cleanText;
 try {
-  ({ sideWord } = require(path.join(__dirname, "..", "..", "..", "src", "_lib", "specials-caption.js")));
+  ({ sideWord } = require("../site").lib("specials-caption.js"));
 } catch { /* as typed */ }
 
 const PLAN_FILE = path.join(DATA, MOCK ? "specials-plan-mock.json" : "specials-plan.json");

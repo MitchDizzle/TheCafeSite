@@ -56,7 +56,7 @@ function sideSwap(m) {
 // 2026-11-05). The rule is the website's, so the signs pick out the same ones.
 let isVersion;
 try {
-  ({ isVersion } = require("../../src/_lib/specials-caption.js"));
+  ({ isVersion } = require("./site").lib("specials-caption.js"));
 } catch {
   isVersion = () => false; // a board copied without the website beside it: the long name stays
 }

@@ -52,7 +52,7 @@ async function main() {
   // 2026-11-23: the Starbucks Frappuccino and the juice), at Square's price,
   // for the colour counter sign (studio/sign-desserts.njk, Mitch 2026-12-01).
   let drinks = [];
-  try { drinks = await require("../kitchen/lib/signs").fridgeDrinks(); } catch (err) {
+  try { drinks = await require("../kitchen/cafe/signs/signs").fridgeDrinks(); } catch (err) {
     console.error(`Desserts: the fridge's drinks couldn't be read (${err.message}).`);
   }
 

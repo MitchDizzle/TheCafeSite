@@ -1,17 +1,23 @@
 // Manage -> Desserts as a board module (lib/modules.js): the desserts in
 // Square, their kinds and counts, options, photos and new desserts
 // (desserts.js); its tile and screen (front.js, front.css). The signs
-// (lib/signs.js), the cookie counts (lib/cookies.js) and the website's
+// (cafe/signs, when it's on), the cookie counts (lib/cookies.js) and the website's
 // scripts/desserts.js read desserts.js too.
 const { dessertItems, saveDesserts, saveDessertPhoto, newDessert } = require("./desserts");
 const { loadCatalog } = require("../../lib/catalog");
-const signs = require("../../lib/signs");
+const { fileOf } = require("../../lib/modules");
+// The signs' own names and treats for each kind, when the Signs module is
+// on (cafe/signs); without it, Square's alone.
+const signs = () => {
+  const f = fileOf("signs", "signs.js");
+  return f ? require(f) : { withSignSettings: (items) => items, saveSignSettings: () => [] };
+};
 
 // Behind the PIN: read (photos, kinds and counts, options), save kinds and
 // options, replace a photo, and make a new dessert.
 async function handle(body, url) {
   try {
-    if (url.pathname === "/api/front-desserts") return { ok: true, items: signs.withSignSettings(await dessertItems()) };
+    if (url.pathname === "/api/front-desserts") return { ok: true, items: signs().withSignSettings(await dessertItems()) };
     if (url.pathname === "/api/front-dessert-photo") {
       await loadCatalog();
       await saveDessertPhoto(body.itemId, body.photo);
@@ -24,7 +30,7 @@ async function handle(body, url) {
     await loadCatalog();
     const saved = await saveDesserts({ kinds: body.kinds, lists: body.lists, pos: body.pos });
     // The sign names and treats are the signs', kept here, not Square's.
-    const signed = signs.saveSignSettings({ names: body.signNames, treats: body.treats });
+    const signed = signs().saveSignSettings({ names: body.signNames, treats: body.treats });
     const said = [
       saved.length ? `Saved in Square: ${saved.join(", ")}. Online ordering updates within a minute or so.` : "",
       signed.length ? `For the signs: ${signed.join(", ")}.` : "",

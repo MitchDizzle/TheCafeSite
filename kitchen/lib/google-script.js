@@ -3,15 +3,13 @@
 // report (report-mail.js) and the drawer check (drawer-check.js) send
 // through its "report" action. Without reservationsKey in config.json
 // there is no Google, and in test mode never.
-const fs = require("fs");
-const path = require("path");
-const { DIR, MOCK, cfg } = require("./config");
+const { MOCK, cfg } = require("./config");
 
 // The website's settings (src/_data/site.json, reservations): the script's
 // address and how long a table is held. config.json can override the address.
 function siteSettings() {
   try {
-    const s = JSON.parse(fs.readFileSync(path.join(DIR, "..", "src", "_data", "site.json"), "utf8"));
+    const s = require("./site").json("site.json");
     return { ...(s.reservations || {}), phone: s.phone || "" };
   } catch {
     return {};

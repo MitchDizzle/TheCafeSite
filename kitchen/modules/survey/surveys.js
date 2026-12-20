@@ -14,12 +14,11 @@
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
-const { DIR, DATA, MOCK } = require("../../lib/config");
+const { DATA, MOCK } = require("../../lib/config");
 const { localDate } = require("../../lib/util");
 const { readXlsx } = require("../../lib/xlsx");
 
 const FILE = path.join(DATA, MOCK ? "surveys-mock.json" : "surveys.json");
-const SURVEY_JSON = path.join(DIR, "..", "src", "_data", "survey.json");
 
 let store = { answers: [], imports: [] };
 try {
@@ -35,7 +34,7 @@ function save() {
 // column, which a typed-up sheet often has, is kept as its own question.
 const OTHER = { name: "comments", label: "Other comments" };
 function questions() {
-  const q = JSON.parse(fs.readFileSync(SURVEY_JSON, "utf8"));
+  const q = require("../../lib/site").json("survey.json");
   return { scale: q.scale, ratings: q.ratings, choices: q.choices, open: [...q.open, OTHER] };
 }
 

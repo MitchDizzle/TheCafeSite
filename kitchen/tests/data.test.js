@@ -48,7 +48,7 @@ test("data folder: a file already in the data folder is never overwritten", () =
 });
 
 test("Photo post: phone, web address and hours come from the website's site.json", () => {
-  const site = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "src", "_data", "site.json"), "utf8"));
+  const site = require("../lib/site").json("site.json");
   const d = siteDetails();
   assert.equal(d.phone, site.phone);
   assert.equal(d.website, site.social.website);

@@ -28,20 +28,22 @@ const os = require("os");
 const path = require("path");
 const { execFile } = require("child_process");
 const { pathToFileURL } = require("url");
-const { DIR, DATA, MOCK, cfg } = require("./config");
-const { localDate, cleanText } = require("./util");
-const { plan, siteFieldFor, modsFor, extrasOn } = require("./specials/plan");
-const { isSaladKey } = require("./specials/salad");
+const { DATA, MOCK, cfg } = require("../../lib/config");
+// The website beside the board, through the one door (cafe/site-bridge).
+const site = require("../site-bridge/site");
+const { localDate, cleanText } = require("../../lib/util");
+const { plan, siteFieldFor, modsFor, extrasOn } = require("../../lib/specials/plan");
+const { isSaladKey } = require("../../lib/specials/salad");
 // Square's answers, kept until Refresh from Square (lib/square-cache.js).
-const { cached, readAt, takeStale } = require("./square-cache");
-const squareDaily = (fresh) => cached("daily", () => require("./specials/daily").dailyItems(), fresh);
-const squareDesserts = (fresh) => cached("desserts", () => require("../modules/desserts/desserts").dessertItems(), fresh);
+const { cached, readAt, takeStale } = require("../../lib/square-cache");
+const squareDaily = (fresh) => cached("daily", () => require("../../lib/specials/daily").dailyItems(), fresh);
+const squareDesserts = (fresh) => cached("desserts", () => require("../../modules/desserts/desserts").dessertItems(), fresh);
 const squareDrinks = (fresh) => cached("drinks", () => fridgeDrinks(), fresh);
 
 // A cookie that doesn't say so: "Snicker Doodle Cookie" (src/_lib/dessert-name.js).
 let cookieName;
 try {
-  ({ cookieName } = require(path.join(DIR, "..", "src", "_lib", "dessert-name.js")));
+  ({ cookieName } = site.studio.lib("dessert-name.js"));
 } catch {
   cookieName = (item, name) => name;
 }
@@ -50,14 +52,14 @@ try {
 // drawing, or none on a board without the website beside it.
 let signFestive;
 try {
-  ({ signFestive } = require(path.join(DIR, "..", "src", "_lib", "sign-festive.js")));
+  ({ signFestive } = site.studio.lib("sign-festive.js"));
 } catch {
   signFestive = () => "";
 }
 
 let caption;
 try {
-  caption = require(path.join(DIR, "..", "src", "_lib", "specials-caption.js"));
+  caption = site.lib("specials-caption.js");
 } catch {
   // A board copied without the website beside it: the same words, simply.
   caption = {
@@ -71,7 +73,7 @@ try {
 // The website's site.json (phone, address, hours, closed days), read each
 // time so an update brings a change with it. {} without the website beside.
 function siteJson() {
-  try { return JSON.parse(fs.readFileSync(path.join(DIR, "..", "src", "_data", "site.json"), "utf8")); } catch { return {}; }
+  try { return site.data("site.json"); } catch { return {}; }
 }
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -162,7 +164,7 @@ function label(item, kind) {
 // The fridge's drinks as Square has them: { name, price }, in drinkItems'
 // order. One not in Square (or archived) is left out.
 async function fridgeDrinks(o = fridgeSettings()) {
-  const { catalog, loadCatalog, readObject } = require("./catalog");
+  const { catalog, loadCatalog, readObject } = require("../../lib/catalog");
   await loadCatalog();
   const out = [];
   for (const name of o.drinkItems) {
@@ -468,7 +470,7 @@ function dayPage(d, { includesDrink = false } = {}) {
 // inlineSvg shortcode in .eleventy.js, simply).
 function wordmark() {
   try {
-    const svg = fs.readFileSync(path.join(DIR, "..", "src", "assets", "thecafe.svg"), "utf8")
+    const svg = site.asset("thecafe.svg")
       .replace(/<\?xml[\s\S]*?\?>/gi, "").replace(/<!DOCTYPE[\s\S]*?>/gi, "").replace(/<!--[\s\S]*?-->/g, "")
       .replace(/\sstyle="[^"]*"/gi, "").trim();
     return svg.replace(/<svg\b/, '<svg role="img" aria-label="The Café"');
@@ -477,7 +479,7 @@ function wordmark() {
 
 // The QR code to the menu (assets/qr-menu.svg: lvcafetogo.com/menu).
 function menuQr() {
-  try { return fs.readFileSync(path.join(DIR, "..", "src", "assets", "qr-menu.svg"), "utf8").trim(); } catch { return ""; }
+  try { return site.asset("qr-menu.svg").trim(); } catch { return ""; }
 }
 
 // Monday to Sunday of a YYYY-MM-DD date's week.
@@ -677,7 +679,7 @@ function postPage(days, o = {}) {
 // a blank line between paragraphs. "" without the website beside the board.
 function postCaption(days, o = {}) {
   try {
-    const piece = require(path.join(DIR, "..", "src", "studio", "fb-weekly-specials.11tydata.js"));
+    const piece = site.studio.piece("fb-weekly-specials.11tydata.js");
     const specials = { price: usualPrice(days, o.price), includesDrink: !!o.includesDrink, soupSide: !!o.soupSide, days };
     const menu = { categories: [{ id: "sides", items: (o.swapSides || []).length ? [{ choices: o.swapSides }] : [] }] };
     return piece.eleventyComputed.caption({ specials, menu, site: siteJson() }).join("\n\n");
@@ -711,7 +713,7 @@ html, body { margin: 0; background: #FAF7F2; }
 // touched. The fonts are given a few seconds to come from Google. Null when
 // there's no Chrome or it failed.
 function shootPost(html) {
-  const chrome = require("./report-mail").chromePath();
+  const chrome = require("../../lib/report-mail").chromePath();
   if (!chrome) return Promise.resolve(null);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cafe-post-"));
   const page = path.join(dir, "post.html"), png = path.join(dir, "post.png");
@@ -776,9 +778,7 @@ function fridgePage(rows, o = fridgeSettings(), { colour = false } = {}) {
 // The website's own styles for the signs and the post, read where an
 // update puts them.
 function siteCss() {
-  const css = path.join(DIR, "..", "src", "assets", "css");
-  return ["tokens.css", path.join("studio", "piece.css"), path.join("studio", "sign.css"), path.join("studio", "fb-weekly-specials.css")]
-    .map((f) => fs.readFileSync(path.join(css, f), "utf8")).join("\n");
+  return site.studio.css();
 }
 
 // The website's fonts, as its pieces load them.
@@ -885,7 +885,7 @@ async function buildSigns(date, fridgeOn, want = ALL_PAGES, week = "next", fresh
   // Square's prices, desserts and drinks. Mitch 2026-12-01.
   if (takeStale() || fresh) {
     fresh = true;
-    await require("./specials/plan").pullSite();
+    await require("../../lib/specials/plan").pullSite();
   }
   const today = localDate();
   const notes = [];

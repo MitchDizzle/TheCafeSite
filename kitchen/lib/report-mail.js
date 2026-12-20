@@ -23,7 +23,7 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { execFile } = require("child_process");
-const { DIR, DATA, MOCK, DEV, cfg } = require("./config");
+const { DATA, MOCK, DEV, cfg } = require("./config");
 const { localDate } = require("./util");
 const stats = require("./stats");
 const report = require("./report");
@@ -80,7 +80,7 @@ function saveSettings(input) {
 
 // The cafe's own address, which Code.gs always sends to (CAFE.email there).
 function cafeEmail() {
-  try { return JSON.parse(fs.readFileSync(path.join(DIR, "..", "src", "_data", "site.json"), "utf8")).email || ""; } catch { return ""; }
+  try { return require("./site").json("site.json").email || ""; } catch { return ""; }
 }
 
 // ---------------------------------------------------------------- the PDF

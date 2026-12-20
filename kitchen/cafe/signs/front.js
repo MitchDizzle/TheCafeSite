@@ -1,5 +1,5 @@
 // Manage -> Signs: the day's counter signs as letter pages, shown as they
-// print (lib/signs.js): today's special, sides & soup on one sign (Mitch
+// print (signs.js): today's special, sides & soup on one sign (Mitch
 // 2026-12-01), today's special sides, the special & soup, and the
 // dessert fridge and its colour counter sign (Mitch 2026-12-01); and for this week or next, the week's specials handout,
 // the colour counter sign and the Facebook post, which Picture for Facebook
@@ -11,7 +11,8 @@
 // desserts are in the fridge, then Print. Square is read once and kept
 // (Mitch 2026-11-23); Refresh from Square reads it again, after a change on
 // the POS.
-// Loaded by front.html after its own script, which shares its helpers as
+// The Signs module's part of the front page (cafe/signs, KDS split A5),
+// loaded after front.html's own script, which shares its helpers as
 // window.Front (see "Manage" there).
 (() => {
   const { esc, postJson, screen, busy, result } = Front;
@@ -268,4 +269,6 @@
   };
 
   Front.tools.signs = () => open();
+  Front.tile({ act: "signs", title: "Signs", order: 60, sub: () => "Today's signs, the week's specials, the Facebook post",
+    icon: '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/>' });
 })();

@@ -21,7 +21,7 @@ const { plan } = require("./specials/plan");
 // every word is known or the website isn't beside the board.
 function spellingOf(dates) {
   let sp;
-  try { sp = require(path.join(DIR, "..", "src", "_lib", "spelling.js")); } catch { return ""; }
+  try { sp = require("./site").lib("spelling.js"); } catch { return ""; }
   const lines = [];
   for (const date of dates) {
     const d = plan.days[date];
@@ -123,7 +123,6 @@ const STATIC = {
   "/front/leave-off.js": "front/leave-off.js",
   "/front/saved-photos.js": "front/saved-photos.js",
   "/front/print-report.js": "front/print-report.js",
-  "/front/signs.js": "front/signs.js",
   "/front/cash-tips.js": "front/cash-tips.js",
 };
 
@@ -493,37 +492,6 @@ async function handle(req, res) {
       return send(res, 200, { ok: true, date, today: localDate(), amount: cashTips.cashTipsOn(date), recent: cashTips.recent() });
     }
     if (url.pathname === "/api/front-cash-tips-save") return send(res, 200, cashTips.setCashTips(body.date, body.amount));
-  }
-  // Manage -> Signs, behind the PIN: the day's counter signs as letter pages
-  // to show and print (lib/signs.js). `fridge` is the desserts ticked for
-  // the fridge sign, kept before the pages are made; `pages` is which signs
-  // to make (none: just the days to pick from); `fresh` reads Square again
-  // instead of using what was kept (Refresh from Square).
-  if (req.method === "POST" && url.pathname === "/api/front-signs") {
-    const body = await readBody(req);
-    const refused = pinRefusal(body.pin);
-    if (refused) return send(res, 200, { ok: false, message: refused });
-    const today = localDate();
-    const date = /^\d{4}-\d{2}-\d{2}$/.test(body.date || "") && body.date >= today ? body.date : today;
-    try {
-      return send(res, 200, { ok: true, ...(await require("./signs").buildSigns(date, Array.isArray(body.fridge) ? body.fridge : null, Array.isArray(body.pages) ? body.pages : undefined, body.week === "this" ? "this" : "next", body.fresh === true)) });
-    } catch (err) {
-      console.error(`Signs: ${err.message}`);
-      return send(res, 200, { ok: false, message: `The signs couldn't be made: ${err.message}` });
-    }
-  }
-  // Manage -> Signs -> Picture for Facebook, behind the PIN: the week's post
-  // as its 1080 x 1350 picture, made by this PC's Chrome, with its caption.
-  if (req.method === "POST" && url.pathname === "/api/front-signs-post") {
-    const body = await readBody(req);
-    const refused = pinRefusal(body.pin);
-    if (refused) return send(res, 200, { ok: false, message: refused });
-    try {
-      return send(res, 200, await require("./signs").postPicture(body.week === "this" ? "this" : "next"));
-    } catch (err) {
-      console.error(`Signs: ${err.message}`);
-      return send(res, 200, { ok: false, message: `The picture couldn't be made: ${err.message}` });
-    }
   }
   // Manage -> Numbers -> Print a report, behind the PIN: the page for a
   // day, a week or any dates, to show and print (lib/report.js), and the

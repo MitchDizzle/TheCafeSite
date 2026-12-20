@@ -94,15 +94,6 @@ test("desserts: On the POS takes one off the POS's Desserts tabs and puts it bac
   assert.deepEqual(await saveDesserts({ pos: [{ item: cake.id, on: true }] }), [], "already on: nothing to do");
 });
 
-test("desserts: one off the POS is left off the fridge sign", () => {
-  const { fridgeRows } = require("../../../lib/signs");
-  const rows = fridgeRows([
-    { name: "Cream Puffs", price: 3, pos: false, kinds: [{ name: "Regular", count: 4 }], lists: [] },
-    { name: "Dessert Bar", price: 1.5, pos: true, kinds: [{ name: "Magic Bar", count: null }], lists: [] },
-  ], { skipItems: [], treats: [], names: {}, show: [], hide: [] });
-  assert.deepEqual(rows.map((r) => r.name), ["Magic Bar"]);
-});
-
 test("desserts: a dessert given a second kind gets the iPad asking which again", async () => {
   const { newDessert } = require("../desserts");
   const { readObject } = require("../../../lib/catalog");

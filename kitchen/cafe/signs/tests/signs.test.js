@@ -1,12 +1,12 @@
-// Manage -> Signs (lib/signs.js): the day's counter signs from the plan and
+// Manage -> Signs (cafe/signs/signs.js): the day's counter signs from the plan and
 // test mode's stand-in for Square.
-// Run: node --test kitchen/tests/
+// Run: npm test
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-require("./board.js");
-const { plan } = require("../lib/specials/plan");
-const { localDate } = require("../lib/util");
-const signs = require("../lib/signs");
+require("../../../tests/board.js");
+const { plan } = require("../../../lib/specials/plan");
+const { localDate } = require("../../../lib/util");
+const signs = require("../signs");
 
 const today = localDate();
 const day = (special, soup, more = {}) => ({ from: "site", items: { "Lunch Special": { today: special, prices: {} }, "Soup of the Day": { today: soup, prices: {} } }, ...more });
@@ -129,7 +129,7 @@ test("signs: the fridge follows Square, with ticks for today only", async () => 
 test("signs: a fridge file from before day-only ticks follows Square and the new defaults", () => {
   const fs = require("fs");
   const path = require("path");
-  const { DATA } = require("../lib/config");
+  const { DATA } = require("../../../lib/config");
   const file = path.join(DATA, "signs-mock.json");
   fs.writeFileSync(file, JSON.stringify({ skipItems: ["Cheesecake", "Cinnamon Roll", "Pecan Sticky Bun"], treats: ["Cookies", "Dessert Bar"], show: ["Lemon Layered Dessert"], hide: ["Carrot Cake"] }));
   const o = signs.fridgeSettings();
@@ -144,7 +144,7 @@ test("signs: a fridge file from before day-only ticks follows Square and the new
 test("signs: the fridge's drinks are off until ticked, and a tick stays", async () => {
   const fs = require("fs");
   const path = require("path");
-  const { DATA } = require("../lib/config");
+  const { DATA } = require("../../../lib/config");
   const file = path.join(DATA, "signs-mock.json");
   fs.rmSync(file, { force: true });
   const items = [{ name: "Carrot Cake", price: 3, kinds: [{ name: "Regular", count: 2 }], lists: [] }];
@@ -173,7 +173,7 @@ test("signs: the fridge's drinks are off until ticked, and a tick stays", async 
 });
 
 test("signs: Square is read once and kept, until Refresh, the next day or the board's own write", async () => {
-  const kept = require("../lib/square-cache");
+  const kept = require("../../../lib/square-cache");
   kept.forget();
   let reads = 0;
   const read = () => { reads++; return [reads]; };
@@ -181,7 +181,7 @@ test("signs: Square is read once and kept, until Refresh, the next day or the bo
   assert.deepEqual(await kept.cached("t", read), [1], "kept");
   assert.ok(kept.readAt(["t"]) <= Date.now());
   assert.deepEqual(await kept.cached("t", read, true), [2], "Refresh from Square reads again");
-  await require("../lib/inventory").setCounts([{ id: "VAR-CC-Plain", count: 5 }]);
+  await require("../../../lib/inventory").setCounts([{ id: "VAR-CC-Plain", count: 5 }]);
   assert.equal(kept.readAt(["t"]), null, "a write the board makes drops what was kept");
   assert.deepEqual(await kept.cached("t", read), [3]);
   let fails = true;
@@ -268,7 +268,7 @@ test("signs: the week's colour counter sign and the Facebook post, with its capt
   assert.match(r.caption, /Monday: Meatloaf with Mashed Potatoes and Corn · Soup: Potato Cheese\n/, "no price on a usual day");
   assert.match(r.caption, /Sides \(pick one[^\n]*Potato Salad, Coleslaw, or a cup of the day's soup/);
   // The website's closed days (site.json) that week are on both, as on its own sign and post.
-  const site = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "..", "src", "_data", "site.json"), "utf8"));
+  const site = require("../../site-bridge/site").data("site.json");
   const week = Array.from({ length: 5 }, (_, i) => localDate(new Date(next.getTime() + i * 864e5)));
   for (const c of (site.closedDays || []).filter((c) => week.includes(c.date))) {
     assert.equal((r.html.match(new RegExp(`Closed for ${c.name}`, "g")) || []).length, 2, `${c.name} on the sign and the post`);
@@ -279,7 +279,7 @@ test("signs: the week's colour counter sign and the Facebook post, with its capt
 // Starts a real Chrome (about a second, most of the whole run), so only
 // when asked: KITCHEN_CHROME_TEST=1 npm test. The post's markup and caption
 // are checked above without it.
-const chrome = process.env.KITCHEN_CHROME_TEST === "1" && require("../lib/report-mail").chromePath();
+const chrome = process.env.KITCHEN_CHROME_TEST === "1" && require("../../../lib/report-mail").chromePath();
 test("signs: the post's picture is 1080 x 1350", { skip: !chrome && "starts Chrome: set KITCHEN_CHROME_TEST=1", timeout: 90000 }, async () => {
   const next = new Date(); next.setHours(12, 0, 0, 0); next.setDate(next.getDate() + ((8 - next.getDay()) % 7 || 7));
   const mon = localDate(next);
@@ -321,4 +321,13 @@ test("signs: Cinnamon Roll is a treat; the Treat tick in Desserts adds and takes
   assert.deepEqual(rows.map((r) => [r.name, r.treat]), [["Banana Pie", true], ["Cinnamon Roll", false]]);
   signs.saveSignSettings({ treats: [{ item: "Pie", on: false }, { item: "Cinnamon Roll", on: true }] });
   assert.deepEqual(signs.fridgeSettings().treats, ["Cookies", "Homemade Cookies", "Dessert Bar", "Cinnamon Roll"], "back to the default");
+});
+
+test("signs: a dessert off the POS is left off the fridge sign", () => {
+  const { fridgeRows } = signs;
+  const rows = fridgeRows([
+    { name: "Cream Puffs", price: 3, pos: false, kinds: [{ name: "Regular", count: 4 }], lists: [] },
+    { name: "Dessert Bar", price: 1.5, pos: true, kinds: [{ name: "Magic Bar", count: null }], lists: [] },
+  ], { skipItems: [], treats: [], names: {}, show: [], hide: [] });
+  assert.deepEqual(rows.map((r) => r.name), ["Magic Bar"]);
 });

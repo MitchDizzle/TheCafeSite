@@ -7,7 +7,6 @@
 // Gitignored. The folder and Saved photos are the core's (lib/kept-photos.js).
 const fs = require("fs");
 const path = require("path");
-const { DIR } = require("../../lib/config");
 const { localDate, cleanText } = require("../../lib/util");
 const { catalog, loadCatalog } = require("../../lib/catalog");
 const { plan, siteFieldFor } = require("../../lib/specials/plan");
@@ -27,7 +26,7 @@ const SITE_FALLBACK = {
 
 function siteDetails() {
   try {
-    const s = JSON.parse(fs.readFileSync(path.join(DIR, "..", "src", "_data", "site.json"), "utf8"));
+    const s = require("../../lib/site").json("site.json");
     const website = (s.social && s.social.website) || String(s.url || "").replace(/^https?:\/\//, "").replace(/\/$/, "");
     const o = s.opening || {};
     // "6:00" + "am" -> "6am", as the posts write it.

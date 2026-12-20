@@ -34,10 +34,13 @@ const fs = require("fs");
 const path = require("path");
 const { DIR, HOME, cfg } = require("./config");
 
-// The engine's modules\, then the home's (KDS split A3; the same folder
-// unless the board was started with --home). A home module with an
-// engine module's name is used instead of it.
-const ROOTS = [...new Set([path.join(DIR, "modules"), path.join(HOME, "modules")])];
+// The engine's modules\, then the home's (KDS split A3): a home module with
+// an engine module's name is used instead of it. The kitchen folder's own
+// home keeps its modules in cafe\ (KDS split A5: Signs and the website
+// bridge, The Cafe's own, which move to the CafeKitchen repo in B); a home
+// given with --home keeps them in its modules\.
+const HOME_MODULES = HOME === DIR ? path.join(DIR, "cafe") : path.join(HOME, "modules");
+const ROOTS = [path.join(DIR, "modules"), HOME_MODULES];
 
 // Every module present: name -> its folder.
 function present() {
@@ -59,6 +62,9 @@ function names() {
   return Array.isArray(cfg.modules) ? found.filter((n) => cfg.modules.includes(n)) : found;
 }
 const folderOf = (name) => present().get(name);
+// A file of a module that is on, or null: lib/site.js finds the website
+// bridge with it, and a module can use another's this way.
+const fileOf = (name, file) => (names().includes(name) ? path.join(folderOf(name), file) : null);
 
 let loaded = null;
 function all() {
@@ -158,4 +164,4 @@ const isReply = (x) => !!(x && x[REPLY]);
 const backupFiles = () => all().flatMap((m) => m.backupFiles || []);
 const offsiteFiles = () => all().flatMap((m) => m.offsiteFiles || []);
 
-module.exports = { names, all, frontFiles, staticFile, frontPage, routeFor, networkPaths, snapshots, reportParts, orders, start, checkLines, backupFiles, offsiteFiles, reply, isReply };
+module.exports = { names, all, fileOf, frontFiles, staticFile, frontPage, routeFor, networkPaths, snapshots, reportParts, orders, start, checkLines, backupFiles, offsiteFiles, reply, isReply };

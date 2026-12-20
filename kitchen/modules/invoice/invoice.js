@@ -12,7 +12,7 @@
 // local backup, never GitHub or the website.
 const fs = require("fs");
 const path = require("path");
-const { DIR, DATA, MOCK } = require("../../lib/config");
+const { DATA, MOCK } = require("../../lib/config");
 const { localDate } = require("../../lib/util");
 const stats = require("../../lib/stats");
 
@@ -170,13 +170,13 @@ function linesCheck(details, s) {
 // ---------------------------------------------------------------- the page
 
 function site() {
-  try { return JSON.parse(fs.readFileSync(path.join(DIR, "..", "src", "_data", "site.json"), "utf8")); } catch { return {}; }
+  try { return require("../../lib/site").json("site.json"); } catch { return {}; }
 }
 // The catering name, as the catering tri-fold has it (src/_data/catering.json
 // brand: empty is The Café Catering alone).
 function brand() {
   let extra = "";
-  try { extra = JSON.parse(fs.readFileSync(path.join(DIR, "..", "src", "_data", "catering.json"), "utf8")).brand || ""; } catch {}
+  try { extra = require("../../lib/site").json("catering.json").brand || ""; } catch {}
   return `The Café Catering${extra ? ` & ${extra}` : ""}`;
 }
 

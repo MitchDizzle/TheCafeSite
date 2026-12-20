@@ -47,8 +47,8 @@ const dishKey = (s) => String(s || "").toLowerCase().replace(/&/g, " and ").repl
 function keptPhotos() {
   const byFile = new Map();
   const read = (file) => { try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return {}; } };
-  for (const p of read(path.join(DIR, "..", "src", "_data", "photos.json")).photos || []) {
-    const where = p.file && path.join(DIR, "..", "src", ...String(p.file).split("/").filter(Boolean));
+  for (const p of (() => { try { return require("../site").json("photos.json"); } catch { return {}; } })().photos || []) {
+    const where = p.file && require("../site").file(p.file);
     if (p.title && where && fs.existsSync(where)) byFile.set(p.file, { id: p.file, from: "website", title: p.title, item: p.item || null, special: !!p.special, date: p.date || "", path: where });
   }
   const mine = read(path.join(PHOTO_DIR, "photos.json"));
