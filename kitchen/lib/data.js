@@ -14,10 +14,30 @@
 const fs = require("fs");
 const path = require("path");
 
-const DIR = path.join(__dirname, ".."); // the kitchen folder
+const DIR = path.join(__dirname, ".."); // the kitchen folder: the engine
+// The home: one business's own folder (KDS split A3): its config.json,
+// data\ and modules\ (theme\ from A4). `--home <folder>` when the board is
+// started, or KITCHEN_HOME; without either, the kitchen folder itself, as
+// it has always been.
+function homeFolder(argv = process.argv, env = process.env) {
+  const i = argv.indexOf("--home");
+  const given = (i >= 0 && argv[i + 1]) || env.KITCHEN_HOME || "";
+  return given ? path.resolve(given) : DIR;
+}
+const HOME = homeFolder();
+if (HOME !== DIR && !fs.existsSync(HOME)) {
+  console.error(`The home folder ${HOME} isn't there. Check --home or KITCHEN_HOME.`);
+  process.exit(1);
+}
+// Kept for what the board starts again (an update, a restart from the
+// menu), which runs the launcher without --home.
+if (HOME !== DIR) process.env.KITCHEN_HOME = HOME;
+// A home's own modules reach the engine's lib\ through this:
+// require(path.join(process.env.KITCHEN_ENGINE, "lib", "config")).
+process.env.KITCHEN_ENGINE = DIR;
 // KITCHEN_DATA puts them elsewhere. Only the tests use it, so a test run
 // never reads or changes this PC's files.
-const DATA = process.env.KITCHEN_DATA || path.join(DIR, "data");
+const DATA = process.env.KITCHEN_DATA || path.join(HOME, "data");
 
 const OLD = ["state.json", "state-mock.json", "specials-plan.json", "specials-plan-mock.json",
   "stats-history.json", "stats-history-mock.json", "photos", "photos-mock"];
@@ -64,6 +84,7 @@ function moveIntoData(from = DIR, to = DATA) {
   }
 }
 
-if (!process.env.KITCHEN_DATA) moveIntoData();
+// Only the kitchen folder ever had them loose (a home starts with data\).
+if (!process.env.KITCHEN_DATA && HOME === DIR) moveIntoData();
 
-module.exports = { DIR, DATA, moveIntoData };
+module.exports = { DIR, HOME, DATA, homeFolder, moveIntoData };

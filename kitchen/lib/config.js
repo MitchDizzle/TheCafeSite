@@ -3,11 +3,12 @@
 const fs = require("fs");
 const path = require("path");
 
-// The kitchen folder, and data\ in it: this PC's own files (lib/data.js).
-const { DIR, DATA } = require("./data");
+// The kitchen folder (the engine), the home (its config.json and data\, the
+// kitchen folder unless started with --home) and data\: lib/data.js.
+const { DIR, HOME, DATA } = require("./data");
 // KITCHEN_CONFIG moves config.json elsewhere. Only the tests use it, so a
 // test run never reads the real config.
-const CONFIG_FILE = process.env.KITCHEN_CONFIG || path.join(DIR, "config.json");
+const CONFIG_FILE = process.env.KITCHEN_CONFIG || path.join(HOME, "config.json");
 const MOCK = process.env.KITCHEN_MOCK === "1";
 // KITCHEN_MUTE=1 silences the board for testing on another computer. On the
 // kitchen PC, leave sound on: the chime is how a new order gets noticed.
@@ -240,7 +241,7 @@ function loadConfig() {
     file = JSON.parse(fs.readFileSync(path.join(DIR, "config.example.json"), "utf8"));
   } else {
     console.error(
-      "No config.json. Copy config.example.json to config.json and add the Square access token.\n" +
+      `No config.json${HOME === DIR ? "" : ` in ${HOME}`}. Copy config.example.json to config.json and add the Square access token.\n` +
         "To try the board without Square: set KITCHEN_MOCK=1"
     );
     process.exit(1);
@@ -259,4 +260,4 @@ function loadConfig() {
 
 const cfg = loadConfig();
 
-module.exports = { DIR, DATA, MOCK, MUTE, DEV, DEFAULTS, cfg };
+module.exports = { DIR, HOME, DATA, CONFIG_FILE, MOCK, MUTE, DEV, DEFAULTS, cfg };

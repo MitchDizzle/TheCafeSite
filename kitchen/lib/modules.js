@@ -1,6 +1,7 @@
 // The board's modules: a job that plugs into the core instead of the core
 // naming it (KDS split, step A1). A module is a folder,
-// kitchen/modules/<name>/, with module.js, its tests/, and front.css and
+// kitchen/modules/<name>/ or modules\<name>\ in the home (lib/data.js),
+// with module.js, its tests/, and front.css and
 // front.js if it has a part on the front page, today.css and today.js on
 // Today's report: served at /modules/<name>/<file> and put in the page
 // after the core's own styles and scripts. front.js registers its Manage
@@ -31,21 +32,33 @@
 // module in the folder is.
 const fs = require("fs");
 const path = require("path");
-const { DIR, cfg } = require("./config");
+const { DIR, HOME, cfg } = require("./config");
 
-const ROOT = path.join(DIR, "modules");
+// The engine's modules\, then the home's (KDS split A3; the same folder
+// unless the board was started with --home). A home module with an
+// engine module's name is used instead of it.
+const ROOTS = [...new Set([path.join(DIR, "modules"), path.join(HOME, "modules")])];
+
+// Every module present: name -> its folder.
+function present() {
+  const found = new Map();
+  for (const root of ROOTS) {
+    try {
+      for (const d of fs.readdirSync(root, { withFileTypes: true })) {
+        if (d.isDirectory() && fs.existsSync(path.join(root, d.name, "module.js"))) found.set(d.name, path.join(root, d.name));
+      }
+    } catch {}
+  }
+  return found;
+}
 
 // The modules that are on, by name, without loading them (the front page's
 // version reads their files at start, before the rest of lib/ is loaded).
 function names() {
-  let found = [];
-  try {
-    found = fs.readdirSync(ROOT, { withFileTypes: true })
-      .filter((d) => d.isDirectory() && fs.existsSync(path.join(ROOT, d.name, "module.js")))
-      .map((d) => d.name).sort();
-  } catch {}
+  const found = [...present().keys()].sort();
   return Array.isArray(cfg.modules) ? found.filter((n) => cfg.modules.includes(n)) : found;
 }
+const folderOf = (name) => present().get(name);
 
 let loaded = null;
 function all() {
@@ -53,7 +66,7 @@ function all() {
     loaded = [];
     for (const name of names()) {
       try {
-        loaded.push({ name, ...require(path.join(ROOT, name, "module.js")) });
+        loaded.push({ name, ...require(path.join(folderOf(name), "module.js")) });
       } catch (err) {
         console.error(`Module ${name} could not be loaded (${err.message}); the board carries on without it.`);
       }
@@ -70,7 +83,7 @@ function frontFiles(page = "front") {
   const out = [];
   for (const name of names()) {
     for (const f of PAGE_FILES[page]) {
-      const file = path.join(ROOT, name, f);
+      const file = path.join(folderOf(name), f);
       if (fs.existsSync(file)) out.push({ url: `/modules/${name}/${f}`, file, css: f.endsWith(".css") });
     }
   }

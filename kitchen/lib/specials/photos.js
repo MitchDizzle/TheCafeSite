@@ -25,7 +25,7 @@
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
-const { DIR, MOCK, cfg } = require("../config");
+const { DIR, HOME, MOCK, cfg } = require("../config");
 const { API, SQUARE_VERSION } = require("../square");
 const { catalog, readyCatalog, readItem, writeItem } = require("../catalog");
 const { nextMockId } = require("../mock");
@@ -106,8 +106,8 @@ function dayPhotos(today, day) {
 
 function placeholderFor(name) {
   const rel = cfg.photoPlaceholders && cfg.photoPlaceholders[name];
-  const file = rel && path.join(DIR, rel);
-  return file && fs.existsSync(file) ? file : null;
+  // The home's own picture first, then the engine's (placeholders\).
+  return (rel && [path.join(HOME, rel), path.join(DIR, rel)].find((f) => fs.existsSync(f))) || null;
 }
 
 async function uploadImage(file, title) {
