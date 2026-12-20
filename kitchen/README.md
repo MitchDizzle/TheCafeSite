@@ -106,6 +106,8 @@ Everything works from a number pad, with Num Lock on or off. The mouse is there 
 
 The kitchen PC runs the **`main`** branch, the same one that deploys the website. Work happens on **`dev`** and is merged into `main` to ship it (see "Branches" in the repo's CLAUDE.md). After a merge, restart the board on the kitchen PC: run `start-kitchen.bat`, restart the PC, or use **Check for updates**. Before starting, it fetches `main` and fast-forwards. The branch is set at the top of `start-kitchen.bat` (`BOARD_BRANCH`). If git isn't installed or the update fails, it says so on screen and starts the version already there. **Every start and update is timed, step by step,** in `datastart-log.txt` (asking GitHub, the download, closing the old program, Chrome, the Square item list, the first orders), and the board puts that file in the GitHub backup once its first orders are in, so a slow update can be read there and pinned to its step (client 2026-10-27). The windows these steps open close by themselves when they're done; only the minimized **Kitchen board program** window stays. `config.json` and the `data\` folder (cleared tickets, the plan, the history, photos) are never changed by an update.
 
+**The first start of a new version** (`lib/after-update.js`, 2026-12-20): the board program copies `config.json` and the files in `data\` into `data\before-update\<date> from <old version>\` (the last three updates kept), so an update that went wrong can be undone without losing a day; then it checks the new version has its screens, theme and modules and the website beside it. What it found goes in `data\update-check.json`, the start log and on `/check` ("After an update"); a problem also goes on the kitchen board's banner for the rest of that day, ending "Tell Mitch" (no alarm; the board works). To run the checks by hand, nothing copied: `node kitchen/lib/after-update.js`.
+
 **It only updates a copy that is on `main`** (or on `kitchen-board`, the branch the PC ran before 2026-10-08, which it moves to `main` once). A copy on any other branch is someone's work in progress, so it starts it as it stands and leaves git alone.
 
 ### On a development computer: `start-dev.bat`
@@ -290,6 +292,7 @@ Everything the board makes on this PC is in `data\`. Before 2026-10-13 these sat
 | File | What it is |
 |---|---|
 | `state.json` | Which orders have been cleared, and the skip list. |
+| `update-check.json`, `last-version.json`, `before-update\` | The first start of each new version: what its checks found, which version last ran, and the copy of `config.json` and `data\` from before it (the last three). See "The first start of a new version". |
 | `start-log.txt` | Each start and update, step by step with the time (`start-kitchen.bat` and `lib/startlog.js`), the last 400 lines. Nothing about orders or customers; goes to the GitHub backup. |
 | `specials-plan.json` | Specials: the days ahead, the words for each day's photo, and which days are in Square already. |
 | `stats-history.json` | Every day's orders and numbers, for Reports. Never deleted, and **the only copy of the kitchen times**. |
