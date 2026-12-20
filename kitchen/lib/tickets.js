@@ -53,13 +53,9 @@ function sideSwap(m) {
 // A plate that is one of two ("Cranberry Chicken or Ham Salad Croissant")
 // with the one picked as a Specials Modifier ("Cranberry Ham Salad"): the
 // ticket shows the one picked in place of the plate's long name (client
-// 2026-11-05). The rule is the website's, so the signs pick out the same ones.
-let isVersion;
-try {
-  ({ isVersion } = require("./site").lib("specials-caption.js"));
-} catch {
-  isVersion = () => false; // a board copied without the website beside it: the long name stays
-}
+// 2026-11-05). The rule is the website's (copied in specials/words.js), so
+// the signs pick out the same ones.
+const { isVersion } = require("./specials/words");
 const isDaily = (li) => cfg.dailyItems.some((n) => n.trim().toLowerCase() === itemName(li).trim().toLowerCase());
 function pickedVersion(li, variation, mods) {
   if (!variation || !isDaily(li)) return null;

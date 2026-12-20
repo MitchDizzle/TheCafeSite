@@ -6,6 +6,9 @@ const assert = require("node:assert/strict");
 const zlib = require("zlib");
 require("../../../tests/board.js");
 const surveys = require("../surveys");
+// Tests of what comes from the website beside the board (the cafe's) are
+// skipped on a board without it (KDS split A8: tests/alone.test.js).
+const WEB = { skip: !require("../../../lib/site").present() && "the website isn't beside the board" };
 
 const CSV = [
   "Date,The food,The service,How long it took,Value for the price,Cleanliness & seating,How did you hear about us?,What should we add to the menu?,Anything we could do better?,Name,Phone or email,OK to share",
@@ -17,7 +20,7 @@ const CSV = [
   "10/17/2026,,,,,,,,,,,",
 ].join("\r\n");
 
-test("a CSV with the card's questions as headings: what each column is, contact details left out", () => {
+test("a CSV with the card's questions as headings: what each column is, contact details left out", WEB, () => {
   const r = surveys.readSheet({ text: CSV, source: "card", date: "2026-10-20" });
   assert.ok(r.ok);
   const as = Object.fromEntries(r.columns.map((c) => [c.header, c.label || c.as]));
@@ -40,7 +43,7 @@ test("a CSV with the card's questions as headings: what each column is, contact 
   assert.ok(!JSON.stringify(r.answers).includes("555") && !JSON.stringify(r.answers).includes("example.com"));
 });
 
-test("import once; the same sheet again adds nothing; Take out removes it", () => {
+test("import once; the same sheet again adds nothing; Take out removes it", WEB, () => {
   const first = surveys.importSheet({ text: CSV, source: "card", file: "cards.csv" });
   assert.equal(first.added, 5);
   const again = surveys.importSheet({ text: CSV, source: "card", file: "cards.csv" });
@@ -66,7 +69,7 @@ test("import once; the same sheet again adds nothing; Take out removes it", () =
   assert.equal(surveys.surveyReport("2026-10-01", "2026-10-31").total, 0);
 });
 
-test("rows pasted from Excel (tabs), short headings, no date column", () => {
+test("rows pasted from Excel (tabs), short headings, no date column", WEB, () => {
   const r = surveys.readSheet({ text: "food\tservice\tcomments\nGreat\tPoor\tCold fries\nGood\t\t", source: "web", date: "2026-10-21" });
   assert.equal(r.found, 2);
   assert.equal(r.undated, 2);
@@ -107,7 +110,7 @@ function makeXlsx(files) {
   return Buffer.concat([...parts, dir, end]);
 }
 
-test("an Excel file", () => {
+test("an Excel file", WEB, () => {
   const xlsx = makeXlsx({
     "xl/workbook.xml": '<workbook><sheets><sheet name="Cards" sheetId="1" r:id="rId1"/></sheets></workbook>',
     "xl/_rels/workbook.xml.rels": '<Relationships><Relationship Id="rId1" Type="x" Target="worksheets/sheet1.xml"/></Relationships>',

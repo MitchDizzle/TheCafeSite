@@ -1,5 +1,5 @@
 // What online ordering and DoorDash show under Lunch Special and Soup of the
-// Day: the day's plate with its sides (worded by the website's specialSides,
+// Day: the day's plate with its sides (worded by specialSides in ./words.js,
 // so it reads as on /menu and the posts), the day's note, the drink, and
 // cfg.descriptions' words. The counter's ticket still goes by the variation name (saveDaily).
 const { cfg } = require("../config");
@@ -9,13 +9,7 @@ const { plan, savePlan, siteFieldFor, RETRY_MINUTES } = require("./plan");
 const { sideSlots, counterOnlyOn } = require("./sides");
 const { isSaladKey } = require("./salad");
 
-let specialSides;
-try {
-  ({ specialSides } = require("../site").lib("specials-caption.js"));
-} catch {
-  // A board copied without the website beside it: the same words, simply.
-  specialSides = (d) => (d.anySide ? "with choice of side" : (d.sides || []).length ? `with ${d.sides.join(" and ")}` : "");
-}
+const { specialSides } = require("./words");
 
 const cleanWords = (s) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, 400);
 const htmlOf = (s) => `<p>${s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>`;

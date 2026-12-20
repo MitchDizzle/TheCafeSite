@@ -12,7 +12,7 @@ const repos = require("../lib/repos");
 
 const KITCHEN = path.join(__dirname, "..");
 
-test("repos: the board's checkout is found, not assumed", () => {
+test("repos: the board's checkout is found, not assumed", { skip: !repos.ENGINE && "this copy isn't a git checkout" }, () => {
   const top = execFileSync("git", ["-C", KITCHEN, "rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
   assert.equal(path.resolve(repos.ENGINE), path.resolve(top));
   assert.equal(repos.inEngine("start-kitchen.bat"), path.relative(top, path.join(KITCHEN, "start-kitchen.bat")).split(path.sep).join("/"));

@@ -26,12 +26,8 @@ const { DATA, MOCK, cfg } = require("../config");
 const { localDate, cleanText, PRICE } = require("../util");
 const { dailyItems } = require("./daily");
 // "Veggie" saved as "Vegetable of the Day" (Mitch 2026-12-02), by the
-// website's own rule; a board copied without the website beside it keeps
-// the words as typed.
-let sideWord = cleanText;
-try {
-  ({ sideWord } = require("../site").lib("specials-caption.js"));
-} catch { /* as typed */ }
+// website's own rule (copied in ./words.js).
+const { sideWord } = require("./words");
 
 const PLAN_FILE = path.join(DATA, MOCK ? "specials-plan-mock.json" : "specials-plan.json");
 const SITE_MINUTES = 30;
