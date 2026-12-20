@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kitchen Orders</title>
 <link rel="stylesheet" href="/kitchen.css">
+<link rel="stylesheet" href="/theme/theme.css">
 <link rel="stylesheet" href="/christmas.css">
 <!-- The house fonts (kitchen.css): loaded without holding the board up, so
      it opens at once with the internet down, in the system font. -->
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:wght@700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/theme/fonts.css" media="print" onload="this.media='all'">
 <style>
   /* Sizes scale with the screen like /menu-board. Colours are in kitchen.css:
      House style's fonts and ground, and otherwise the board as it was, as
@@ -915,7 +916,7 @@
   let wordmarkSvg = "";
   fetch("/front-wordmark.svg").then((r) => (r.ok ? r.text() : Promise.reject())).then((svg) => {
     wordmarkSvg = svg.replace(/<!--[\s\S]*?-->/g, "")
-      .replace(/<svg([^>]*?) width="[^"]*" height="[^"]*"/, '<svg$1 class="wordmark" role="img" aria-label="The Café"');
+      .replace(/<svg([^>]*?) width="[^"]*" height="[^"]*"/, '<svg$1 class="wordmark" role="img" aria-label="{{businessName}}"');
     const brand = board.querySelector(".empty .brand");
     if (brand) brand.innerHTML = wordmarkSvg;
   }).catch(() => {});

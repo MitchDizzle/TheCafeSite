@@ -19,9 +19,10 @@
 <link rel="apple-touch-icon" href="/front-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/front-icon-192.png">
 <link rel="stylesheet" href="/kitchen.css">
+<link rel="stylesheet" href="/theme/theme.css">
 <!-- The house fonts (kitchen.css): loaded without holding the page up. -->
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:wght@700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/theme/fonts.css" media="print" onload="this.media='all'">
 <style>
   /* Phone first: one column, the money at the top, big enough to read at a
      glance. Wider screens just get a wider column. */
@@ -129,7 +130,7 @@
 </head>
 <body>
   <div class="bar">
-    <h1><span id="brand" class="wide">The Café</span><span class="label">Today<span class="wide">'s report</span></span></h1>
+    <h1><span id="brand" class="wide">{{businessName}}</span><span class="label">Today<span class="wide">'s report</span></span></h1>
     <span class="as-of" id="as-of"></span>
     <a href="#" id="front-bar" class="wide">Front page</a>
     <button type="button" id="refresh" aria-label="Refresh now">↻</button>
@@ -200,7 +201,7 @@
   // The wordmark in the bar, on the PC (kitchen.css). A phone has no room.
   fetch("/front-wordmark.svg").then((r) => (r.ok ? r.text() : Promise.reject())).then((svg) => {
     $("brand").innerHTML = svg.replace(/<!--[\s\S]*?-->/g, "")
-      .replace(/<svg([^>]*?) width="[^"]*" height="[^"]*"/, '<svg$1 class="wordmark" role="img" aria-label="The Café"');
+      .replace(/<svg([^>]*?) width="[^"]*" height="[^"]*"/, '<svg$1 class="wordmark" role="img" aria-label="{{businessName}}"');
   }).catch(() => {});
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const money = (n) => (n == null ? "–" : `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);

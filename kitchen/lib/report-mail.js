@@ -137,7 +137,8 @@ async function email(from, to, why, kind = from === to ? "day" : "week") {
   const s = settings();
   const page = report.renderHtml(r, { bw: s.bw });
   const pdf = await makePdf(page);
-  const name = `The Cafe report ${fileDate(r)}`;
+  // The file's name without accents ("The Cafe report ..."), as before.
+  const name = `${cfg.businessName.normalize("NFD").replace(/[\u0300-\u036f]/g, "")} report ${fileDate(r)}`;
   const op = `report-${why === "schedule" ? `${sentKey(kind, from)}-auto` : Date.now()}`;
   const answer = await googleScript.callScript({
     action: "report", op, to: s.to, subject: report.subjectOf(r), html: report.emailHtml(r, { pdf: !!pdf }), text: report.emailText(r),

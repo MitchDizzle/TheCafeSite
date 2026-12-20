@@ -192,6 +192,11 @@ const DEFAULTS = {
   // DoorDash's commission, in percent, for the printed report's "about $X
   // to DoorDash" line (lib/report.js). 0 leaves the line out.
   doordashFeePercent: 0,
+  // The business's name on the screens, the report and the home-screen
+  // icons (lib/theme.js), and the time zone its day is kept in (the PC's
+  // clock is set to it; auto off goes by it). KDS split A4.
+  businessName: "The Café",
+  timeZone: "America/Chicago",
   // Which of the board's modules (kitchen/modules/<name>, lib/modules.js)
   // are on, by folder name: ["tax-exempt"]. null = every module there.
   modules: null,
@@ -199,7 +204,7 @@ const DEFAULTS = {
 
 // Settings that are the cafe's own and have no meaningful default: never
 // flagged as "differs from the default".
-const OWN = new Set(["accessToken", "locationIds", "skipItems", "frontKey", "updatePin", "dailyItems", "dessertItems", "openDays", "autoHandoffMinutes", "backupDir", "backupRepo", "reservationsKey", "reservationsUrl", "reportTime", "reportTo", "doordashFeePercent", "modules"]);
+const OWN = new Set(["accessToken", "locationIds", "skipItems", "frontKey", "updatePin", "dailyItems", "dessertItems", "openDays", "autoHandoffMinutes", "backupDir", "backupRepo", "reservationsKey", "reservationsUrl", "reportTime", "reportTo", "doordashFeePercent", "modules", "businessName", "timeZone"]);
 
 // What's worth knowing about config.json, in plain words. Written to the
 // program window at startup and shown on /check.

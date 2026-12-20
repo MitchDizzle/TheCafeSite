@@ -98,6 +98,9 @@ const NETWORK_PATHS = new Set(["/front", "/today", "/api/front", "/api/front-tod
 // The front page's home-screen icon and app manifest: what a phone fetches to
 // put /front on its home screen. Nothing in them is private, and a phone
 // fetches the icons without the page's ?key=, so they never need it.
+const theme = require("./theme");
+const themeAt = (pathname) => pathname.startsWith("/theme/") && theme.themeFile(pathname.slice("/theme/".length));
+// The theme's (lib/theme.js), at the addresses they've always had.
 const APP_FILES = {
   "/front.webmanifest": null, // built per request, see below
   "/today.webmanifest": null,
@@ -148,7 +151,7 @@ function pinRefusal(pin) {
 for (const p of modules.networkPaths()) NETWORK_PATHS.add(p);
 
 function networkAllowed(req, url) {
-  if (req.method === "GET" && (url.pathname in APP_FILES || url.pathname in STATIC || modules.staticFile(url.pathname))) return true;
+  if (req.method === "GET" && (url.pathname in APP_FILES || url.pathname in STATIC || modules.staticFile(url.pathname) || themeAt(url.pathname))) return true;
   if (!NETWORK_PATHS.has(url.pathname)) return false;
   return !cfg.frontKey || url.searchParams.get("key") === cfg.frontKey;
 }
@@ -171,11 +174,11 @@ async function handle(req, res) {
   if (req.method === "POST" || (req.method === "GET" && url.pathname === "/api/front")) require("./auto-off").used();
 
   if (req.method === "GET" && url.pathname === "/front") {
-    return send(res, 200, modules.frontPage(fs.readFileSync(FRONT_FILE, "utf8")), "text/html; charset=utf-8");
+    return send(res, 200, theme.fillPage(modules.frontPage(fs.readFileSync(FRONT_FILE, "utf8"))), "text/html; charset=utf-8");
   }
   // The owner's phone page: the day's numbers on top, then the open orders.
   if (req.method === "GET" && url.pathname === "/today") {
-    return send(res, 200, modules.frontPage(fs.readFileSync(TODAY_FILE, "utf8"), "today"), "text/html; charset=utf-8");
+    return send(res, 200, theme.fillPage(modules.frontPage(fs.readFileSync(TODAY_FILE, "utf8"), "today")), "text/html; charset=utf-8");
   }
   // Added to a phone's home screen, /front (or /today) opens like an app:
   // its own icon, full screen, no address bar. start_url carries the key
@@ -185,8 +188,9 @@ async function handle(req, res) {
     const key = cfg.frontKey && url.searchParams.get("key") === cfg.frontKey ? `?key=${encodeURIComponent(cfg.frontKey)}` : "";
     const today = url.pathname === "/today.webmanifest";
     return send(res, 200, {
-      name: today ? "The Café · Today" : "The Café · Front",
-      short_name: today ? "Café Today" : "Café Front",
+      name: `${cfg.businessName} · ${today ? "Today" : "Front"}`,
+      // Under the icon there's room for little: "Café Today".
+      short_name: `${cfg.businessName.replace(/^the\s+/i, "")} ${today ? "Today" : "Front"}`,
       start_url: `/${today ? "today" : "front"}${key}`,
       scope: "/",
       display: "standalone",
@@ -221,8 +225,18 @@ async function handle(req, res) {
     return modules.isReply(answer) ? send(res, answer.status, answer.body) : send(res, 200, answer);
   }
   if (req.method === "GET" && APP_FILES[url.pathname]) {
-    res.writeHead(200, { "Content-Type": url.pathname.endsWith(".svg") ? "image/svg+xml" : "image/png", "Cache-Control": "max-age=86400" });
-    return res.end(fs.readFileSync(path.join(DIR, APP_FILES[url.pathname])));
+    const file = theme.themeFile(APP_FILES[url.pathname]);
+    if (!file) return send(res, 404, "Not found", "text/plain; charset=utf-8");
+    // The icons a day; the wordmark checked each time, so a new theme's shows.
+    res.writeHead(200, { "Content-Type": theme.typeOf(file), "Cache-Control": file.endsWith(".svg") ? "no-cache" : "max-age=86400" });
+    return res.end(fs.readFileSync(file));
+  }
+  // The theme's files (lib/theme.js): the home's, else the engine's. Never
+  // cached, like STATIC, so a new theme shows on the next load.
+  if (req.method === "GET" && themeAt(url.pathname)) {
+    const file = themeAt(url.pathname);
+    res.writeHead(200, { "Content-Type": theme.typeOf(file), "Cache-Control": "no-store" });
+    return res.end(fs.readFileSync(file));
   }
   if (req.method === "GET" && url.pathname === "/api/front") {
     watched(); // after hours, someone looking keeps Square checked at full speed
@@ -653,7 +667,7 @@ async function handle(req, res) {
   }
 
   if (req.method === "GET" && url.pathname === "/") {
-    return send(res, 200, fs.readFileSync(BOARD_FILE, "utf8"), "text/html; charset=utf-8");
+    return send(res, 200, theme.fillPage(fs.readFileSync(BOARD_FILE, "utf8")), "text/html; charset=utf-8");
   }
   // One order exactly as Square sent it, for checking how the POS recorded
   // something (a split to-go order, say). This PC only, like /check.

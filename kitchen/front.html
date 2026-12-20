@@ -15,6 +15,7 @@
 <link rel="apple-touch-icon" href="/front-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/front-icon-192.png">
 <link rel="stylesheet" href="/kitchen.css">
+<link rel="stylesheet" href="/theme/theme.css">
 <link rel="stylesheet" href="/front/manage.css">
 <link rel="stylesheet" href="/front/dark.css">
 <link rel="stylesheet" href="/christmas.css">
@@ -31,7 +32,7 @@
 </script>
 <!-- The house fonts (kitchen.css): loaded without holding the page up. -->
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:wght@700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/theme/fonts.css" media="print" onload="this.media='all'">
 <style>
   /* The counter's view of the kitchen board, for a laptop or tablet on the
      cafe wifi. Read at arm's length, not across a kitchen, so sizes are
@@ -407,7 +408,7 @@
 </head>
 <body>
   <div class="bar">
-    <h1><span id="brand">The Café</span><span class="wide">Front</span></h1>
+    <h1><span id="brand">{{businessName}}</span><span class="wide">Front</span></h1>
     <span class="counts" id="counts"></span>
     <span class="spacer"></span>
     <div class="undo-wrap" id="undo-wrap" hidden>
@@ -497,7 +498,7 @@
   // ---- the wordmark in the bar, drawn in the house colours (kitchen.css)
   fetch("/front-wordmark.svg").then((r) => (r.ok ? r.text() : Promise.reject())).then((svg) => {
     document.getElementById("brand").innerHTML = svg.replace(/<!--[\s\S]*?-->/g, "")
-      .replace(/<svg([^>]*?) width="[^"]*" height="[^"]*"/, '<svg$1 class="wordmark" role="img" aria-label="The Café"');
+      .replace(/<svg([^>]*?) width="[^"]*" height="[^"]*"/, '<svg$1 class="wordmark" role="img" aria-label="{{businessName}}"');
   }).catch(() => {});
 
   // ---- sound: a chime when an order turns ready. Off until a click turns
