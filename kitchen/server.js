@@ -114,6 +114,9 @@ function start() {
     console.log(`Kitchen board on http://localhost:${cfg.port}${MOCK ? "  (MOCK ORDERS)" : ""}`);
     startlog.trim();
     startlog.note(`up on port ${cfg.port}, version ${version()}`);
+    // The first start of a new version: a copy of the data as it was, and a
+    // check that everything is here (lib/after-update.js).
+    require("./lib/after-update").run();
     console.log(cfg.frontOnNetwork ? `Front page for the counter: ${FRONT_URL}` : "Front page: this PC only (frontOnNetwork is false).");
     if (cfg.frontOnNetwork) {
       for (const a of frontAddresses()) console.log(`  or by address: ${a.url}   (${a.adapter}, hardware address ${a.mac})`);

@@ -1116,7 +1116,10 @@
     } else {
       // Test mode used to go through problem(), which sounded the alarm and
       // then reset itself, so it went off on every poll.
-      if (data.mock) { wasOk = true; notice("TEST MODE — these are fake orders, not from Square."); }
+      // A problem found on the first start after an update (lib/after-update.js),
+      // shown all that day.
+      if (data.afterUpdate) { wasOk = true; notice(data.afterUpdate); }
+      else if (data.mock) { wasOk = true; notice("TEST MODE — these are fake orders, not from Square."); }
       else if (demo) {
         wasOk = true;
         notice(`DEMO — practice orders (dashed, marked DEMO) until ${fmtTime(demo.until)}. Real orders still show. End it in Settings.`);
