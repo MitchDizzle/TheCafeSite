@@ -12,8 +12,6 @@ const { execFileSync } = require("child_process");
 const KITCHEN = path.join(__dirname, "..");
 // Reaching the website: the folder above the kitchen's, or src/ by name.
 const OUTSIDE = [/\bDIR,\s*"\.\."/, /__dirname,\s*"\.\.",\s*"\.\.",\s*"\.\."/, /\.\.\/\.\.\/src\//, /"\.\.",\s*"src"/, /\.\.\/\.\.\/\.\.\/\.\.\//];
-// The git checkout itself, until the updater finds its repos (A7).
-const LATER = new Set(["lib/startlog.js", "lib/system.js"]);
 
 function files(dir, rel = "") {
   const out = [];
@@ -28,7 +26,6 @@ function files(dir, rel = "") {
 test("nothing outside cafe\\ reaches the website beside the board", () => {
   const found = [];
   for (const f of files(KITCHEN)) {
-    if (LATER.has(f)) continue;
     const text = fs.readFileSync(path.join(KITCHEN, f), "utf8");
     text.split("\n").forEach((line, i) => { if (OUTSIDE.some((re) => re.test(line))) found.push(`${f}:${i + 1}: ${line.trim()}`); });
   }

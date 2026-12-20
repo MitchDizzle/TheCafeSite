@@ -32,8 +32,13 @@ set BOARD_BRANCH=main
 rem Which branch this copy is on now, and whether to update it. Worked out
 rem BEFORE the update block, because cmd expands %VARS% when it reads the
 rem block, not as it runs.
+rem The checkout this board is in, found by git (KDS split A7): the folder
+rem above today, the board's own folder once it is a repo of its own. Empty
+rem when this isn't a git checkout.
+set REPO=
+for /f "delims=" %%R in ('git -C "%~dp0." rev-parse --show-toplevel 2^>nul') do set "REPO=%%R"
 set HERE=
-for /f "delims=" %%B in ('git -C .. rev-parse --abbrev-ref HEAD 2^>nul') do set HERE=%%B
+if defined REPO for /f "delims=" %%B in ('git -C "%REPO%" rev-parse --abbrev-ref HEAD 2^>nul') do set HERE=%%B
 set UPDATE=no
 if "%HERE%"=="%BOARD_BRANCH%" set UPDATE=yes
 if "%HERE%"=="kitchen-board" set UPDATE=yes
@@ -56,7 +61,7 @@ rem ends by starting the (possibly new) file afresh.
   if errorlevel 1 (
     echo git was not found on this PC, so the board cannot update itself.
     echo Install Git for Windows, or check it is on the PATH. Starting the version already here.
-  ) else if not exist "..\.git" (
+  ) else if not defined REPO (
     echo This folder is not a git checkout, so the board cannot update itself.
   ) else if "%UPDATE%"=="no" (
     echo This copy is on the branch "%HERE%", not %BOARD_BRANCH%: not updating it.
@@ -64,12 +69,12 @@ rem ends by starting the (possibly new) file afresh.
     timeout /t 5 >nul
   ) else (
     echo Updating the board from %BOARD_BRANCH%...
-    git -C .. fetch origin %BOARD_BRANCH%
+    git -C "%REPO%" fetch origin %BOARD_BRANCH%
     rem "call echo %%TIME%%": the time when the line runs. A plain %TIME%
     rem in this block would be the time the block was read.
     >>"%LOG%" call echo %%DATE%% %%TIME%%  bat      fetched %BOARD_BRANCH%
-    git -C .. checkout %BOARD_BRANCH%
-    git -C .. merge --ff-only origin/%BOARD_BRANCH%
+    git -C "%REPO%" checkout %BOARD_BRANCH%
+    git -C "%REPO%" merge --ff-only origin/%BOARD_BRANCH%
     if errorlevel 1 (
       >>"%LOG%" call echo %%DATE%% %%TIME%%  bat      could not update, starting the version already here
       echo Could not update. Starting the version already on this PC.

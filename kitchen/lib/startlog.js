@@ -8,7 +8,7 @@
 // Kept to the last KEEP lines.
 const fs = require("fs");
 const path = require("path");
-const { DIR, DATA, MOCK } = require("./config");
+const { DATA, MOCK } = require("./config");
 
 const FILE = path.join(DATA, MOCK ? "start-log-mock.txt" : "start-log.txt");
 const KEEP = 400;
@@ -34,20 +34,8 @@ function trim() {
   } catch {}
 }
 
-// Which commit this copy runs, as git shows it (f604b7b), read straight from
-// the repo's files so starting up doesn't wait on git. "?" if it can't tell.
-function version() {
-  try {
-    const git = path.join(DIR, "..", ".git");
-    const head = fs.readFileSync(path.join(git, "HEAD"), "utf8").trim();
-    if (!head.startsWith("ref: ")) return head.slice(0, 7);
-    const ref = head.slice(5);
-    try { return fs.readFileSync(path.join(git, ref), "utf8").trim().slice(0, 7); } catch {}
-    const line = fs.readFileSync(path.join(git, "packed-refs"), "utf8").split(/\r?\n/).find((l) => l.endsWith(` ${ref}`));
-    return line ? line.slice(0, 7) : "?";
-  } catch {
-    return "?";
-  }
-}
+// Which commit this copy runs, as git shows it (f604b7b): lib/repos.js finds
+// the checkout (and the home's, after a "+"). "?" if it can't tell.
+const version = () => require("./repos").version();
 
 module.exports = { FILE, note, trim, version };

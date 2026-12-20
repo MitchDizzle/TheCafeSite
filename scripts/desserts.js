@@ -1,10 +1,12 @@
 // Reads the desserts from Square, as the kitchen board's Manage -> Desserts
-// has them (kitchen/modules/desserts/desserts.js: config.json's dessertItems, then the
-// rest of the Desserts category), and writes src/_data/desserts.json for
-// the dessert signs. `npm run desserts`; `npm run build` runs it first.
+// has them, and writes src/_data/desserts.json for the dessert signs.
+// `npm run desserts`; `npm run build` runs it first.
 //
-// It needs the Square token in kitchen/config.json, which only the
-// kitchen PC and the owner's own copy have. Without one (the GitHub
+// It asks the kitchen board beside the website (`node <board>/cli.js
+// desserts`, KDS split A7): kitchen/ in this checkout today, or the
+// KitchenDisplaySystem clone beside it with its CafeKitchen home after the
+// move. The board needs its Square token, which only the kitchen PC and
+// the owner's own copy have. Without a board or a token (the GitHub
 // deploy) it says so and leaves desserts.json as it was committed, so
 // commit the file after it changes.
 //
@@ -14,9 +16,30 @@
 const fs = require("fs");
 const path = require("path");
 
+const { execFileSync } = require("child_process");
+
 const ROOT = path.join(__dirname, "..");
-const CONFIG = path.join(ROOT, "kitchen", "config.json");
 const OUT = path.join(ROOT, "src", "_data", "desserts.json");
+
+// The board beside the website: its cli.js and the home to run it on.
+function board() {
+  const beside = [
+    { cli: path.join(ROOT, "kitchen", "cli.js"), args: [] },
+    { cli: path.join(ROOT, "..", "KitchenDisplaySystem", "cli.js"), args: ["--home", path.join(ROOT, "..", "CafeKitchen")] },
+  ];
+  return beside.find((b) => fs.existsSync(b.cli)) || null;
+}
+
+// Asks it. null when it has nothing to say (no token); throws when Square
+// couldn't be read.
+function ask(b) {
+  try {
+    return JSON.parse(execFileSync(process.execPath, [b.cli, "desserts", ...b.args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 120000, maxBuffer: 64 << 20 }));
+  } catch (err) {
+    if (err.status === 2) return null;
+    throw new Error(String(err.stderr || err.message).trim().split(/\r?\n/).pop());
+  }
+}
 
 // A kind's name on a sign: "Regular" (a dessert made from Manage ->
 // Desserts has only that) is the item itself, one word is a flavor of it
@@ -28,16 +51,17 @@ function label(item, kind) {
 }
 
 async function main() {
-  let token = "";
-  try { token = JSON.parse(fs.readFileSync(CONFIG, "utf8")).accessToken || ""; } catch { /* no config here */ }
-  if (!token) {
-    console.log("Desserts: no Square token here (kitchen/config.json), so src/_data/desserts.json is left as committed.");
+  const b = board();
+  if (!b) {
+    console.log("Desserts: no kitchen board beside the website, so src/_data/desserts.json is left as committed.");
     return;
   }
-  // A development copy: the kitchen lib then never acts like the kitchen PC.
-  process.env.KITCHEN_DEV = "1";
-  const { dessertItems } = require("../kitchen/modules/desserts/desserts");
-  const items = (await dessertItems())
+  const answer = ask(b);
+  if (!answer) {
+    console.log("Desserts: no Square token here (the kitchen board's config.json), so src/_data/desserts.json is left as committed.");
+    return;
+  }
+  const items = answer.items
     .filter((i) => !i.missing && i.pos !== false) // off the POS: not being sold
     .map((i) => ({
       name: i.name,
@@ -47,14 +71,10 @@ async function main() {
         .map((l) => ({ name: l.name, options: l.options.filter((o) => !o.off).map((o) => o.name) }))
         .filter((l) => l.options.length),
     }));
-
   // The fridge's drinks the board's dessert signs can carry (Mitch
   // 2026-11-23: the Starbucks Frappuccino and the juice), at Square's price,
   // for the colour counter sign (studio/sign-desserts.njk, Mitch 2026-12-01).
-  let drinks = [];
-  try { drinks = await require("../kitchen/cafe/signs/signs").fridgeDrinks(); } catch (err) {
-    console.error(`Desserts: the fridge's drinks couldn't be read (${err.message}).`);
-  }
+  const drinks = answer.drinks || [];
 
   const before = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, "utf8")) : {};
   const data = {
