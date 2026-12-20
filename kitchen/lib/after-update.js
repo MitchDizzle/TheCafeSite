@@ -49,7 +49,7 @@ function checks() {
 // the GitHub copy), copied as they are. Returns the folder, or "".
 function keepCopy(from) {
   try {
-    const dest = path.join(COPIES, `${localDate()} ${String(from).replace(/[^\w.-]/g, "")}`);
+    const dest = path.join(COPIES, `${localDate()} from ${String(from).replace(/[^\w. -]/g, "")}`);
     fs.mkdirSync(dest, { recursive: true });
     if (fs.existsSync(CONFIG_FILE)) fs.copyFileSync(CONFIG_FILE, path.join(dest, "config.json"));
     for (const d of fs.readdirSync(DATA, { withFileTypes: true })) {
