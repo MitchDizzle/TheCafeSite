@@ -178,6 +178,10 @@ const DEFAULTS = {
   // reservationsUrl overrides it.
   reservationsKey: "",
   reservationsUrl: "",
+  // The same two by their newer names (2026-12-20: the script does more
+  // than reservations). Either name works; these win.
+  googleScriptKey: "",
+  googleScriptUrl: "",
   // A table booked for today gets its own row at the top of the front page
   // from this many minutes before its time. (Not on the kitchen board, Mitch
   // 2026-11-08: the cooks don't need it.)
@@ -186,7 +190,7 @@ const DEFAULTS = {
   // (Central, HH:MM, 24-hour) on every day with orders, to the cafe's email
   // and these. Where it starts: once it's saved in Manage -> Numbers ->
   // Print a report, "Emailed every day", that is what's used. Sent through
-  // the reservations Google script, so it needs reservationsKey.
+  // the Google script, so it needs googleScriptKey.
   reportTime: "14:10",
   reportTo: [],
   // DoorDash's commission, in percent, for the printed report's "about $X
@@ -197,6 +201,13 @@ const DEFAULTS = {
   // clock is set to it; auto off goes by it). KDS split A4.
   businessName: "The Café",
   timeZone: "America/Chicago",
+  // The business's email, phone, address and website, for the Google
+  // script's emails (lib/google-script.js sends them to it). "" = the
+  // website's (site.json), when the website is beside the board.
+  businessEmail: "",
+  businessPhone: "",
+  businessAddress: "",
+  businessWebsite: "",
   // Which of the board's modules (kitchen/modules/<name>, lib/modules.js)
   // are on, by folder name: ["tax-exempt"]. null = every module there.
   modules: null,
@@ -204,7 +215,7 @@ const DEFAULTS = {
 
 // Settings that are the cafe's own and have no meaningful default: never
 // flagged as "differs from the default".
-const OWN = new Set(["accessToken", "locationIds", "skipItems", "frontKey", "updatePin", "dailyItems", "dessertItems", "openDays", "autoHandoffMinutes", "backupDir", "backupRepo", "reservationsKey", "reservationsUrl", "reportTime", "reportTo", "doordashFeePercent", "modules", "businessName", "timeZone"]);
+const OWN = new Set(["accessToken", "locationIds", "skipItems", "frontKey", "updatePin", "dailyItems", "dessertItems", "openDays", "autoHandoffMinutes", "backupDir", "backupRepo", "reservationsKey", "reservationsUrl", "reportTime", "reportTo", "doordashFeePercent", "modules", "businessName", "timeZone", "googleScriptKey", "googleScriptUrl", "businessEmail", "businessPhone", "businessAddress", "businessWebsite"]);
 
 // What's worth knowing about config.json, in plain words. Written to the
 // program window at startup and shown on /check.

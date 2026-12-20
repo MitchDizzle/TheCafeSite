@@ -10,7 +10,7 @@
 // page goes as an .html file instead, to open in a browser and print.
 //
 // Sent through the cafe's Google Apps Script (google-script/Code.gs,
-// "report"), the one the reservations use, so it needs reservationsKey.
+// "report"), the one the reservations use, so it needs googleScriptKey.
 // When and to whom is set in Manage -> Numbers -> Print a report, "Emailed
 // every day" (kept in data\report-mail.json); config.json's reportTime and
 // reportTo are only where that starts. A report that couldn't go (the PC was
@@ -78,10 +78,8 @@ function saveSettings(input) {
   return settings();
 }
 
-// The cafe's own address, which Code.gs always sends to (CAFE.email there).
-function cafeEmail() {
-  try { return require("./site").json("site.json").email || ""; } catch { return ""; }
-}
+// The business's own address, which Code.gs always sends to.
+const cafeEmail = () => googleScript.business().email;
 
 // ---------------------------------------------------------------- the PDF
 
@@ -130,7 +128,7 @@ const fileDate = (r) => (r.single ? r.from : `${r.from} to ${r.to}`);
 // only for remembering what the schedule has sent.
 async function email(from, to, why, kind = from === to ? "day" : "week") {
   if (MOCK) throw plain("Test mode: nothing is emailed.");
-  if (!googleScript.google()) throw plain("Not set up: emailing goes through the reservations Google script, and this PC has no reservationsKey in config.json.");
+  if (!googleScript.google()) throw plain("Not set up: emailing goes through the Google script, and this PC has no googleScriptKey in config.json.");
   stats.recordHistoryNow();
   const r = report.buildReport(from, to);
   if (!r) throw plain(from === to ? "No orders saved that day." : "No orders saved in those days.");
@@ -240,7 +238,7 @@ function status() {
 function line() {
   const s = settings();
   if (MOCK) return "test mode: never emailed.";
-  if (!googleScript.google()) return "not emailed: needs the reservations Google script (reservationsKey in config.json). Manage can still print it.";
+  if (!googleScript.google()) return "not emailed: needs the Google script (googleScriptKey in config.json). Manage can still print it.";
   if (!timeWords(s.time) || (!s.daily && !s.weekly)) return "switched off in Manage.";
   const st = status();
   return `${[s.daily && "the day's", s.weekly && `the week's (${st.weekDay})`].filter(Boolean).join(" and ")} at ${st.timeWords}${DEV ? " (not by itself from a development copy)" : ""}` +

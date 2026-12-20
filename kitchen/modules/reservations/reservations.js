@@ -21,7 +21,7 @@
 // the cafe's day and every QUIET_MINUTES through the night stays far under
 // it (about 300 checks, well under 15 minutes, a day).
 //
-// Without reservationsKey in config.json there is no Google: the book is
+// Without googleScriptKey (or reservationsKey) in config.json there is no Google: the book is
 // this PC's alone and nothing is emailed.
 //
 // The front page and Today's report get screenView(): today's tables and the
@@ -42,7 +42,7 @@ const UPCOMING_DAYS = 14;
 const KEEP_DAYS = 400; // older days are dropped from the file (the sheet keeps them)
 const STATUSES = new Set(["request", "booked", "seated", "declined", "canceled", "removed"]);
 
-const { siteSettings, holdMinutes, scriptUrl, google, callScript } = require("../../lib/google-script");
+const { siteSettings, holdMinutes, scriptUrl, scriptKey, google, callScript } = require("../../lib/google-script");
 
 // For /check and Manage: the last call to Google, good or not.
 const syncStatus = { at: null, error: null };
@@ -192,7 +192,7 @@ function syncNow() {
 
 function startReservations() {
   if (!google()) {
-    if (!MOCK && cfg.reservationsKey) console.log("Reservations: reservationsKey is set but there's no script address (reservations.formUrl in the website's site.json).");
+    if (!MOCK && scriptKey()) console.log("Reservations: googleScriptKey is set but there's no script address (reservations.formUrl in the website's site.json).");
     return;
   }
   if (DEV) console.log("Reservations: a development copy talks to the real Google sheet. Careful: Accept emails real customers.");
@@ -338,8 +338,8 @@ function manageView() {
 // For /check.
 function reservationsLine() {
   if (MOCK) return "test mode: made-up reservations, never sent to Google.";
-  if (!cfg.reservationsKey) return "on this PC only (no reservationsKey in config.json, so no website requests or emails).";
-  if (!scriptUrl()) return "reservationsKey is set, but the website has no reservations.formUrl yet.";
+  if (!scriptKey()) return "on this PC only (no googleScriptKey in config.json, so no website requests or emails).";
+  if (!scriptUrl()) return "googleScriptKey is set, but the website has no reservations.formUrl yet.";
   const when = syncStatus.at ? new Date(syncStatus.at).toLocaleTimeString() : "not yet";
   const waiting = book.list.filter((r) => r.sync).length;
   const unread = syncStatus.unreadable ? ` Request(s) in the sheet it can't read: ${syncStatus.unreadable}.` : "";

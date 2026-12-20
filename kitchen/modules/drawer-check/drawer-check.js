@@ -10,7 +10,7 @@
 // Square's Cash Drawer Shifts API (read only, the token needs
 // CASH_DRAWER_READ). The email goes through the cafe's Google Apps Script's
 // "report" action, the one the 2:10 report uses, with no attachment, so it
-// needs reservationsKey like that does. Test mode and development copies
+// needs googleScriptKey like that does. Test mode and development copies
 // never send it.
 const fs = require("fs");
 const path = require("path");

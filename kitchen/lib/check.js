@@ -91,6 +91,7 @@ ${catalog.error ? `<b style="color:#A02F26">${esc(catalog.error)}</b> (skipping 
 <p>Backup: ${backupLine()}</p>
 ${require("./modules").checkLines().map((l) => `<p>${esc(l)}</p>`).join("\n")}
 <p>Emailed report: ${esc(require("./report-mail").line())}</p>
+<p>Google script: ${esc(require("./google-script").line())}</p>
 <p>After an update: ${esc(require("./after-update").line())}</p>
 ${cfg.notes.length ? `<h2>config.json</h2><ul>${cfg.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : "<p>config.json: no problems found.</p>"}
 <p>${rows.length} order(s) came back from Square. Refresh to update.</p>
