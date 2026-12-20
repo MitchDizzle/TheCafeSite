@@ -1,5 +1,5 @@
 /* Counts (modules/counts/front.js): what's left today, a line at the top of the front page. */
-.counts-line { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0.4rem 1.2rem; background: #EAF4F3; border-bottom: 1px solid var(--line); }
+.counts-line { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0.4rem 1.2rem; background: var(--teal-faint); border-bottom: 1px solid var(--line); }
 .counts-line[hidden] { display: none; }
 .counts-line button { font: inherit; font-weight: 800; padding: 0.25rem 0.7rem; border: 2px solid var(--teal); border-radius: 0.4rem; background: var(--paper); color: var(--text); cursor: pointer; }
 .counts-line button.over { border-color: var(--red); color: var(--red-dark); }

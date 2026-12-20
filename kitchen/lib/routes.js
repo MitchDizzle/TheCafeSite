@@ -118,7 +118,6 @@ const STATIC = {
   "/christmas.css": "christmas.css",
   "/christmas.js": "christmas.js",
   "/front/manage.css": "front/manage.css",
-  "/front/dark.css": "front/dark.css",
   "/front/specials.js": "front/specials.js",
   "/front/reports.js": "front/reports.js",
   "/front/leave-off.js": "front/leave-off.js",

@@ -30,9 +30,9 @@ body {
   gap: 0.25em;
   padding: 0 0.45em 0 0.3em;
   border-radius: 0.3rem;
-  background: #fff;
-  color: #C21200;
-  box-shadow: inset 0 0 0 0.1em #C21200;
+  background: var(--white);
+  color: var(--alarm-strong);
+  box-shadow: inset 0 0 0 0.1em var(--alarm-strong);
   font-weight: 900;
   letter-spacing: 0.02em;
   white-space: nowrap;

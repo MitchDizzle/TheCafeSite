@@ -1,7 +1,7 @@
 /* Desserts (modules/desserts/front.js): photo on the left, options beside it. */
 .m-dessert { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; align-items: start; }
 .m-photo { display: grid; gap: 0.4rem; justify-items: center; }
-.m-photo img, .m-photo .m-nophoto { width: 7.5rem; height: 7.5rem; object-fit: cover; border-radius: 0.45rem; border: 1px solid var(--line); background: #F1ECE3; }
+.m-photo img, .m-photo .m-nophoto { width: 7.5rem; height: 7.5rem; object-fit: cover; border-radius: 0.45rem; border: 1px solid var(--line); background: var(--hover-warm); }
 .m-photo label { font-weight: 800; font-size: 0.92rem; color: var(--teal-dark); cursor: pointer; text-decoration: underline; }
 .m-photo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .m-photo-msg { font-size: 0.85rem; color: var(--muted); text-align: center; }
@@ -49,7 +49,7 @@
 .m-kind.out input { border-color: var(--red-dark); }
 .m-kind.gone .m-kind-name { color: var(--muted); text-decoration: line-through; }
 .m-kind.gone .m-kind-name::after { content: none; }
-.m-kind.new { background: #FFFBF2; border-radius: 0.35rem; }
+.m-kind.new { background: var(--amber-faint); border-radius: 0.35rem; }
 /* Under each kind, its name on the dessert signs (Mitch 2026-12-15). */
 .m-kind .m-kind-sign { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.5rem; margin: -0.15rem 0 0.35rem; font-size: 0.85rem; font-weight: 700; color: var(--muted); }
 .m-kind .m-kind-sign input { flex: 1; min-width: 0; font-size: 0.98rem; text-align: left; padding: 0.25rem 0.45rem; border-width: 1.5px; }

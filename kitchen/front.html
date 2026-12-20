@@ -17,11 +17,11 @@
 <link rel="stylesheet" href="/kitchen.css">
 <link rel="stylesheet" href="/theme/theme.css">
 <link rel="stylesheet" href="/front/manage.css">
-<link rel="stylesheet" href="/front/dark.css">
+<link rel="stylesheet" href="/theme/dark.css">
 <link rel="stylesheet" href="/christmas.css">
 <!-- module styles -->
 <!-- Dark or light, this device's choice (Settings), put on before the page
-     draws so it never flashes white. front/dark.css has the dark look. -->
+     draws so it never flashes white. theme/dark.css has the dark look. -->
 <script>
   (() => {
     let t = "light";
@@ -105,7 +105,7 @@
     text-align: left;
     font-weight: 700;
   }
-  .bar .undo-menu button:hover { background: #F1ECE3; }
+  .bar .undo-menu button:hover { background: var(--hover-warm); }
   .undo-menu .main { font-weight: 400; color: var(--muted); }
   .undo-menu .when { margin-left: auto; font-weight: 400; color: var(--muted); white-space: nowrap; }
 
@@ -124,13 +124,13 @@
   .bar button.sound-off { border-color: var(--amber); color: var(--amber); }
   .bar #sound.sound-off .muted-only { display: inline; }
 
-  .alert { padding: 0.6rem 1.2rem; background: var(--amber); color: #1A1A1A; font-weight: 700; }
+  .alert { padding: 0.6rem 1.2rem; background: var(--amber); color: var(--black); font-weight: 700; }
   .alert[hidden] { display: none; }
-  .alert.demo-banner { background: #E7D9F3; color: #3D1A5C; }
-  .demo-tag { display: inline-block; padding: 0 0.4rem; margin-right: 0.4rem; border-radius: 0.25rem; background: #E7D9F3; color: #5B2A86; font-weight: 900; }
+  .alert.demo-banner { background: var(--practice-soft); color: var(--practice-ink); }
+  .demo-tag { display: inline-block; padding: 0 0.4rem; margin-right: 0.4rem; border-radius: 0.25rem; background: var(--practice-soft); color: var(--practice); font-weight: 900; }
   .order.demo { border-style: dashed; }
   /* Items added to an order the kitchen already had: their own card. */
-  .added-tag { display: inline-block; padding: 0 0.35rem; margin-left: 0.3rem; border-radius: 0.25rem; background: #D7F3F1; color: #0E2A33; font-size: 0.85em; font-weight: 900; white-space: nowrap; }
+  .added-tag { display: inline-block; padding: 0 0.35rem; margin-left: 0.3rem; border-radius: 0.25rem; background: var(--new-soft); color: var(--deep); font-size: 0.85em; font-weight: 900; white-space: nowrap; }
 
   .dining { display: inline-block; white-space: nowrap; padding: 0 0.35rem; border-radius: 0.25rem; background: var(--teal-dark); color: var(--cream); }
   .dining.here { background: transparent; color: var(--teal-dark); border: 1.5px solid var(--teal-dark); }
@@ -173,7 +173,7 @@
   .filter-menu[hidden] { display: none; }
   .filter-menu .f-head { margin: 0.1rem 0.4rem 0.35rem; font-weight: 800; color: var(--muted); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.06em; }
   .filter-menu label { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0.5rem; border-radius: 0.35rem; font-weight: 700; cursor: pointer; }
-  .filter-menu label:hover { background: #F1ECE3; }
+  .filter-menu label:hover { background: var(--hover-warm); }
   .filter-menu input { width: 1.2rem; height: 1.2rem; margin: 0; accent-color: var(--teal-dark); }
   .filter-menu .n { margin-left: auto; font-weight: 400; color: var(--muted); }
   .filter-menu .f-foot { display: flex; gap: 0.5rem; margin-top: 0.4rem; padding-top: 0.5rem; border-top: 1px solid var(--line); }
@@ -292,10 +292,10 @@
 
   /* What the counter adds. Tap to tick it off while bagging; the ticks are
      kept on this device only and vanish with the order. */
-  .front-items { background: #FFF7E6; }
-  .front-items .label { color: #8A5A0B; }
+  .front-items { background: var(--amber-soft); }
+  .front-items .label { color: var(--amber-ink); }
   .front-items li { cursor: pointer; border-radius: 0.3rem; user-select: none; }
-  .front-items li:hover { background: #FCEBC8; }
+  .front-items li:hover { background: var(--amber-soft-hover); }
   .front-items li { grid-template-columns: 1.6rem 1.8rem 1fr; }
   .box { font-size: 1.15rem; line-height: 1.2; }
   .box::before { content: "\2610"; }
@@ -308,10 +308,10 @@
      DoorDash order, listed at the top of its card to tick off before the
      Dasher takes it (client 2026-11-10). Red until every line is ticked,
      then green. Ticks are this device's, like the front's. */
-  .bag-band { background: #FBE3E1; border-left: 0.4rem solid var(--red); }
-  .bag-band .label { color: #7A1F18; font-weight: 900; }
+  .bag-band { background: var(--red-soft); border-left: 0.4rem solid var(--red); }
+  .bag-band .label { color: var(--red-ink); font-weight: 900; }
   .bag-band li { cursor: pointer; border-radius: 0.3rem; user-select: none; grid-template-columns: 1.6rem 1.8rem 1fr; }
-  .bag-band li:hover { background: #F7CFCB; }
+  .bag-band li:hover { background: var(--red-soft-hover); }
   .bag-band li.got { color: var(--muted); }
   .bag-band li.got .item-name { text-decoration: line-through; }
   .bag-band li.got .box::before { content: "\2611"; color: var(--green); }
@@ -321,8 +321,8 @@
   .bag-band.all-in .bag-all { display: block; }
   .order.bag-todo { border: 2px solid var(--red); }
 
-  .note { margin: 0.2rem 0; padding: 0.3rem 0.5rem; background: #FFF0C2; border-left: 0.25rem solid var(--amber); font-weight: 700; white-space: pre-line; }
-  .note.allergy { background: #FBE3E1; border-left-color: var(--red); color: #7A1F18; }
+  .note { margin: 0.2rem 0; padding: 0.3rem 0.5rem; background: var(--note); border-left: 0.25rem solid var(--amber); font-weight: 700; white-space: pre-line; }
+  .note.allergy { background: var(--red-soft); border-left-color: var(--red); color: var(--red-ink); }
   .note.allergy::before { content: "\26A0  "; }
 
   .square { font-size: 0.92rem; font-weight: 700; }
@@ -338,7 +338,7 @@
     border: 0;
     border-radius: 0.4rem;
     background: var(--green);
-    color: #fff;
+    color: var(--white);
     font: inherit;
     font-size: 1.05rem;
     font-weight: 800;
@@ -354,13 +354,13 @@
   .handoff.hold { position: relative; overflow: hidden; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
   .handoff.hold .fill { position: absolute; inset: 0; width: 0; background: var(--green); }
   .handoff.hold .txt { position: relative; }
-  .order.cooking .handoff.hold.holding { color: #fff; border-color: var(--green); }
+  .order.cooking .handoff.hold.holding { color: var(--white); border-color: var(--green); }
   .handoff.hold.holding .fill { width: 100%; transition: width 1s linear; }
   .order.cooking .handoff.hold.hint { color: var(--red-dark); border-color: var(--red); }
   @media (prefers-reduced-motion: reduce) { .handoff.hold.holding .fill { transition: none; } }
 
   /* Not paid: cooked like any other order, but the front collects. */
-  .unpaid-band { background: #FBE3E1; color: #7A1F18; font-weight: 800; }
+  .unpaid-band { background: var(--red-soft); color: var(--red-ink); font-weight: 800; }
   .unpaid-band small { display: block; font-weight: 400; font-size: 0.9rem; color: var(--text); margin-top: 0.15rem; }
   .order.unpaid { border-color: var(--red); }
   .order .actions.two { display: flex; gap: 0.6rem; }
@@ -376,13 +376,13 @@
     font-weight: 800;
     cursor: pointer;
   }
-  .cancel-unpaid:hover { background: #FBE3E1; }
+  .cancel-unpaid:hover { background: var(--red-soft); }
 
   /* Not on the kitchen board yet (DoorDash waiting for its Dasher, or a
      pickup in the WAIT UNTIL row). Says why and when it goes on by itself,
      with a button for when the Dasher or the customer is here early. Teal,
      not red: nothing is wrong. */
-  .dasher-band { background: #E3EEF1; }
+  .dasher-band { background: var(--teal-soft); }
   .dasher-band p { margin: 0 0 0.45rem; font-weight: 700; color: var(--teal-dark); }
   .dasher-band small { display: block; font-weight: 400; font-size: 0.9rem; color: var(--text); margin-top: 0.15rem; }
   .send-kitchen {
@@ -397,13 +397,13 @@
     font-weight: 800;
     cursor: pointer;
   }
-  .send-kitchen:hover { background: #fff; }
+  .send-kitchen:hover { background: var(--white); }
   /* An amber line at the top: an update waiting, and the modules' own
      (Tax exempt's sales still without an exemption number). */
-  .taxfree { padding: 0.5rem 1.2rem; background: #FFF7E6; border-bottom: 1px solid var(--line); }
+  .taxfree { padding: 0.5rem 1.2rem; background: var(--amber-soft); border-bottom: 1px solid var(--line); }
   .taxfree[hidden] { display: none; }
   .taxfree button { font: inherit; font-weight: 800; padding: 0.3rem 0.8rem; border: 2px solid var(--action); border-radius: 0.4rem; background: var(--paper); color: var(--text); cursor: pointer; text-align: left; }
-  .test-tag { display: inline-block; padding: 0 0.4rem; margin-right: 0.4rem; border-radius: 0.25rem; background: #DDE3E6; color: var(--text); font-weight: 900; }
+  .test-tag { display: inline-block; padding: 0 0.4rem; margin-right: 0.4rem; border-radius: 0.25rem; background: var(--test-soft); color: var(--text); font-weight: 900; }
 </style>
 </head>
 <body>
@@ -1425,7 +1425,7 @@
   }
 
   // ---- Settings (Mitch 2026-12-08): this device's own look, no PIN.
-  // Dark mode (front/dark.css; put on in <head> before the page draws) and,
+  // Dark mode (theme/dark.css; put on in <head> before the page draws) and,
   // in December, the Christmas lights.
   const THEME_KEY = "front-theme";
   const darkQuery = matchMedia("(prefers-color-scheme: dark)");

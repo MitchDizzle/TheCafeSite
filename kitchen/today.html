@@ -46,8 +46,8 @@
     padding: 0.35rem 0.7rem; border: 2px solid var(--cream); border-radius: 0.4rem;
     background: transparent; color: var(--cream); text-decoration: none; cursor: pointer;
   }
-  .alert { padding: 0.6rem 1rem; background: var(--amber); color: #1A1A1A; font-weight: 700; }
-  .alert.practice { background: #E7D9F3; color: #3D1A5C; }
+  .alert { padding: 0.6rem 1rem; background: var(--amber); color: var(--black); font-weight: 700; }
+  .alert.practice { background: var(--practice-soft); color: var(--practice-ink); }
   .alert[hidden] { display: none; }
   main { max-width: 40rem; margin: 0 auto; padding: 0.8rem max(0.9rem, env(safe-area-inset-right)) max(3rem, env(safe-area-inset-bottom)) max(0.9rem, env(safe-area-inset-left)); }
   h2 { margin: 1.6rem 0 0.5rem; font-family: var(--font-head); font-size: 1.2rem; line-height: 1.2; color: var(--text); }
@@ -90,12 +90,12 @@
   .hours .bars { display: grid; gap: 2px; }
   .hours .bar-row { display: flex; align-items: center; gap: 0.4rem; min-height: 0.9rem; }
   .hours .fill { height: 0.8rem; border-radius: 0 4px 4px 0; background: var(--teal); min-width: 2px; }
-  .hours .fill.then { height: 0.45rem; background: #A9B5BA; }
+  .hours .fill.then { height: 0.45rem; background: var(--then); }
   .hours .n { font-size: 0.8rem; font-variant-numeric: tabular-nums; }
   .hours .bar-row.then .n { color: var(--muted); }
   .key { display: flex; gap: 1rem; margin-bottom: 0.6rem; font-size: 0.85rem; color: var(--muted); }
   .key i { display: inline-block; width: 0.9rem; height: 0.6rem; margin-right: 0.3rem; border-radius: 2px; background: var(--teal); vertical-align: middle; }
-  .key i.then { background: #A9B5BA; height: 0.4rem; }
+  .key i.then { background: var(--then); height: 0.4rem; }
 
   ol.top { margin: 0; padding-left: 1.6rem; }
   ol.top li { padding: 0.15rem 0; }
@@ -115,14 +115,14 @@
   .o .kind { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
   .o .what { margin-top: 0.15rem; font-size: 0.92rem; }
   .tag { display: inline-block; padding: 0 0.35rem; margin-left: 0.3rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 900; vertical-align: 1px; }
-  .tag.unpaid { background: #FBE3E1; color: #7A1F18; }
-  .tag.demo { background: #E7D9F3; color: #5B2A86; }
+  .tag.unpaid { background: var(--red-soft); color: var(--red-ink); }
+  .tag.demo { background: var(--practice-soft); color: var(--practice); }
 
   /* The PIN, when this phone doesn't remember it yet. */
   form.pin { display: grid; gap: 0.6rem; }
   form.pin input[type=password] { font: inherit; font-size: 1.3rem; padding: 0.5rem 0.7rem; border: 2px solid var(--line); border-radius: 0.4rem; width: 100%; }
   form.pin .row { display: flex; gap: 0.6rem; align-items: center; }
-  form.pin button { font: inherit; font-weight: 800; padding: 0.55rem 1.2rem; border: 0; border-radius: 0.4rem; background: var(--red); color: #fff; cursor: pointer; }
+  form.pin button { font: inherit; font-weight: 800; padding: 0.55rem 1.2rem; border: 0; border-radius: 0.4rem; background: var(--red); color: var(--white); cursor: pointer; }
   .error { color: var(--red-dark); font-weight: 700; margin: 0; }
   [hidden] { display: none !important; }
 </style>
