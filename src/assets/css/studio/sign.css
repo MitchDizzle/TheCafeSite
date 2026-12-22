@@ -630,6 +630,13 @@
     min-height: 0.2in;
 }
 
+/* A plate with no side (Macho Nachos, Mitch 2026-12-22): no boxes and no
+   swaps, so the plate is set bigger, in the middle of the room they left. */
+.td.ts--noside .ts-plate { font-size: 1.2in; line-height: 1.05; margin-top: auto; }
+.td.ts--noside .ts-price { font-size: 0.62in; margin-top: 0.16in; }
+.td.ts--noside .ts-drink { font-size: 0.42in; margin-top: 0.08in; }
+.td.ts--noside .td-fill { flex: 0 0 auto; margin-top: auto; }
+
 .td-soup {
     text-align: center;
 }

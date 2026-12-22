@@ -376,13 +376,16 @@ function plateParts(d, { drink = false } = {}) {
       <div class="ts-picks">${picks.map((s, i) => `${i ? `<p class="ts-or">${both ? "and" : "or"}</p>` : ""}<p class="p-display ts-pick${s.length > 22 ? " ts-pick--long" : ""}">${esc(s)}</p>`).join("")}</div>
       ${both ? '<p class="ts-more">Like one better? Double up on it.</p><p class="ts-more">Each side is also sold separately.</p>' : ""}`;
   }
-  const cls = `${both ? " ts--both" : ""}${versions.length ? " ts--versions" : ""}${d.anySide ? " ts--any" : ""}`;
+  const cls = `${both ? " ts--both" : ""}${versions.length ? " ts--versions" : ""}${d.anySide ? " ts--any" : d.sides && d.sides.length ? "" : " ts--noside"}`;
   return { top, cls, both, def, plain };
 }
 
 // The sides to swap in, in a box (partials/studio/special-swaps.njk), with
 // `box` for its own class; "" when there are none.
 function swapParts(d, { swapSides = [], soupSide = false } = {}, box = "ts-regular") {
+  // A plate with no side (Macho Nachos) has none to swap: no box (Mitch
+  // 2026-12-22: it listed the regular sides).
+  if (!d.anySide && !(d.sides && d.sides.length)) return "";
   const { both, def, plain } = plateParts(d);
   // Each half of an "A or B" side counts as the plate's own, so it isn't
   // listed again under the swaps.

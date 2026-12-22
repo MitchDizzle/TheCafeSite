@@ -5,7 +5,7 @@ canvasW: "8.5in"
 canvasH: "11in"
 pageSize: "8.5in 11in"
 pageCss: "/assets/css/studio/sign.css"
-signDate: "2026-12-01"
+signDate: "2026-12-22"
 tags: studio
 studioWeekly: true
 studioData: ["specials.json", "menu.json"]
@@ -35,7 +35,7 @@ studioOrder: 33
 {%- set picks = [def] if def else ((d.sides if both else (d.sides[0] or "").split(" or ")) if (d and d.sides) else []) %}
 {%- set platePrice = (d.price or specials.price) if d else "" %}
 {%- set plateDrink = specials.includesDrink %}
-<div class="canvas sign ts td{% if both %} ts--both{% endif %}{% if versions.length %} ts--versions{% endif %}{% if d and d.anySide %} ts--any{% endif %}">
+<div class="canvas sign ts td{% if both %} ts--both{% endif %}{% if versions.length %} ts--versions{% endif %}{% if d and d.anySide %} ts--any{% endif %}{% if d and d.special and not d.anySide and not (d.sides and d.sides.length) %} ts--noside{% endif %}">
     {%- if d and d.special %}
     <header class="td-top">
         <h2 class="p-display td-head ink-accent">Today&rsquo;s Special</h2>
