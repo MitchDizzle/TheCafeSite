@@ -97,6 +97,8 @@ test("signs: a pick of two sides, choice of side, and a plate with none", async 
   r = await signs.buildSigns(today);
   assert.equal(r.has.sides, false);
   assert.match(r.notes.join(" "), /Macho Nachos has no sides/);
+  assert.equal(r.has.today, true);
+  assert.doesNotMatch(r.html.slice(r.html.indexOf('data-page="today"')), /class="sw-choice|comes with/, "a plate with no side lists none (Mitch 2026-12-22)");
   delete plan.days[today];
 });
 

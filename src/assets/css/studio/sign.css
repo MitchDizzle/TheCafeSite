@@ -630,6 +630,13 @@
     min-height: 0.2in;
 }
 
+/* A plate with no side (Macho Nachos, Mitch 2026-12-22): no boxes and no
+   swaps, so the plate is set bigger, in the middle of the room they left. */
+.td.ts--noside .ts-plate { font-size: 1.2in; line-height: 1.05; margin-top: auto; }
+.td.ts--noside .ts-price { font-size: 0.62in; margin-top: 0.16in; }
+.td.ts--noside .ts-drink { font-size: 0.42in; margin-top: 0.08in; }
+.td.ts--noside .td-fill { flex: 0 0 auto; margin-top: auto; }
+
 .td-soup {
     text-align: center;
 }
@@ -1218,6 +1225,23 @@
 .door--letter .cw-state { font-size: 0.42in; }
 .door--letter .dc-back { font-size: 0.54in; }
 .door--letter .dc-thanks { font-size: 0.4in; margin-top: 0.06in; }
+
+/* The holiday greeting with the closed days under it as a heads up
+   (sign-christmas-letter-bw): up on days the cafe is open, so the greeting
+   is the sign and "Closed" is a line that names its days. */
+.door--greeting { position: relative; }
+.dg-merry { font-size: 1.5in; line-height: 1; margin-top: 0.1in; }
+.dg-holiday { font-size: 2.1in; line-height: 1; white-space: nowrap; }
+.dg-rule {
+    width: 7in;
+    height: 0;
+    border-top: 0.03in solid #000;
+    margin: 0.4in auto 0.32in;
+}
+.dg-closed { font-size: 0.76in; line-height: 1.1; white-space: nowrap; }
+.door--greeting .dc-dates { font-size: 0.6in; margin-top: 0.1in; }
+.door--greeting .dc-back { font-size: 0.48in; }
+.dg-flake { position: absolute; transform: translate(-50%, -50%); }
 
 /* ── Tip jar label: two per sheet, cut on the dashes ─────── */
 

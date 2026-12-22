@@ -1,7 +1,8 @@
 {#- The sides to swap in (or pick from, on a choice-of-side day): shared by
     sign-todays-sides-bw.njk and sign-today.njk, with `swapClass` for the
-    box's own class. The kitchen board's is swapParts in kitchen/lib/signs.js. -#}
-    {%- if deli %}
+    box's own class. A plate with no side (Macho Nachos) has none to swap,
+    so no box (Mitch 2026-12-22). The kitchen board's is swapParts in kitchen/lib/signs.js. -#}
+    {%- if deli and d and (d.anySide or (d.sides and d.sides.length)) %}
     <section class="sw-choice {{ swapClass }}">
         <p class="p-display sw-choice-title">{% if def %}Or swap it for any of these{% elif d and d.anySide %}Comes with one side. Pick from:{% elif both %}Or swap a side for any of these{% else %}Or any of our regular sides{% endif %}</p>
         <ul class="sw-choices">
