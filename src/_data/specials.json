@@ -379,6 +379,46 @@
       "closed": "Christmas",
       "message": "See you Monday, December 28",
       "boardSavedAt": "2026-12-16T14:48:08.432Z"
+    },
+    {
+      "date": "2026-12-28",
+      "soup": "Chicken Noodle",
+      "special": "BBQ Beef Sandwich",
+      "anySide": true,
+      "boardSavedAt": "2026-12-22T16:46:20.471Z"
+    },
+    {
+      "date": "2026-12-29",
+      "soup": "Chili",
+      "special": "Chicken Enchilada Casserole",
+      "sides": [
+        "Rice",
+        "Beans"
+      ],
+      "boardSavedAt": "2026-12-22T16:46:20.472Z"
+    },
+    {
+      "date": "2026-12-30",
+      "soup": "Broccoli Cheese",
+      "special": "Bierocks",
+      "sides": [
+        "Mashed Potatoes & Gravy",
+        "Vegetable of the Day"
+      ],
+      "boardSavedAt": "2026-12-22T16:46:20.473Z"
+    },
+    {
+      "date": "2026-12-31",
+      "soup": "Potato Cheese",
+      "special": "Sausage Sub Sandwich",
+      "anySide": true,
+      "boardSavedAt": "2026-12-22T16:46:20.473Z"
+    },
+    {
+      "date": "2027-01-01",
+      "closed": "New Years Day",
+      "message": "Happy New Year!",
+      "boardSavedAt": "2026-12-22T16:46:20.473Z"
     }
   ]
 }
