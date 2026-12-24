@@ -2,7 +2,8 @@
 # /order — a short address we own that forwards to the online ordering
 # page in site.json. Printed QR codes (the door sign) point HERE rather than
 # at Square/Cash App directly, so if the ordering page ever changes, one edit
-# to site.json keeps every printed code working. Unlisted: noindex, off the
+# to site.json keeps every printed code working. On a closed day it says so
+# instead of forwarding (partials/site/order-closed.njk). Unlisted: noindex, off the
 # nav and the sitemap. With no ordering URL it falls back to the menu.
 permalink: /order.html
 eleventyExcludeFromCollections: true
@@ -14,12 +15,35 @@ eleventyExcludeFromCollections: true
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
-    <meta http-equiv="refresh" content="0; url={{ target }}">
+    <noscript><meta http-equiv="refresh" content="0; url={{ target }}"></noscript>
     <title>Order online | {{ site.name }}</title>
-    <script>location.replace({{ target | dump | safe }});</script>
+    {%- set orderCheckOnly = true %}
+    {% include "partials/site/order-closed.njk" %}
+    <script>
+        var orderNote = {{ "window.orderClosed()" if site.ordering.url else "null" }};
+        if (!orderNote) location.replace({{ target | dump | safe }});
+    </script>
 </head>
 <body style="font-family: sans-serif; padding: 2rem;">
-    <p>Taking you to our online ordering&hellip;</p>
-    <p><a href="{{ target }}">Continue to order online</a></p>
+    <div id="going">
+        <p>Taking you to our online ordering&hellip;</p>
+        <p><a href="{{ target }}">Continue to order online</a></p>
+    </div>
+    <div id="closed" hidden>
+        <h1>Online ordering is closed</h1>
+        <p>We&rsquo;re closed <span id="days"></span>.</p>
+        <p>We&rsquo;re open again <strong id="back"></strong>.</p>
+        <p id="message"></p>
+        <p><a href="/menu">See the menu</a></p>
+    </div>
+    <script>
+        if (orderNote) {
+            document.getElementById('days').textContent = orderNote.days;
+            document.getElementById('back').textContent = orderNote.back;
+            document.getElementById('message').textContent = orderNote.message;
+            document.getElementById('going').hidden = true;
+            document.getElementById('closed').hidden = false;
+        }
+    </script>
 </body>
 </html>

@@ -55,7 +55,7 @@ pageCss: "/assets/css/menu.css"
         {%- if site.ordering.url or site.giftCards.url %}
         <p class="menu-order">
             {%- if site.ordering.url %}
-            <a href="{{ site.ordering.url }}" class="btn btn-primary">{{ site.ordering.label }} for pickup</a>
+            <a href="{{ site.ordering.url }}" data-order class="btn btn-primary">{{ site.ordering.label }} for pickup</a>
             {%- endif %}
             {%- if site.giftCards.url %}
             <a href="/giftcard" class="btn btn-outline">Buy a gift card</a>
