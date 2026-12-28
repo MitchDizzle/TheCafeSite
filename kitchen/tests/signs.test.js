@@ -278,6 +278,15 @@ test("signs: the week's colour counter sign and the Facebook post, with its capt
   delete plan.days[mon]; delete plan.days[tue];
 });
 
+test("signs: New Year's week wears fireworks in place of the Christmas lights (Mitch 2026-12-28)", () => {
+  const sign = (date) => signs.counterPage([{ date, special: "Meatloaf", soup: "Chili" }]);
+  assert.match(sign("2026-12-28"), /sign-xmas--ny/);
+  for (const date of ["2026-12-21", "2027-01-04"]) {
+    assert.match(sign(date), /class="sign-xmas"/);
+    assert.doesNotMatch(sign(date), /sign-xmas--ny/);
+  }
+});
+
 const chrome = require("../lib/report-mail").chromePath();
 test("signs: the post's picture is 1080 x 1350", { skip: !chrome && "no Chrome here", timeout: 90000 }, async () => {
   const next = new Date(); next.setHours(12, 0, 0, 0); next.setDate(next.getDate() + ((8 - next.getDay()) % 7 || 7));
