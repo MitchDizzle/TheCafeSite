@@ -1,0 +1,71 @@
+---
+layout: layouts/piece.njk
+title: "The Café — New Year's Card (1200 × 1500)"
+canvasW: "1200px"
+canvasH: "1500px"
+pageCss: "/assets/css/studio/email-new-year-card.css"
+
+tags: studio
+studioTitle: "New Year's Card"
+studioCategory: "Social"
+studioSize: "1200 × 1500 px · email, Facebook and Instagram"
+studioNote: "The New Year's card (Mitch 2026-12-28), the Christmas card's layout in the weekly post's New Year's look: emailed by Bcc from dinnerwed@gmail.com with the note in CafeWork email/new-year-2027.html, which shows the copy at /assets/email/new-year-2027.jpg (that copy stays put after this piece archives). 4 × 5, so it also posts on Facebook and Instagram as it is. No dates or hours on it."
+studioW: 1200
+studioH: 1500
+studioOrder: 30
+studioJpeg: true
+---
+{%- set postThemes = postThemes %}
+{% include "partials/studio/post-theme-defs.njk" %}
+<div class="canvas nycard">
+
+    {#- Fireworks (the 11tydata works out the rays). -#}
+    <svg class="nycard-layer" viewBox="0 0 1200 1500" aria-hidden="true">
+        {%- for b in bursts %}
+        <g stroke="{{ b.col }}" stroke-width="{{ b.w }}" stroke-linecap="round">
+            {%- for r in b.rays %}
+            <line x1="{{ r.x1 }}" y1="{{ r.y1 }}" x2="{{ r.x2 }}" y2="{{ r.y2 }}"/>
+            {%- endfor %}
+        </g>
+        <g fill="{{ b.col }}">
+            {%- for r in b.rays %}
+            <circle cx="{{ r.sx }}" cy="{{ r.sy }}" r="{{ b.w * 1.2 }}"/>
+            {%- endfor %}
+        </g>
+        {%- endfor %}
+    </svg>
+
+    {#- Sparkles: [x, y, size, colour] -#}
+    <div class="nycard-layer" aria-hidden="true">
+        {%- for s in [[110,470,34,"#E8C872"],[1090,500,38,"#E8C872"],[150,720,24,"#FAF7F2"],[1062,760,26,"#FAF7F2"],[404,150,20,"#FAF7F2"],[806,150,20,"#E8C872"],[90,1010,26,"#E8C872"],[1112,1020,24,"#FAF7F2"]] %}
+        <svg class="pd-star" style="left:{{ s[0] }}px;top:{{ s[1] }}px;width:{{ s[2] }}px;height:{{ s[2] }}px;color:{{ s[3] }}"><use href="#pd-star"/></svg>
+        {%- endfor %}
+    </div>
+
+    {#- Confetti down the sides: [x, y, w, h, turn, colour] -#}
+    <div class="nycard-layer" aria-hidden="true">
+        {%- for c in [[190,560,10,26,20,"#8ED9D4"],[84,620,12,12,0,"#C0392F"],[210,820,10,24,-35,"#C0392F"],[100,860,10,24,40,"#E8C872"],[1010,600,10,26,-25,"#C0392F"],[1120,650,12,12,0,"#8ED9D4"],[1000,850,10,24,35,"#E8C872"],[1110,890,10,24,-15,"#8ED9D4"],[80,1110,10,24,-20,"#FAF7F2"],[1120,1120,10,24,20,"#C0392F"],[430,1180,11,11,0,"#8ED9D4"],[770,1180,10,24,-30,"#FAF7F2"]] %}
+        <span style="left:{{ c[0] }}px;top:{{ c[1] }}px;width:{{ c[2] }}px;height:{{ c[3] }}px;transform:translate(-50%,-50%) rotate({{ c[4] }}deg);background:{{ c[5] }}{% if c[2] == c[3] %};border-radius:50%{% endif %}"></span>
+        {%- endfor %}
+    </div>
+
+    <div class="nycard-content">
+        <div class="wordmark wordmark--light wordmark--hero nycard-wordmark">
+            {% inlineSvg "/assets/thecafe.svg", "", site.name %}
+        </div>
+        <div class="nycard-filigree">
+            {% include "partials/studio/filigree.njk" %}
+        </div>
+
+        <h1 class="p-display-italic nycard-happy">Happy<br>New Year</h1>
+
+        <p class="p-body nycard-note">Thank you for welcoming us back in 2026.<br>From our kitchen to your table, we wish you a warm and happy year ahead.</p>
+
+        <p class="p-display-italic nycard-sign">With love from Terry, Dalton, and The Café Crew</p>
+    </div>
+
+    <p class="nycard-year">2027</p>
+
+    <p class="p-eyebrow nycard-foot">Leavenworth, Kansas &middot; lvcafetogo.com</p>
+
+</div>
