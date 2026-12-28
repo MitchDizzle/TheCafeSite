@@ -53,8 +53,8 @@
 }
 @keyframes xk-glow { 50% { opacity: 0.6; } }
 
-/* Snow: a few flakes behind everything, only where the page shows the
-   layer (the kitchen board while it's empty). */
+/* Snow: a few flakes behind everything, the tickets too (the kitchen
+   board). */
 .xk-snow {
   position: fixed;
   inset: 0;
@@ -82,7 +82,48 @@
 @keyframes xk-fall { to { transform: translateY(calc(100vh + 2rem)); } }
 @keyframes xk-sway { from { translate: -0.7rem 0; } to { translate: 0.7rem 0; } }
 
+/* New Year's on the kitchen board (Mitch 2026-12-28), December 25 to
+   January 1: a midnight ground, gold and silver lights. */
+.is-newyear {
+  --ground: #0B1A2B;
+  --board-ground: linear-gradient(180deg, #17304A 0%, #0B1A2B 70%);
+  --brand-ground: linear-gradient(135deg, #10253A 0%, #1B3A54 55%, #2C5E70 100%);
+}
+.is-newyear .xk-bulb:nth-child(odd) { color: #F0C64E !important; } /* over each bulb's own */
+.is-newyear .xk-bulb:nth-child(even) { color: #DCE6EA !important; }
+
+/* Fireworks in the top bar as an order arrives: over the bar's ground and
+   behind its words and buttons, clipped to it, so never on a ticket. */
+.xk-fireworks {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.xk-burst {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  overflow: visible;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  opacity: 0;
+  animation: xk-burst 1.6s cubic-bezier(0.1, 0.7, 0.3, 1) var(--delay) both;
+}
+.xk-burst circle { stroke: none; }
+@keyframes xk-burst {
+  0% { transform: scale(0.05); opacity: 0; }
+  8% { opacity: 1; }
+  60% { transform: scale(1); opacity: 1; }
+  100% { transform: translateY(0.4rem) scale(1.08); opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .xk-fireworks { display: none; }
   .xk-glow { animation: none; opacity: 0.45; }
   .xk-snow { display: none !important; }
 }
