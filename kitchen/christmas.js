@@ -17,8 +17,16 @@
 // turn it off for itself (the board's Settings & help, the front's
 // Settings); the script tag's data-off-key names where that is kept.
 //
+// The rest of the year the kitchen board shows the weather (Mitch
+// 2026-12-28): the same snow while it's snowing outside, a light rain while
+// it's raining, nothing otherwise. The board passes on what lib/weather.js
+// found (Xmas.setWeather). The holidays come first: in season the weather
+// waits. Its own switch in Settings & help. ?snow or ?rain in the address
+// shows it at any time.
+//
 // The page marks where things go: [data-xmas-lights] gets the string,
-// [data-xmas-snow] the snow, [data-xmas-fireworks] the fireworks. Decoration only: aria-hidden, no clicks.
+// [data-xmas-snow] the snow, [data-xmas-rain] the rain,
+// [data-xmas-fireworks] the fireworks. Decoration only: aria-hidden, no clicks.
 (() => {
   const FROM = "12-01", TO = "01-01";
   const NEW_YEAR_FROM = "12-25"; // to TO
@@ -27,15 +35,19 @@
   const forcedXmas = /[?&]xmas\b/.test(location.search);
   const forcedNewYear = /[?&]newyear\b/.test(location.search);
   const forced = forcedXmas || forcedNewYear;
+  const forcedWeather = (location.search.match(/[?&](snow|rain)\b/) || [])[1] || null;
+  const WEATHER_OFF_KEY = "kb-weather-off";
   const hasNewYear = !!me && "newYear" in me.dataset;
 
   const within = (from, to) => {
     const md = new Date().toLocaleDateString("en-CA", { timeZone: "America/Chicago" }).slice(5);
     return from <= to ? md >= from && md <= to : md >= from || md <= to;
   };
-  const inSeason = () => within(FROM, TO);
+  const inSeason = () => !forcedWeather && within(FROM, TO);
   const isNewYear = () => hasNewYear && (forcedNewYear || (!forcedXmas && within(NEW_YEAR_FROM, TO)));
-  const turnedOff = () => { try { return localStorage.getItem(offKey) === "1"; } catch { return false; } };
+  const isOff = (key) => { try { return localStorage.getItem(key) === "1"; } catch { return false; } };
+  const setOff = (key, off) => { try { off ? localStorage.setItem(key, "1") : localStorage.removeItem(key); } catch {} };
+  const turnedOff = () => isOff(offKey);
 
   const COLOURS = ["#E0473B", "#F0C64E", "#3FAE6A", "#5BB8D4"];
   let n = 0;
@@ -61,6 +73,16 @@
     el.setAttribute("aria-hidden", "true");
   }
 
+  // Rain: thin streaks, faint, [left %, length rem, opacity, fall s, delay s],
+  // spread by fixed steps so no two fall together.
+  const DROPS = Array.from({ length: 36 }, (_, i) => [(i * 37) % 101, 1.1 + (i % 4) * 0.3, 0.2 + (i % 3) * 0.06, 1.5 + (i % 5) * 0.17, -((i * 0.61) % 2.2)]);
+  function rain(el) {
+    if (el.dataset.xmasDone) return;
+    el.dataset.xmasDone = "1";
+    el.innerHTML = DROPS.map(([l, s, o, f, d]) => `<span class="xk-drop" style="left:${l}%;--s:${s.toFixed(1)}rem;--o:${o.toFixed(2)};--fall:${f.toFixed(2)}s;--delay:${d.toFixed(2)}s"></span>`).join("");
+    el.setAttribute("aria-hidden", "true");
+  }
+
   // Fireworks: [left %, top %, size rem, delay s, colour]. In the bar's two
   // empty stretches, either side of the clock, and clipped to the bar.
   const BURSTS = [[22,48,5.5,0,0],[72,42,5,0.25,1],[34,40,4.2,0.6,2],[64,55,5.8,0.9,3],[27,60,4.2,1.25,1],[40,52,5.4,1.6,0],[79,48,5.2,1.85,2],[28,45,5.8,2.3,3],[68,45,5.6,2.6,0]];
@@ -82,13 +104,17 @@
     clearing = setTimeout(() => els.forEach((el) => { el.innerHTML = ""; }), 5000);
   }
 
+  let weather = null; // "snow", "rain" or null, as the board last heard
   function apply() {
     const on = (inSeason() || forced) && !turnedOff();
     document.documentElement.classList.toggle("is-xmas", on);
     document.documentElement.classList.toggle("is-newyear", on && isNewYear());
-    if (!on) return;
-    document.querySelectorAll("[data-xmas-lights]").forEach(lights);
-    document.querySelectorAll("[data-xmas-snow]").forEach(snow);
+    const outside = inSeason() || forced || isOff(WEATHER_OFF_KEY) ? null : forcedWeather || weather;
+    document.documentElement.classList.toggle("is-snowing", outside === "snow");
+    document.documentElement.classList.toggle("is-raining", outside === "rain");
+    if (on) document.querySelectorAll("[data-xmas-lights]").forEach(lights);
+    if (on || outside === "snow") document.querySelectorAll("[data-xmas-snow]").forEach(snow);
+    if (outside === "rain") document.querySelectorAll("[data-xmas-rain]").forEach(rain);
   }
 
   window.Xmas = {
@@ -98,7 +124,18 @@
     get season() { return inSeason() || forced; },
     get enabled() { return !turnedOff(); },
     setEnabled(v) {
-      try { v ? localStorage.removeItem(offKey) : localStorage.setItem(offKey, "1"); } catch {}
+      setOff(offKey, !v);
+      apply();
+    },
+    // Called by the board on every update: "snow", "rain" or null.
+    setWeather(kind) {
+      if ((kind || null) === weather) return;
+      weather = kind || null;
+      apply();
+    },
+    get weatherEnabled() { return !isOff(WEATHER_OFF_KEY); },
+    setWeatherEnabled(v) {
+      setOff(WEATHER_OFF_KEY, !v);
       apply();
     },
   };

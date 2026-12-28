@@ -42,8 +42,8 @@
      of the bar, and the board gives back most of it, so tickets barely move. */
   .is-xmas .bar { padding-bottom: 1.45rem; }
   .is-xmas .board { padding-top: 0.4rem; }
-  /* The snow falls behind the banner and the tickets, never over them. */
-  .is-xmas .alert { position: relative; z-index: 1; }
+  /* The snow and rain fall behind the banner and the tickets, never over them. */
+  .is-xmas .alert, .is-snowing .alert, .is-raining .alert { position: relative; z-index: 1; }
   .board { position: relative; z-index: 1; }
   .waiting, .more { z-index: 3; }
   .bar-left, .bar-right { display: flex; align-items: center; gap: 1rem; min-width: 0; }
@@ -632,6 +632,7 @@
     <div class="xk-lights" data-xmas-lights></div>
   </div>
   <div class="xk-snow" data-xmas-snow></div>
+  <div class="xk-rain" data-xmas-rain></div>
   <div class="alert" id="alert" hidden></div>
   <main class="board" id="board"></main>
   <div class="more" id="more" hidden></div>
@@ -1103,6 +1104,7 @@
     stats = data.stats || null;
     renderCount();
     demo = data.demo || null;
+    if (window.Xmas) Xmas.setWeather(data.weather);
     renderUndo();
     autoOff = data.autoOff || null;
     renderAutoOff();
@@ -1472,6 +1474,7 @@
       ${stats.topItems.length ? `<p class="top-items">Most ordered: ${stats.topItems.map((i) => `${esc(i.name)} ×${i.qty}`).join(", ")}</p>` : ""}` : ""}
       <p>Sound is <b>${soundOn ? "on" : "off"}</b>. Tap the speaker in the top bar to change it.</p>
       ${window.Xmas && Xmas.season ? `<label class="check"><input type="checkbox" data-xmas${Xmas.enabled ? " checked" : ""}> ${Xmas.newYear ? "New Year's look on this board (lights, snow, and fireworks at the top for a new order)" : "Christmas lights and a little snow on this board"}</label>` : ""}
+      ${window.Xmas && !Xmas.season ? `<label class="check"><input type="checkbox" data-weather${Xmas.weatherEnabled ? " checked" : ""}> Snow or rain on this board while it's falling outside</label>` : ""}
       <p class="meta">Checks Square every ${pollSeconds >= 60 ? `${Math.round(pollSeconds / 60)} min` : `${pollSeconds} s`} · last good check ${esc(last)}</p>
       <div class="actions">
         <button type="button" data-demo>${demo ? "End demo" : "Demo orders"}</button>
@@ -1515,6 +1518,7 @@
   });
   dialog.addEventListener("change", (e) => {
     if (e.target.matches("[data-xmas]") && window.Xmas) Xmas.setEnabled(e.target.checked);
+    if (e.target.matches("[data-weather]") && window.Xmas) Xmas.setWeatherEnabled(e.target.checked);
   });
 
   powerBtn.addEventListener("click", (e) => {
