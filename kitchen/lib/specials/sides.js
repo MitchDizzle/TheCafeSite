@@ -36,6 +36,7 @@ const { cleanText } = require("../util");
 const { square } = require("../square");
 const { catalog, loadCatalog, readyCatalog, readObject, modifierListsByName, upsertObject } = require("../catalog");
 const { plan, savePlan, RETRY_MINUTES, listsFor, modsFor, modOption, extrasOn, counterOnlyFor } = require("./plan");
+const { setForSale } = require("./for-sale");
 
 // The item's own word for its options in a list (Square's 2025-05-21, which
 // the catalog calls use): the one picked already (on_by_default before), and
@@ -228,6 +229,22 @@ async function saveSpecialSide(options, hidden) {
   return options.length ? `${cfg.specialSideItem}: ${options.join(", ")}` : `${cfg.specialSideItem}: off`;
 }
 
+// The Special Side is sold out on a day with no side for it (a choice-of-side
+// plate, one with no side, nothing planned, closed), and for sale again on a
+// day with one (Mitch 2026-12-28: with only its list switched off, it was
+// ordered on DoorDash on a choice-of-side day). A day whose only sides are
+// counter only (hidden) is sold out too: the counter can still add a sold-out
+// item on the till (Mitch 2026-12-28). Returns words for the log, or null when
+// nothing changed or the item isn't in Square.
+async function stockSpecialSide(options, hidden) {
+  await readyCatalog();
+  const itemId = catalog.itemIds.get(cfg.specialSideItem.trim().toLowerCase());
+  if (!itemId) return null;
+  const online = options.some((w) => !hidden.has(w.toLowerCase()));
+  const changed = await setForSale(itemId, online, cfg.specialSideCount);
+  return changed ? `${cfg.specialSideItem} ${online ? "for sale" : "sold out"}` : null;
+}
+
 // What can be left off today's plate, as Square's options: "Bacon" is
 // "No Bacon" (one already written "No ..." stays as it is).
 function leaveOffOptions(date) {
@@ -381,8 +398,9 @@ async function applySides(today, day) {
   // 11: Specials Modifiers at the top, 2026-11-03; 12: the plate's other
   // sides on each list, 2026-11-12; 13: the special's sides on the hot
   // sandwiches' list, 2026-12-02; 14: the day's extra sides there too,
-  // 2026-12-09).
-  const sig = JSON.stringify({ v: 14, slots, swaps, special, mods, extra, hot, hidden: [...hidden] });
+  // 2026-12-09; 15: the Special Side sold out on a day without one,
+  // 2026-12-28).
+  const sig = JSON.stringify({ v: 15, slots, swaps, special, mods, extra, hot, hidden: [...hidden] });
   const last = plan.sidesApplied[today];
   if (last && last.sig === sig && (last.at || Date.now() - Date.parse(last.failedAt) < RETRY_MINUTES * 6e4)) return last;
   if (!slots.length && !mods.length && !extra.length && !special.length && !Object.values(plan.sidesApplied).some((a) => a.at)) return null;
@@ -392,7 +410,10 @@ async function applySides(today, day) {
       cfg.modifiersList ? await saveOptionList(cfg.modifiersList, "specials-modifiers", mods) : null,
       cfg.leaveOffList ? await saveOptionList(cfg.leaveOffList, "leave-off", []) : null,
       await saveExtraLists(extra),
-      cfg.hotSideList ? await saveHotSides(hot, hidden) : null].filter(Boolean).join("; ");
+      cfg.hotSideList ? await saveHotSides(hot, hidden) : null,
+      // Last: Square refuses it while the item is marked sold out by hand on
+      // the iPad, and the other lists should be in by then.
+      cfg.specialSideItem ? await stockSpecialSide(special, hidden) : null].filter(Boolean).join("; ");
     plan.sidesApplied[today] = { sig, at: new Date().toISOString() };
     // The new options' ids, so the tickets know them as sides at once.
     loadCatalog().catch(() => {});

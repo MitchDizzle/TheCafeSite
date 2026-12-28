@@ -100,8 +100,11 @@ const DEFAULTS = {
   sideLists: ["Side 1", "Side 2", "Side 3"],
   // The side sold on its own, and its list: each morning it offers the sides
   // the day's plate comes with (pick one; picked already when there's one).
+  // On a day without any (a choice-of-side plate) it's sold out, by Square's
+  // stock count at 0; a day with one puts specialSideCount back.
   // "" leaves it alone.
   specialSideItem: "Special Side",
+  specialSideCount: 999,
   specialSideList: "Today's Side",
   // Square's list of a hot sandwich's sides (Mitch 2026-12-02): each morning
   // the special's own sides that day ("Mac & Cheese") are added at the end,
