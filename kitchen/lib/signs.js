@@ -592,10 +592,11 @@ function weekSign(days, { price, includesDrink, soupSide, swapSides = [], soupSi
   // The half sheet's grid places its children (sign.css), so no .fit there.
   return half
     ? `<div class="sign sign--bw sign--half">${inner}</div>`
-    // The colour sign carries the Christmas lights always, shown only with
+    // The colour sign carries the Christmas lights (New Year's week,
+    // fireworks and snow) always, shown only with
     // the Signs page's tick (html.xmas, sign.css), so it turns on and off
     // without making the signs again.
-    : `<div class="canvas sign${bw ? " sign--bw" : ""}" data-page="counter">${bw ? "" : signFestive()}<div class="fit">${inner}</div></div>`;
+    : `<div class="canvas sign${bw ? " sign--bw" : ""}" data-page="counter">${bw ? "" : signFestive(days[0].date)}<div class="fit">${inner}</div></div>`;
 }
 
 // The handout: the black & white specials sign at half size, twice on a

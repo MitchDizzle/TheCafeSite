@@ -7,9 +7,16 @@
 // shown by sign.css (.sign-xmas). Solid colours, no gradients or ids, so it
 // prints the same from both and nothing clashes with the other pages.
 //
+// New Year's week wears fireworks in place of the lights, and more snow
+// (Mitch 2026-12-28, after the week's sign printed with Christmas lights).
+// Which week that is comes from the weekly post's calendar (postThemes.json,
+// the new-year holiday), so the sign and the post change together.
+//
 // The drawing is in the sheet's own pixels (96 to the inch, 816 across), the
 // top 2.1in of it. The wire sits clear of the printer's edge (0.23in down)
 // and the bulbs hang into the sign's top margin, which sign.css deepens.
+
+const { holidays } = require("../_data/postThemes.json");
 
 const W = 816;
 const GAP = 68; // one scallop of wire, a bulb at the bottom of each
@@ -48,9 +55,46 @@ function flake([x, y, size, colour, opacity, turn]) {
   return `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${size / 100})" opacity="${opacity}" fill="none" stroke="${colour}" stroke-width="7" stroke-linecap="round">${arms}</g>`;
 }
 
-// The decoration's markup: one SVG, placed by sign.css.
-function signFestive() {
-  return `<div class="sign-xmas" aria-hidden="true"><svg viewBox="0 0 ${W} 200" width="${W}" height="200">${lights()}${FLAKES.map(flake).join("")}</svg></div>`;
+// New Year's: [centre x, centre y, radius, rays, colour, turn], a big burst
+// in each top corner with smaller ones beside it, clear of the logo
+// and of the rule under it (184 down).
+const BURSTS = [
+  [112, 98, 66, 16, "#D9A520", 0], [206, 58, 32, 12, "#E0473B", 8], [37, 148, 19, 10, "#5BB8D4", 4],
+  [704, 98, 66, 16, "#E0473B", 6], [610, 58, 32, 12, "#5BB8D4", 0], [779, 148, 19, 10, "#D9A520", 10],
+];
+const NY_FLAKES = [
+  [40, 50, 22, "#8ED9D4", 1, 0], [226, 106, 16, "#8ED9D4", 1, 12], [196, 132, 22, "#8ED9D4", 1, 20],
+  [776, 50, 22, "#8ED9D4", 1, 10], [590, 106, 16, "#8ED9D4", 1, 0], [620, 132, 22, "#8ED9D4", 1, 5],
+  [320, 40, 14, "#2C5E70", 0.35, 0], [408, 46, 20, "#8ED9D4", 1, 15], [496, 40, 14, "#2C5E70", 0.35, 10],
+];
+
+// One firework: rays from an open middle, every other one shorter, a spark
+// at each tip.
+function burst([x, y, r, n, colour, turn]) {
+  const f = (v) => Math.round(v * 10) / 10;
+  let rays = "", sparks = "";
+  for (let i = 0; i < n; i++) {
+    const a = ((i * 360) / n + turn) * Math.PI / 180;
+    const len = i % 2 ? r * 0.72 : r;
+    const at = (d) => `${f(Math.cos(a) * d)} ${f(Math.sin(a) * d)}`;
+    rays += `M${at(r * 0.26)}L${at(len * 0.84)}`;
+    const [cx, cy] = at(len).split(" ");
+    sparks += `<circle cx="${cx}" cy="${cy}" r="${f(Math.max(1.6, r / 24))}"/>`;
+  }
+  return `<g transform="translate(${x} ${y})" fill="${colour}"><path d="${rays}" fill="none" stroke="${colour}" stroke-width="${f(Math.max(1.8, r / 24))}" stroke-linecap="round"/>${sparks}</g>`;
+}
+
+// Whether a week, by its first day, is the post's New Year's week.
+function isNewYear(date) {
+  return holidays.some((h) => h.theme === "new-year" && inSeason(date, h));
+}
+
+// The decoration's markup: one SVG, placed by sign.css. `date`: the week's
+// first day.
+function signFestive(date) {
+  const ny = isNewYear(date);
+  const art = ny ? BURSTS.map(burst).join("") + NY_FLAKES.map(flake).join("") : lights() + FLAKES.map(flake).join("");
+  return `<div class="sign-xmas${ny ? " sign-xmas--ny" : ""}" aria-hidden="true"><svg viewBox="0 0 ${W} 200" width="${W}" height="200">${art}</svg></div>`;
 }
 
 // Whether a day ("YYYY-MM-DD") is in a { from, to } of "MM-DD" (site.json's
@@ -61,4 +105,4 @@ function inSeason(date, season) {
   return season.from <= season.to ? md >= season.from && md <= season.to : md >= season.from || md <= season.to;
 }
 
-module.exports = { signFestive, inSeason };
+module.exports = { signFestive, inSeason, isNewYear };
