@@ -338,7 +338,10 @@ function toTicket(order) {
   const courier = doordash ? ((/Courier Name:\s*([^\r\n]+)/i.exec((details && details.note) || "") || [])[1] || "").trim() || null : null;
   // How far ahead of its due time it goes on: more for a bigger order.
   const leadMins = dueAt ? leadMinutes(items.reduce((n, it) => n + it.qty, 0)) : null;
-  const { boardAt, forDasher } = onBoardAt(order, { dueAt, doordash, courier, leadMins });
+  // Too slow to wait for a Dasher: something in it, or how much there is.
+  const toMake = food.filter((li) => !isSkip(li) && !hasWords(cfg.easyItems, itemName(li))).reduce((n, li) => n + (Number(li.quantity) || 1), 0);
+  const slow = items.some(isSlow) || (cfg.bigOrderItems > 0 && toMake >= cfg.bigOrderItems);
+  const { boardAt, forDasher } = onBoardAt(order, { dueAt, doordash, courier, leadMins, slow });
   // A DoorDash delivery put on when its Dasher was named (or after
   // dasherWaitMinutes, or sent from the front) is timed from then, like a
   // counter sale, not against the Dasher's time (client 2026-11-09: one came
@@ -417,14 +420,18 @@ function toTicket(order) {
 // 2026-10-28: one placed at 10:20 for a 12:45 Dasher said "wait until
 // 10:35"). forDasher: the Dasher rule is what sets the time. One the front
 // sent to the kitchen (Send to kitchen now: a Dasher, or a pickup customer,
-// here early) goes on when it was sent.
+// here early) goes on when it was sent. slow: it has something that takes
+// a while (cfg.slowItems) or it's big (cfg.bigOrderItems), so it doesn't
+// wait for its Dasher.
+const hasWords = (list, name) => (list || []).some((s) => s.trim() && String(name).toLowerCase().includes(s.trim().toLowerCase()));
+const isSlow = (it) => hasWords(cfg.slowItems, it.name);
 const courierSeen = new Map(); // order id -> when the board first saw its Dasher
-function onBoardAt(order, { dueAt, doordash, courier, leadMins }) {
+function onBoardAt(order, { dueAt, doordash, courier, leadMins, slow }) {
   const created = Date.parse(order.created_at);
   if (sentNow[order.id]) return { boardAt: new Date(Math.max(created, Date.parse(sentNow[order.id]))).toISOString(), forDasher: false };
   let at = created;
   if (doordash) {
-    at = created + cfg.dasherWaitMinutes * 6e4;
+    at = created + (slow ? 0 : cfg.dasherWaitMinutes) * 6e4;
     if (courier && !courierSeen.has(order.id)) courierSeen.set(order.id, Date.now());
     // Once on, it stays on: a Dasher who drops the order can leave it with
     // no courier named until DoorDash finds another (client 2026-11-09), and

@@ -18,6 +18,25 @@ async function handle(body, url) {
   }
 }
 
+// The kitchen's button: only the counts marked for it, and no PIN, as this
+// PC's board is the only one that can reach it (network: false).
+const forKitchen = () => counts.countsView().filter((p) => p.kitchen);
+// The buttons up now: one with a time goes away then. Its count carries on,
+// and a box left open across it still saves.
+function onBoard(now = new Date()) {
+  const mins = now.getHours() * 60 + now.getMinutes();
+  return forKitchen().filter((p) => {
+    const [, h, m] = /^(\d{1,2}):(\d\d)$/.exec(p.until || "") || [];
+    return h === undefined || mins < Number(h) * 60 + Number(m);
+  });
+}
+async function handleKitchen(body) {
+  const pool = forKitchen().find((p) => p.key === body.key);
+  if (!pool) return { ok: false, message: "That isn't counted from the kitchen." };
+  return handle({ changes: [{ key: pool.key, left: body.left === null ? null : body.left,
+    sizes: Object.fromEntries(pool.sizes.map((z) => [z.name, z.share])) }] }, { pathname: "/api/front-counts-save" });
+}
+
 module.exports = {
   name: "counts",
   // Behind the PIN: what's counted and what's left, and a count set,
@@ -25,9 +44,12 @@ module.exports = {
   routes: [
     { path: "/api/front-counts", handle },
     { path: "/api/front-counts-save", handle },
+    { path: "/api/kitchen-count", handle: handleKitchen, pin: false, network: false },
   ],
   // What sold comes off the counts (real orders only, after each check of Square).
   orders: (real) => counts.fromOrders(real),
-  // One line each that's counted today ("Biscuits & Gravy: 6 halves left (3 Full)").
+  // One line each that's counted today ("Biscuits & Gravy: 6 biscuits left (3 Full)").
   snapshot: () => counts.countsView().map(counts.countLine).filter(Boolean),
+  board: () => onBoard(),
+  onBoard,
 };

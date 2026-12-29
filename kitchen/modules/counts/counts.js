@@ -27,9 +27,19 @@ const FILE = path.join(DATA, MOCK ? "counts-mock.json" : "counts.json");
 // The dishes counted, with each size's share in the smallest one and the
 // sides (modifiers, by name) that use it. Names as in Square; matched without
 // case, "&" or a plural s ("Biscuit & Gravy" is "Biscuits and Gravy").
+// lastOnes: at this many or fewer, only the smallest size is for sale in
+// Square, so the last 4 biscuits are 4 Halves, not 2 Fulls (Mitch 2026-12-28).
+// A bigger one the till still rings comes off the count as ever.
+// kitchen: the kitchen sets this one too, from a button on the board (board.js),
+// there until `until` ("12:00"; none = all day).
+// start: what a new day begins at. Until someone saves a count that day it's
+// a guess: shown and taken down as it sells, but Square is left alone, so
+// nothing goes sold out that isn't.
+// The Biscuit picked on a Breakfast Sandwich, Breakfast Toast, Big Breakfast or
+// Omelet is one of the same biscuits (Mitch 2026-12-28).
 const POOLS = cfg.countPools || [
-  { key: "bg", name: "Biscuits & Gravy", unit: "half", units: "halves",
-    item: "Biscuits & Gravy", sizes: { Full: 2, Half: 1 } },
+  { key: "bg", name: "Biscuits & Gravy", unit: "biscuit", units: "biscuits",
+    item: "Biscuits & Gravy", sizes: { Full: 2, Half: 1 }, sides: { Biscuit: 1 }, lastOnes: 4, kitchen: true, until: cfg.biscuitsUntil, start: cfg.biscuitsStart },
   { key: "soup", name: "Soup", unit: "cup", units: "cups",
     item: "Soup of the Day", sizes: { Cup: 1, Bowl: 2 }, sides: { "Cup of Soup": 1, "Soup of the Day": 1 } },
 ];
@@ -50,12 +60,20 @@ const shareOf = (sizes, name) => {
   return hit ? Number(hit[1]) || 0 : 0;
 };
 
+// How many of a size are for sale with `left` left: whole servings, and none
+// of a bigger size once it's down to the last ones.
+const smallest = (sizes) => Math.min(...Object.values(sizes).map(Number));
+const held = (p, sizes, share, left) => !!p.lastOnes && left <= p.lastOnes && share > smallest(sizes);
+const forSale = (p, sizes, share, left) => (held(p, sizes, share, left) ? 0 : Math.max(0, Math.floor(left / share)));
+
 // A new day: yesterday's counts are off, and Square stops counting those sizes.
 async function newDayCheck() {
   const today = localDate();
   if (state.date === today) return;
-  const wasOn = Object.entries(state.pools || {}).filter(([, s]) => s && s.left != null).map(([k]) => k);
+  const wasOn = Object.entries(state.pools || {}).filter(([, s]) => s && s.left != null && !s.guess).map(([k]) => k);
   state = { date: today, pools: {} };
+  const morning = new Date(); morning.setHours(0, 0, 0, 0);
+  for (const p of POOLS) if (Number(p.start) > 0) state.pools[p.key] = { left: Number(p.start), setAt: morning.toISOString(), sizes: {}, counted: {}, guess: true };
   save();
   for (const key of wasOn) {
     try { await squareTracking(poolOf(key), false); } catch (err) { console.error(`Counts, a new day: ${err.message}`); }
@@ -98,12 +116,12 @@ async function squareTracking(p, on) {
 // Every size's count in Square from what's left: whole servings only.
 async function pushToSquare(p) {
   const s = state.pools[p.key];
-  if (!s || s.left == null) return;
+  if (!s || s.left == null || s.guess) return;
   const sizes = sizesOf(p);
   const { sizes: inSquare } = await sizesInSquare(p);
   const counts = inSquare.map((v) => {
     const share = shareOf(sizes, v.name);
-    return share ? { id: v.id, count: Math.max(0, Math.floor(s.left / share)) } : null;
+    return share ? { id: v.id, count: forSale(p, sizes, share, s.left) } : null;
   }).filter(Boolean);
   await setCounts(counts);
 }
@@ -167,15 +185,20 @@ function view(p, s) {
   const left = s && s.left != null ? s.left : null;
   return {
     key: p.key, name: p.name, unit: p.unit, units: p.units, item: p.item, sides: Object.keys(p.sides || {}),
-    sizes: Object.entries(sizes).map(([name, share]) => ({ name, share, left: left == null ? null : Math.max(0, Math.floor(left / share)) })),
+    sizes: Object.entries(sizes).map(([name, share]) => ({ name, share, left: left == null ? null : forSale(p, sizes, share, left) })),
+    lastOnes: p.lastOnes || null, kitchen: !!p.kitchen, until: p.until || null, guess: !!(s && s.guess && left != null),
     left, setAt: s ? s.setAt : null,
   };
 }
 
-// "Biscuits & Gravy: 6 halves (3 Full, 6 Half)"; below zero, said plainly.
+// "Biscuits & Gravy: 6 biscuits left (3 Full)", "4 biscuits left (Half only)";
+// below zero, said plainly.
 function countLine(v) {
   if (v.left == null) return null;
-  const sizes = v.sizes.filter((z) => z.share > 1).map((z) => `${z.left} ${z.name}`).join(", ");
+  if (v.guess) return `${v.name}: ${v.left > 0 ? `about ${v.left} ${v.left === 1 ? v.unit : v.units} left, not counted yet` : "count the " + v.units}`;
+  const last = v.lastOnes && v.left > 0 && v.left <= v.lastOnes;
+  const sizes = last ? `${v.sizes.reduce((a, z) => (z.share < a.share ? z : a)).name} only`
+    : v.sizes.filter((z) => z.share > 1).map((z) => `${z.left} ${z.name}`).join(", ");
   if (v.left < 0) return `${v.name}: ${-v.left} ${-v.left === 1 ? v.unit : v.units} more sold than counted`;
   return `${v.name}: ${v.left} ${v.left === 1 ? v.unit : v.units} left${sizes ? ` (${sizes})` : ""}`;
 }

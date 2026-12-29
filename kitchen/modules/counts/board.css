@@ -1,0 +1,9 @@
+/* Counts on the kitchen board (board.js): a button in the bar with what's
+   left, and the box that sets it. */
+.count-btn { font: inherit; font-size: 1.15rem; font-weight: 800; padding: 0.4rem 0.9rem; border: 2px solid var(--cream); border-radius: 0.4rem; background: transparent; color: var(--cream); cursor: pointer; white-space: nowrap; }
+.count-btn:hover { background: rgba(255, 255, 255, 0.1); }
+.count-btn:focus-visible { outline: 3px solid var(--mint); outline-offset: 2px; }
+.count-btn.is-low { background: var(--cream); color: var(--red-dark); }
+.count-set { display: flex; align-items: center; justify-content: center; gap: 1rem; margin: 1rem 0; }
+.count-set output { min-width: 7rem; text-align: center; font-size: 4rem; line-height: 1.2; font-weight: 800; font-variant-numeric: tabular-nums; border-bottom: 3px solid var(--teal); }
+.count-set button { font: inherit; font-size: 2rem; font-weight: 800; width: 4.5rem; height: 4.5rem; border: 2px solid var(--teal); border-radius: 0.4rem; background: transparent; color: var(--teal-dark); cursor: pointer; }

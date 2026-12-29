@@ -1,5 +1,5 @@
 // Manage -> Counts: one count for every size of a dish (counts.js, Mitch
-// 2026-12-02). Biscuits & Gravy is counted in halves (a Full is 2), the soup
+// 2026-12-02). Biscuits & Gravy is counted in biscuits (a Full is 2, a Half 1), the soup
 // in cups (a Bowl is 2, a Cup of Soup side 1); the board takes off what sells
 // and sets each size's count in Square from what's left.
 // Loaded by front.html after its own script, which shares its helpers as
@@ -32,15 +32,17 @@
     const sizeLine = (p) => p.sizes.map((z) => `<label class="m-share">${esc(z.name)} is <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="${z.share}" data-share="${esc(z.name)}" data-was="${z.share}" aria-label="${esc(p.name)}: how many ${esc(p.units)} a ${esc(z.name)} takes"> ${esc(z.share === 1 ? p.unit : p.units)}</label>`).join(" ");
     const now = (p) => {
       if (p.left == null) return `<p class="m-note">Not counted today. Square sells every size until someone counts.</p>`;
+      if (p.guess) return `<p class="m-note"><b>About ${Math.max(0, p.left)} left</b>, from this morning's usual start. Nobody has counted yet, so Square sells every size until you save a number.</p>`;
       if (p.left < 0) return `<p class="m-warn">${-p.left} ${esc(-p.left === 1 ? p.unit : p.units)} more sold than counted. Count again.</p>`;
       return `<p class="m-note"><b>${p.left} ${esc(p.left === 1 ? p.unit : p.units)} left</b>: ${p.sizes.map((z) => `${z.left} ${esc(z.name)}`).join(", ")} in Square.</p>`;
     };
-    const card = (p) => `<section class="m-card" data-pool="${esc(p.key)}" data-was="${p.left == null ? "" : p.left}">
+    const card = (p) => `<section class="m-card" data-pool="${esc(p.key)}" data-was="${p.left == null || p.guess ? "" : p.left}">
         <h3>${esc(p.name)}</h3>
         ${now(p)}
         <label class="m-count-left">Left now, in ${esc(p.units)} <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" data-left value="${p.left == null || p.left < 0 ? "" : p.left}" placeholder="–" aria-label="${esc(p.name)}: how many ${esc(p.units)} are left"></label>
         <div class="m-shares">${sizeLine(p)}</div>
         ${p.sides.length ? `<p class="m-note">Sides that use it: ${p.sides.map(esc).join(", ")} (1 ${esc(p.unit)} each). They're counted, but Square can't stop a side by itself.</p>` : ""}
+        ${p.lastOnes ? `<p class="m-note">At ${p.lastOnes} or fewer, only the smallest size is for sale in Square. A bigger one rung at the till still comes off the count.</p>` : ""}
         ${p.left == null ? "" : `<button type="button" data-stop>Stop counting</button>`}
       </section>`;
     screen({ title: "Counts", back: true,

@@ -565,6 +565,37 @@ test("DoorDash: off the kitchen board until a Dasher is assigned or 15 minutes",
   assert.equal(hiddenReason(t, Date.now()), null);
 });
 
+test("DoorDash with pancakes or French toast goes on as it comes in, no wait for a Dasher", () => {
+  for (const name of ["Pancakes (3)", "French Toast (6)"]) {
+    const o = doordash({ id: `DOORDASHSLOW ${name}`, created_at: minutesFromNow(-1), line_items: [li(1, "Fried Potatoes"), li(1, name)] });
+    const t = ticketOf(o);
+    assert.equal(t.courier, null);
+    assert.equal(t.holdUntil, null);
+    assert.equal(hiddenReason(t, Date.now()), null, "on the kitchen board");
+    assert.equal(Date.parse(t.boardAt), Date.parse(o.created_at));
+    assert.equal(t.countFrom, t.boardAt, "timed from when it came in");
+  }
+  const later = doordash({ id: "DOORDASHSLOWLATER", line_items: [li(1, "Pancakes (3)")] });
+  later.fulfillments[0].delivery_details.courier_pickup_at = minutesFromNow(120);
+  assert.ok(hiddenReason(ticketOf(later), Date.now()), "one for later still goes by its time");
+});
+
+test("a big DoorDash order goes on as it comes in; drinks and chips don't make one big", () => {
+  const big = ticketOf(doordash({ id: "DOORDASHBIG", created_at: minutesFromNow(-1), line_items: [li(4, "Cheeseburger"), li(2, "Fried Potatoes")] }));
+  assert.equal(big.holdUntil, null);
+  assert.equal(hiddenReason(big, Date.now()), null, "6 to make: on the kitchen board");
+  const five = ticketOf(doordash({ id: "DOORDASHFIVE", created_at: minutesFromNow(-1), line_items: [li(5, "Cheeseburger")] }));
+  assert.ok(five.holdUntil, "5 waits for a Dasher");
+  const easy = ticketOf(doordash({ id: "DOORDASHEASY", created_at: minutesFromNow(-1), line_items: [li(6, "Biscuit & Gravy"), li(1, "Omelet")] }));
+  assert.ok(easy.holdUntil, "biscuits & gravy is already made: 6 of them don't make it big");
+  const { skipSets } = require("../lib/state");
+  const had = skipSets.items.has("bottle juice");
+  skipSets.items.add("bottle juice");
+  const drinks = ticketOf(doordash({ id: "DOORDASHDRINKS", created_at: minutesFromNow(-1), line_items: [li(3, "Cheeseburger"), li(3, "Bottle Juice")] }));
+  if (!had) skipSets.items.delete("bottle juice");
+  assert.ok(drinks.holdUntil, "3 to make and 3 juices waits");
+});
+
 test("DoorDash is timed from when it goes on the kitchen board, not from the Dasher's time", () => {
   // 2026-11-09: one held for its Dasher came up already "11 min late".
   const dashed = doordash({ id: "DOORDASHCOUNT", created_at: minutesFromNow(-12) });

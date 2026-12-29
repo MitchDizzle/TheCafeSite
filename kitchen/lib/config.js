@@ -59,6 +59,26 @@ const DEFAULTS = {
   // 2026-10-21: a Dasher can take up to an hour). 0 shows them at once.
   // One scheduled for later goes by its time instead, like a pickup.
   dasherWaitMinutes: 15,
+  // ...except an order with one of these in it, which goes on as it comes in
+  // (Mitch 2026-12-28): they take long enough that the Dasher ends up
+  // waiting. Any item with the words in its name, "Pancakes (3)" too.
+  // [] holds every DoorDash order alike.
+  slowItems: ["Pancake", "French Toast"],
+  // ...and one this big (Mitch 2026-12-28), counting what the kitchen makes,
+  // not drinks and chips: from 6, 1 order in 5 takes 13 minutes or more.
+  // 0 turns it off. A pickup's size already puts it on sooner (lib/lead.js).
+  bigOrderItems: 6,
+  // Already made, only packed (Mitch 2026-12-28): these don't count toward a
+  // big order. Any item with the words in its name.
+  easyItems: ["Biscuit & Gravy", "Biscuits & Gravy"],
+  // The kitchen board's Biscuits button goes away at this time (Mitch
+  // 2026-12-28), when breakfast is over; the count itself carries on. "" keeps
+  // it up all day.
+  biscuitsUntil: "12:00",
+  // Each day's biscuits start here by themselves (Mitch 2026-12-28). It's only
+  // a guess until someone counts, so Square sells on as normal till then: a
+  // usual day takes about 31, more than one batch. 0 starts with no count.
+  biscuitsStart: 20,
   // A counter sale whose ticket name has this in it ("*", "* Bob") goes on
   // neither screen (Mitch 2026-12-10): rung on the POS for something the
   // kitchen doesn't make or already made. Still counted in the day's sales.

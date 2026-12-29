@@ -3,10 +3,10 @@
 // kitchen/modules/<name>/ or modules\<name>\ in the home (lib/data.js),
 // with module.js, its tests/, and front.css and
 // front.js if it has a part on the front page, today.css and today.js on
-// Today's report: served at /modules/<name>/<file> and put in the page
+// Today's report, board.css and board.js on the kitchen board: served at /modules/<name>/<file> and put in the page
 // after the core's own styles and scripts. front.js registers its Manage
 // tile, its line at the top and its job with window.Front; today.js its
-// card with window.Today. module.js exports (every field but name
+// card with window.Today; board.js its button with window.Board. module.js exports (every field but name
 // optional):
 //
 //   name          the folder's name: its Manage act and its key in /api/front
@@ -18,6 +18,8 @@
 //                 as JSON; reply(status, body) for another status.
 //   snapshot()    its part of /api/front, as data.modules[name] (the front
 //                 page and Today's report both read it)
+//   board()       its part of /api/tickets, as data.modules[name]: read every
+//                 second, so only what the kitchen board shows
 //   report(dates) its part of the printed and emailed report, as
 //                 reportParts(dates)[name]
 //   orders(real)  after each check of Square, the real orders seen (not
@@ -84,7 +86,7 @@ function all() {
 // The front page's files: { url, file, css } in load order. Found by name,
 // without loading module.js, so the front page's version (lib/pages.js) can
 // be worked out before the rest of lib/ is loaded.
-const PAGE_FILES = { front: ["front.css", "front.js"], today: ["today.css", "today.js"] };
+const PAGE_FILES = { front: ["front.css", "front.js"], today: ["today.css", "today.js"], board: ["board.css", "board.js"] };
 function frontFiles(page = "front") {
   const out = [];
   for (const name of names()) {
@@ -98,11 +100,11 @@ function frontFiles(page = "front") {
 
 // /modules/<name>/<file> -> the file, if a module that's on has it.
 function staticFile(pathname) {
-  const f = [...frontFiles("front"), ...frontFiles("today")].find((x) => x.url === pathname);
+  const f = [...frontFiles("front"), ...frontFiles("today"), ...frontFiles("board")].find((x) => x.url === pathname);
   return f ? f.file : null;
 }
 
-// A page (front or today) with the modules' styles and scripts put in.
+// A page (front, today or board) with the modules' styles and scripts put in.
 function frontPage(html, page = "front") {
   const files = frontFiles(page);
   const links = files.filter((f) => f.css).map((f) => `<link rel="stylesheet" href="${f.url}">`).join("\n");
@@ -120,11 +122,12 @@ function routeFor(pathname) {
 
 const networkPaths = () => all().flatMap((m) => (m.routes || []).filter((r) => r.network !== false).map((r) => r.path));
 
-function snapshots() {
+// part: "snapshot" (the front page and Today) or "board".
+function snapshots(part = "snapshot") {
   const out = {};
   for (const mod of all()) {
-    if (!mod.snapshot) continue;
-    try { out[mod.name] = mod.snapshot(); } catch (err) { console.error(`Module ${mod.name}: ${err.message}`); }
+    if (!mod[part]) continue;
+    try { out[mod.name] = mod[part](); } catch (err) { console.error(`Module ${mod.name}: ${err.message}`); }
   }
   return out;
 }

@@ -200,7 +200,7 @@ function snapshot() {
   return { tickets, waiting, lastOkAt: live.lastOkAt, error: live.lastError, mock: MOCK, sound: cfg.sound && !MUTE, lastCleared: lastCleared(),
     clearedList: boardCleared(), stats: statsToday(), demo: live.demo, pollSeconds: pollEvery, nextPollAt, checking: !!polling,
     autoOff: require("./auto-off").view(), pageVersion: pageVersions.board, updateQueued: require("./system").updateQueued(),
-    afterUpdate: require("./after-update").banner() };
+    afterUpdate: require("./after-update").banner(), modules: require("./modules").snapshots("board") };
 }
 
 // A ready order nobody pressed Handed off for clears itself off the front

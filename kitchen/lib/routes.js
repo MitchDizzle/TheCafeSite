@@ -634,7 +634,7 @@ async function handle(req, res) {
   }
 
   if (req.method === "GET" && url.pathname === "/") {
-    return send(res, 200, theme.fillPage(fs.readFileSync(BOARD_FILE, "utf8")), "text/html; charset=utf-8");
+    return send(res, 200, theme.fillPage(modules.frontPage(fs.readFileSync(BOARD_FILE, "utf8"), "board")), "text/html; charset=utf-8");
   }
   // One order exactly as Square sent it, for checking how the POS recorded
   // something (a split to-go order, say). This PC only, like /check.
