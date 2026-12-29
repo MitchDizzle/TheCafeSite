@@ -6,8 +6,9 @@
 //   - Photo post's, photos/photos.json on this PC (`saved`), for a dish
 //     not moved to the website yet. One already on the website is the same
 //     photo (the same `file`), so it counts once.
-// A dish photographed more than once rotates: each day it's served shows the
-// next (photoTurn), unless Specials picked one for that day (photoPick: any
+// A new photo of a dish shows first, from the minute it's saved (Mitch
+// 2026-12-29); after that a dish photographed more than once rotates: each day
+// it's served shows the next (photoTurn), unless Specials picked one for that day (photoPick: any
 // photo kept, of that dish or not, or none at all). A dish with no photo yet, or a day with nothing planned,
 // shows the item's placeholder (photoPlaceholders: "Soup of the Day" over a
 // bowl), or none of ours: Lunch Special has none since 2026-10-23, as Square's
@@ -41,7 +42,9 @@ const dishKey = (s) => String(s || "").toLowerCase().replace(/&/g, " and ").repl
 // `saved` name, so a photo keeps its id when it moves to the website. `from`
 // says where it is: "website" (src/), "pc" (Photo post's folder) or "github"
 // (moved to the backup). One already on the
-// website is the same photo (the same `file`), so it counts once. One moved
+// website is the same photo (the same `file`, and no newer), so it counts
+// once. A newer one under the same `file` is a new photo of that dish (Mitch
+// 2026-12-29: they were taken for the old one and never shown). One moved
 // off this PC (Saved photos -> Move all to GitHub, listed under `cleared`) is
 // read from the backup's copy in data\offsite\photos.
 function keptPhotos() {
@@ -53,13 +56,19 @@ function keptPhotos() {
   }
   const mine = read(path.join(PHOTO_DIR, "photos.json"));
   for (const p of [...(mine.photos || []), ...(mine.cleared || [])]) {
-    const key = p.file || p.saved;
-    if (!p.title || !p.saved || byFile.has(key)) continue;
+    if (!p.title || !p.saved) continue;
+    const same = p.file && byFile.get(p.file);
+    if (same && same.from === "website" && (p.date || "") <= same.date) continue;
+    const key = p.file && !same ? p.file : p.saved;
+    if (byFile.has(key)) continue;
     const here = path.join(PHOTO_DIR, path.basename(p.saved));
     const where = [here, path.join(REPO, "photos", path.basename(p.saved))].find((f) => fs.existsSync(f));
     if (where) byFile.set(key, { id: key, from: where === here ? "pc" : "github", title: p.title, item: p.item || null, special: !!p.special, date: p.date || "", path: where });
   }
-  return [...byFile.values()].sort((a, b) => a.date.localeCompare(b.date) || a.path.localeCompare(b.path));
+  // The same day: by name without the date, so a retake ("ribs-2") is after
+  // the first one ("ribs").
+  const nameOf = (p) => path.basename(p.path, path.extname(p.path)).replace(/^\d{4}-\d\d-\d\d-/, "");
+  return [...byFile.values()].sort((a, b) => a.date.localeCompare(b.date) || nameOf(a).localeCompare(nameOf(b), "en", { numeric: true }));
 }
 
 const dishPhotos = () => keptPhotos().filter((p) => p.special);
@@ -83,8 +92,9 @@ function photoFile(id) {
 
 // Today's photo for each daily item: { "<item name>": path | null }. A photo
 // picked for the day in Specials comes first (a picked photo that has since
-// been deleted falls back to the usual). Otherwise moves a dish's turn on the
-// first time it's asked on a new day.
+// been deleted falls back to the usual). Then the dish's newest photo, if it
+// hasn't been shown yet; otherwise the dish's turn moves on the first time it's
+// asked on a new day.
 function dayPhotos(today, day) {
   const all = dishPhotos();
   const picks = (plan.photoPick && plan.photoPick[today]) || {};
@@ -97,8 +107,9 @@ function dayPhotos(today, day) {
     const mine = what ? all.filter((p) => dishKey(p.title) === what) : [];
     if (!mine.length) { out[name] = placeholderFor(name); continue; }
     const turn = plan.photoTurn[what];
-    if (!turn) plan.photoTurn[what] = { date: today, n: 0 };
-    else if (turn.date !== today) plan.photoTurn[what] = { date: today, n: turn.n + 1 };
+    const newest = mine[mine.length - 1].id;
+    if (!turn || turn.newest !== newest) plan.photoTurn[what] = { date: today, n: mine.length - 1, newest };
+    else if (turn.date !== today) plan.photoTurn[what] = { date: today, n: turn.n + 1, newest };
     out[name] = mine[plan.photoTurn[what].n % mine.length].path;
   }
   return out;

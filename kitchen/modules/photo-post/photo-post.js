@@ -84,9 +84,12 @@ function savePhotoPost(body) {
   let index = { photos: [] };
   try { index = JSON.parse(fs.readFileSync(indexFile, "utf8")); } catch {}
   const date = localDate();
-  // Same dish twice (a retake): a new name, never over the earlier one.
+  // Same dish twice (a retake, or the next time it's on): a new name, never
+  // over the earlier one, here or on the website.
+  const website = (() => { try { return require("../../lib/site").json("photos.json").photos || []; } catch { return []; } })();
+  const used = new Set([...website, ...(index.photos || []), ...(index.cleared || [])].map((p) => p.file));
   let slug = slugOf(title);
-  for (let n = 2; fs.existsSync(path.join(PHOTO_DIR, `${date}-${slug}.jpg`)); n++) slug = `${slugOf(title)}-${n}`;
+  for (let n = 2; used.has(`/assets/photos/${slug}.jpg`) || fs.existsSync(path.join(PHOTO_DIR, `${date}-${slug}.jpg`)); n++) slug = `${slugOf(title)}-${n}`;
   fs.writeFileSync(path.join(PHOTO_DIR, `${date}-${slug}.jpg`), photo);
   fs.writeFileSync(path.join(PHOTO_DIR, `${date}-${slug}-post.jpg`), post);
   index.photos.push({

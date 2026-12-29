@@ -48,7 +48,7 @@ const PLAN_DAYS = 14; // how far ahead Specials reaches
 // photoApplied: the same, for their pictures (applyPhotos)
 // squareImages: { "<photo path>#<content hash>": "<Square image id>" }, each picture uploaded once
 // itemPhotoApplied: { "<menu item, lower case>": "<photo path>" }, the photo last put on it (applyItemPhotos)
-// photoTurn: { "<dish>": { date, n } }, which of a dish's photos is next
+// photoTurn: { "<dish>": { date, n, newest } }, which of a dish's photos is next, and the newest one shown (its id)
 // photoPick: { "YYYY-MM-DD": { "<dailyItems name>": "<photo id>" | "none" } }, the photo picked
 //            in Specials for that day (applyPhotos), instead of the dish's next one. Kept
 //            apart from `days` like the notes, so picking one leaves a website day the website's.

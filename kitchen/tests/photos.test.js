@@ -72,3 +72,58 @@ test("a photo moved to the website is the same photo, so Square doesn't get it a
   assert.equal(samePhoto(undefined, site), false);
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test("a new photo of a dish shows first, then they take turns (Mitch 2026-12-29)", () => {
+  const fs = require("fs"), path = require("path");
+  const { PHOTO_DIR } = require("../lib/kept-photos");
+  const { savePhotoPost } = require("../modules/photo-post/photo-post");
+  const index = path.join(PHOTO_DIR, "photos.json");
+  const before = fs.existsSync(index) ? fs.readFileSync(index) : null;
+  const jpeg = "data:image/jpeg;base64,AAAA";
+  const made = [];
+  const take = () => { const f = savePhotoPost({ photo: jpeg, post: jpeg, meta: { title: "Test Ribs Zz", special: true } }); made.push(f); return f; };
+  const shown = (date) => path.basename(dayPhotos(date, day("Test Ribs Zz"))["Lunch Special"]);
+  plan.photoPick = {};
+  try {
+    const first = take();
+    assert.equal(shown(today), first);
+    const retake = take();
+    assert.equal(shown(today), retake); // the same day, straight away
+    assert.equal(shown(today), retake);
+    assert.equal(shown(tomorrow), first); // then turns
+    // One saved before new names, under the earlier photo's address.
+    const old = JSON.parse(fs.readFileSync(index, "utf8"));
+    fs.copyFileSync(path.join(PHOTO_DIR, first), path.join(PHOTO_DIR, "2099-01-01-test-ribs-zz.jpg"));
+    made.push("2099-01-01-test-ribs-zz.jpg");
+    old.photos.push({ ...old.photos.find((p) => p.saved === first), date: "2099-01-01", saved: "2099-01-01-test-ribs-zz.jpg" });
+    fs.writeFileSync(index, JSON.stringify(old));
+    assert.equal(shown(tomorrow), "2099-01-01-test-ribs-zz.jpg");
+  } finally {
+    for (const f of made) for (const x of [f, f.replace(/\.jpg$/, "-post.jpg")]) fs.rmSync(path.join(PHOTO_DIR, x), { force: true });
+    if (before) fs.writeFileSync(index, before); else fs.rmSync(index, { force: true });
+    delete plan.photoTurn["test ribs zz"];
+  }
+});
+
+test("a new photo of a dish already on the website isn't taken for the old one", WEB, () => {
+  const fs = require("fs"), path = require("path");
+  const { PHOTO_DIR } = require("../lib/kept-photos");
+  const index = path.join(PHOTO_DIR, "photos.json");
+  const before = fs.existsSync(index) ? fs.readFileSync(index) : null;
+  const file = path.join(PHOTO_DIR, "2099-01-01-bbq-ribs.jpg");
+  const entry = (date) => JSON.stringify({ photos: [{ file: ribs().id, title: "BBQ Ribs", special: true, date, saved: "2099-01-01-bbq-ribs.jpg" }] });
+  plan.photoPick = {};
+  fs.mkdirSync(PHOTO_DIR, { recursive: true });
+  try {
+    fs.writeFileSync(file, "x");
+    fs.writeFileSync(index, entry("2000-01-01")); // moved to the website: the same photo
+    const n = allPhotos().filter((p) => p.title === "BBQ Ribs").length;
+    fs.writeFileSync(index, entry("2099-01-01"));
+    assert.equal(allPhotos().filter((p) => p.title === "BBQ Ribs").length, n + 1);
+    assert.equal(path.basename(dayPhotos(today, day("BBQ Ribs"))["Lunch Special"]), "2099-01-01-bbq-ribs.jpg");
+  } finally {
+    fs.rmSync(file, { force: true });
+    if (before) fs.writeFileSync(index, before); else fs.rmSync(index, { force: true });
+    delete plan.photoTurn["bbq ribs"];
+  }
+});
