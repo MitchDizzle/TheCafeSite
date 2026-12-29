@@ -97,6 +97,8 @@ test("signs: a pick of two sides, choice of side, and a plate with none", async 
   r = await signs.buildSigns(today);
   assert.equal(r.has.sides, false);
   assert.match(r.notes.join(" "), /Macho Nachos has no sides/);
+  assert.equal(r.has.today, true);
+  assert.doesNotMatch(r.html.slice(r.html.indexOf('data-page="today"')), /class="sw-choice|comes with/, "a plate with no side lists none (Mitch 2026-12-22)");
   delete plan.days[today];
 });
 
@@ -274,6 +276,15 @@ test("signs: the week's colour counter sign and the Facebook post, with its capt
     assert.equal((r.html.match(new RegExp(`Closed for ${c.name}`, "g")) || []).length, 2, `${c.name} on the sign and the post`);
   }
   delete plan.days[mon]; delete plan.days[tue];
+});
+
+test("signs: New Year's week wears fireworks in place of the Christmas lights (Mitch 2026-12-28)", () => {
+  const sign = (date) => signs.counterPage([{ date, special: "Meatloaf", soup: "Chili" }]);
+  assert.match(sign("2026-12-28"), /sign-xmas--ny/);
+  for (const date of ["2026-12-21", "2027-01-04"]) {
+    assert.match(sign(date), /class="sign-xmas"/);
+    assert.doesNotMatch(sign(date), /sign-xmas--ny/);
+  }
 });
 
 // Starts a real Chrome (about a second, most of the whole run), so only

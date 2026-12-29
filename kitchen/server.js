@@ -62,6 +62,7 @@
  *                     drawer check)
  *   report.js         the printed report (Manage -> Print a report)
  *   report-mail.js    the same report emailed as a PDF, every day at 2:10pm
+ *   weather.js        snow or rain outside, for the kitchen board's
  *   mock.js           test mode's and the demo's made-up orders
  *   check.js          /check, and the front page's addresses
  *   system.js         power menu, updates, watchdog
@@ -76,7 +77,7 @@ const { syncSquare } = require("./lib/square-status");
 const { SITE_MINUTES, pullSite, plan, savePlanDays } = require("./lib/specials/plan");
 const { applySalad } = require("./lib/specials/salad");
 const { applyToday } = require("./lib/specials/today");
-const { sideSlots, swapsFor, specialSideOptions, leaveOffOptions, counterOnlyOn, overridesFor, hotSideWords } = require("./lib/specials/sides");
+const { sideSlots, swapsFor, specialSideOptions, leaveOffOptions, counterOnlyOn, overridesFor, hotSideWords, applySides } = require("./lib/specials/sides");
 const { dayDescription } = require("./lib/specials/descriptions");
 const { setSkip, bumped, platesDone, canceled, handedOff, markedReady } = require("./lib/state");
 const { toTicket, isOnline, hiddenReason, frontHiddenReason, readyAt, orderDetail } = require("./lib/tickets");
@@ -143,6 +144,7 @@ function start() {
     startBackups();
     require("./lib/modules").start(); // Reservations' sync with Google
     require("./lib/report-mail").start();
+    require("./lib/weather").start();
   });
 }
 
@@ -153,5 +155,5 @@ if (require.main === module) start();
 // tickets, and the state they read.
 module.exports = {
   cfg, toTicket, isOnline, hiddenReason, frontHiddenReason, readyAt, orderDetail, setSkip, loadCatalog,
-  sideSlots, swapsFor, specialSideOptions, leaveOffOptions, counterOnlyOn, overridesFor, dayDescription, plan, applySalad, savePlanDays, hotSideWords, bumped, platesDone, canceled, handedOff, markedReady,
+  sideSlots, swapsFor, specialSideOptions, leaveOffOptions, counterOnlyOn, overridesFor, dayDescription, plan, applySides, applySalad, savePlanDays, hotSideWords, bumped, platesDone, canceled, handedOff, markedReady,
 };

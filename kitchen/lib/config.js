@@ -43,6 +43,12 @@ const DEFAULTS = {
   // unless someone has used the board or the front page that day
   // (lib/auto-off.js, Mitch 2026-12-03). "" never.
   closedDayOffTime: "09:00",
+  // Where the kitchen board's snow and rain come from (lib/weather.js, Mitch
+  // 2026-12-28): National Weather Service stations, nearest first, the next
+  // one asked when the one before has nothing recent. Kansas City
+  // International, Kansas City Downtown, St. Joseph (Sherman Army Airfield in
+  // Leavenworth, KFLV, sends them nothing). [] = no weather.
+  weatherStations: ["KMCI", "KMKC", "KSTJ"],
   sound: true, // new-order chime and lost-connection alarm
   // Pickup orders (and phone orders with a time) go on the kitchen board
   // this long before they're due: 15 covers big and small orders (client
@@ -121,8 +127,11 @@ const DEFAULTS = {
   sideLists: ["Side 1", "Side 2", "Side 3"],
   // The side sold on its own, and its list: each morning it offers the sides
   // the day's plate comes with (pick one; picked already when there's one).
+  // On a day without any (a choice-of-side plate) it's sold out, by Square's
+  // stock count at 0; a day with one puts specialSideCount back.
   // "" leaves it alone.
   specialSideItem: "Special Side",
+  specialSideCount: 999,
   specialSideList: "Today's Side",
   // Square's list of a hot sandwich's sides (Mitch 2026-12-02): each morning
   // the special's own sides that day ("Mac & Cheese") are added at the end,

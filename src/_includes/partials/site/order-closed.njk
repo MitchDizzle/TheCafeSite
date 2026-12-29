@@ -1,0 +1,126 @@
+{#- Online ordering while the cafe is closed (Mitch 2026-12-23: Square was left
+    taking Christmas Eve orders). Square and Cash App have their own switch,
+    which only the Square Dashboard reaches; this only stops the way in from
+    our site: links marked data-order turn gray and open a note instead.
+
+    By itself, from the closed days (site.closedDays and the kitchen board's):
+    from closing time on the last open day, when the next pickup Square would
+    offer is on a closed day, until the last closed day is over. Central time,
+    decided in the browser, since pages are uploaded once.
+
+    window.orderClosed() gives { days, back, message }, or null while open.
+    /order includes this with orderCheckOnly, for the function alone. -#}
+{%- set orderShut = [] %}
+{%- set orderSiteDates = [] %}
+{%- for c in (site.closedDays or []) %}
+    {%- set _ = orderSiteDates.push(c.date) %}
+    {%- set _ = orderShut.push({ date: c.date, why: c.name }) %}
+{%- endfor %}
+{%- for d in (specials.days or []) %}{% if d.closed and not (d.date in orderSiteDates) %}
+    {%- set why = d | closedText | replace("Closed for ", "") %}
+    {%- set _ = orderShut.push({ date: d.date, why: ("" if why == "Closed" else why), message: d.message }) %}
+{%- endif %}{% endfor %}
+<script>
+    (function () {
+        var shut = {};
+        {{ orderShut | dump | safe }}.forEach(function (c) { shut[c.date] = c; });
+        var closes = {{ (site.opening.closes.time | int) + (12 if site.opening.closes.meridiem == "pm" else 0) }};
+
+        // Days are YYYY-MM-DD, stepped at noon UTC so no clock change moves them.
+        var next = function (day) {
+            return new Date(Date.parse(day + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10);
+        };
+        var weekend = function (day) {
+            var n = new Date(day + 'T12:00:00Z').getUTCDay();
+            return n === 0 || n === 6;
+        };
+        var words = function (day) {
+            return new Date(day + 'T12:00:00Z').toLocaleDateString('en-US',
+                { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' });
+        };
+
+        window.orderClosed = function (now) {
+            now = now || new Date();
+            var day = now.toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+            var hour = +now.toLocaleTimeString('en-GB', { timeZone: 'America/Chicago', hour: '2-digit', hour12: false }).slice(0, 2);
+            if (!shut[day]) {
+                if (hour >= closes) day = next(day);
+                while (weekend(day)) day = next(day);
+                if (!shut[day]) return null;
+            }
+            var days = [], message = '';
+            while (shut[day] || weekend(day)) {
+                if (shut[day]) {
+                    days.push(words(day) + (shut[day].why ? ' for ' + shut[day].why : ''));
+                    message = message || shut[day].message || '';
+                }
+                day = next(day);
+            }
+            return { days: days.join(' and '), back: words(day), message: message };
+        };
+    })();
+</script>
+{%- if not orderCheckOnly %}
+<style>
+    .order-closed a.btn[data-order],
+    .order-closed a.btn[data-order]:hover {
+        background: #5F6B70;
+        border-color: #5F6B70;
+        color: var(--cream);
+        transform: none;
+        cursor: not-allowed;
+    }
+    .order-note {
+        margin: auto;
+        width: min(26rem, calc(100vw - 2rem));
+        padding: 2rem 1.5rem;
+        border: 0;
+        border-radius: 4px;
+        background: var(--cream);
+        color: var(--text-dark);
+        text-align: center;
+        font-family: 'Lato', sans-serif;
+        font-size: 1.05rem;
+        line-height: 1.5;
+    }
+    .order-note::backdrop { background: var(--overlay); }
+    .order-note h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; margin-bottom: 0.75rem; }
+    .order-note p { margin-bottom: 1rem; }
+    .order-note p:empty { display: none; }
+</style>
+<dialog class="order-note" aria-labelledby="order-note-title">
+    <h2 id="order-note-title">Online ordering is closed</h2>
+    <p>We&rsquo;re closed <span data-note-days></span>.</p>
+    <p>We&rsquo;re open again <strong data-note-back></strong>.</p>
+    <p data-note-message></p>
+    <form method="dialog"><button class="btn btn-primary" autofocus>OK</button></form>
+</dialog>
+<script>
+    (function () {
+        var note = document.querySelector('.order-note');
+        var paint = function () {
+            var closed = window.orderClosed();
+            document.documentElement.classList.toggle('order-closed', !!closed);
+            document.querySelectorAll('a[data-order]').forEach(function (a) {
+                if (closed) a.setAttribute('aria-disabled', 'true');
+                else a.removeAttribute('aria-disabled');
+            });
+            return closed;
+        };
+        paint();
+        document.addEventListener('DOMContentLoaded', paint);
+        window.addEventListener('pageshow', paint);
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest || !e.target.closest('a[data-order]')) return;
+            var closed = paint();
+            if (!closed) return;
+            e.preventDefault();
+            note.querySelector('[data-note-days]').textContent = closed.days;
+            note.querySelector('[data-note-back]').textContent = closed.back;
+            note.querySelector('[data-note-message]').textContent = closed.message;
+            if (note.showModal) note.showModal();
+            else window.alert('We\u2019re closed ' + closed.days + '. We\u2019re open again ' + closed.back + '.');
+        });
+    })();
+</script>
+{%- endif %}

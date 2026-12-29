@@ -12,8 +12,8 @@
 // (descriptions.js). Runs after the specials are put in Square (today.js).
 const { cfg } = require("../config");
 const { cleanText } = require("../util");
-const { catalog, readyCatalog, readItem, writeItem } = require("../catalog");
-const { readCounts, setCounts } = require("../inventory");
+const { catalog, readyCatalog, readItem } = require("../catalog");
+const { setForSale } = require("./for-sale");
 const { plan, savePlan } = require("./plan");
 
 const isSaladKey = (name) => !!cfg.saladItem && String(name || "").trim().toLowerCase() === cfg.saladItem.trim().toLowerCase();
@@ -25,13 +25,6 @@ function saladOf(item) {
   return vars.length === 1 && n !== "Regular" ? n : "";
 }
 
-// Counted in stock: Square's own flag, or the location's override of it.
-function tracked(v) {
-  const d = v.item_variation_data;
-  const o = (d.location_overrides || []).find((x) => x.track_inventory != null);
-  return o ? !!o.track_inventory : !!d.track_inventory;
-}
-
 async function applySalad() {
   if (!cfg.saladItem) return null;
   await readyCatalog();
@@ -40,26 +33,8 @@ async function applySalad() {
     if (plan.saladNow) { plan.saladNow = ""; savePlan(); }
     return null;
   }
-  let item = await readItem(id);
-  const now = saladOf(item);
-  const vars = item.item_data.variations || [];
-  // Counted, so it can be sold out: switched on once.
-  if (vars.some((v) => !tracked(v))) {
-    for (const v of vars) {
-      const d = v.item_variation_data;
-      d.track_inventory = true;
-      for (const o of d.location_overrides || []) if (o.track_inventory != null) o.track_inventory = true;
-    }
-    await writeItem(item);
-    item = await readItem(id);
-  }
-  const ids = (item.item_data.variations || []).map((v) => v.id);
-  const counts = await readCounts(ids);
-  // Sold out is always written (Square leaves an unchanged count alone): one
-  // never counted reads as 0 here, and Square may not see it that way.
-  const want = ids.filter((v) => !now || counts.get(v) === 0).map((v) => ({ id: v, count: now ? Math.max(1, Number(cfg.saladCount) || 99) : 0 }));
-  await setCounts(want);
-  if (ids.some((v) => (now ? counts.get(v) === 0 : counts.get(v) !== 0))) console.log(now ? `${cfg.saladItem}: ${now}, for sale (${new Date().toLocaleTimeString()}).` : `${cfg.saladItem}: none, sold out (${new Date().toLocaleTimeString()}).`);
+  const now = saladOf(await readItem(id));
+  if (await setForSale(id, !!now, cfg.saladCount)) console.log(now ? `${cfg.saladItem}: ${now}, for sale (${new Date().toLocaleTimeString()}).` : `${cfg.saladItem}: none, sold out (${new Date().toLocaleTimeString()}).`);
   if (plan.saladNow !== now) { plan.saladNow = now; savePlan(); }
   return now;
 }

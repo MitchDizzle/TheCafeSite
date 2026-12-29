@@ -11,6 +11,7 @@ const { toTicket, markSameTable, keepTablesTogether, hiddenReason, waitUntil, fr
 const { withMockStates } = require("./square-status");
 const { statsToday, recordHistory } = require("./stats");
 const { DEMO_MINUTES, isDemo, mockOrders, demoOrders } = require("./mock");
+const { weatherNow } = require("./weather");
 
 // Everything cleared that could come back, newest first: what Undo offers.
 // Kept on the server, so Undo still works after the page or PC restarts.
@@ -198,7 +199,7 @@ function snapshot() {
     .filter((t) => t.waitUntil)
     .sort((a, b) => Date.parse(a.waitUntil) - Date.parse(b.waitUntil));
   return { tickets, waiting, lastOkAt: live.lastOkAt, error: live.lastError, mock: MOCK, sound: cfg.sound && !MUTE, lastCleared: lastCleared(),
-    clearedList: boardCleared(), stats: statsToday(), demo: live.demo, pollSeconds: pollEvery, nextPollAt, checking: !!polling,
+    clearedList: boardCleared(), stats: statsToday(), demo: live.demo, pollSeconds: pollEvery, nextPollAt, checking: !!polling, weather: weatherNow(),
     autoOff: require("./auto-off").view(), pageVersion: pageVersions.board, updateQueued: require("./system").updateQueued(),
     afterUpdate: require("./after-update").banner(), modules: require("./modules").snapshots("board") };
 }

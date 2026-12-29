@@ -40,10 +40,11 @@
     <p class="ts-one">comes with <strong>both</strong> sides:</p>
     {%- elif picks.length > 1 %}
     <p class="ts-one">comes with <strong>one</strong> side. Pick from:</p>
-    {%- else %}
+    {%- elif picks.length %}
     <p class="ts-one">comes with</p>
     {%- endif %}
 
+    {%- if picks.length %}
     <div class="ts-picks">
         {%- for s in picks %}
         {%- if not loop.first %}
@@ -52,6 +53,7 @@
         <p class="p-display ts-pick{% if s.length > 22 %} ts-pick--long{% endif %}">{{ s }}</p>
         {%- endfor %}
     </div>
+    {%- endif %}
     {%- if both %}
     <p class="ts-more">Like one better? Double up on it.</p>
     <p class="ts-more">Each side is also sold separately.</p>

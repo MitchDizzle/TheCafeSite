@@ -7,6 +7,9 @@ bodyClass: page-body
 {% include "partials/site/christmas.njk" %}
 {% include "partials/site/construction-banner.njk" %}
 {% include "partials/site/closed-notice.njk" %}
+{%- if site.ordering.url %}
+{% include "partials/site/order-closed.njk" %}
+{%- endif %}
 
     <main>
 {{ content | safe }}

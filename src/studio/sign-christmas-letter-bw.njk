@@ -1,0 +1,52 @@
+---
+layout: layouts/piece.njk
+title: "The Café — Merry Christmas door sign, letter (black & white)"
+canvasW: "11in"
+canvasH: "8.5in"
+pageSize: "11in 8.5in"
+pageCss: "/assets/css/studio/sign.css"
+bw: true
+
+# The greeting is the sign; the closed days are the heads up under it.
+# `back` is the next day open.
+closedDates: ["2026-12-24", "2026-12-25"]
+back: "2026-12-28"
+
+tags: studio
+studioWeekly: true
+studioTitle: "Merry Christmas, with the days closed — door sign (letter)"
+studioCategory: "Signs"
+studioSize: "11 × 8.5 in landscape · taped inside the door glass"
+studioNote: "Merry Christmas big, and closed Thursday & Friday, December 24 & 25, back Monday, December 28 smaller under it (Mitch 2026-12-22), so it can hang on days the cafe is open. The one where Closed is big is sign-closed-letter-bw."
+studioW: 1056
+studioH: 816
+studioOrder: 25
+---
+{#- Hung while the cafe is still open, so "Closed" is never on a line by
+    itself: it always has its days beside it. -#}
+{%- set o = site.opening %}
+<div class="canvas sign sign--bw door door--closed door--letter door--greeting">
+    {#- [left in, top in, size in, turn] -#}
+    {%- for f in [[1.1,1.2,1.15,0],[2.25,0.75,0.5,15],[9.9,1.2,1.15,0],[8.75,0.75,0.5,15]] %}
+    <svg class="dg-flake" aria-hidden="true" viewBox="-50 -50 100 100" style="left:{{ f[0] }}in;top:{{ f[1] }}in;width:{{ f[2] }}in;height:{{ f[2] }}in">
+        <g fill="none" stroke="#000" stroke-width="5" stroke-linecap="round" transform="rotate({{ f[3] }})">
+            {%- for a in [0, 60, 120, 180, 240, 300] %}
+            <path transform="rotate({{ a }})" d="M0 0V-44M0 -27l-12 -11M0 -27l12 -11M0 -13l-8 -8M0 -13l8 -8"/>
+            {%- endfor %}
+        </g>
+    </svg>
+    {%- endfor %}
+
+    <p class="p-display-italic dg-merry">Merry</p>
+    <h2 class="p-display dg-holiday">Christmas</h2>
+
+    <div class="dg-rule"></div>
+
+    <p class="p-display dg-closed">Closed {% for d in closedDates %}{{ " & " if not loop.first }}{{ d | dayDate("weekday") }}{% endfor %}</p>
+    <p class="dc-dates">
+        {{- closedDates[0] | dayDate("monthDay") }}{% for d in closedDates %}{% if not loop.first %} & {{ d.split("-")[2] | int }}{% endif %}{% endfor -%}
+    </p>
+
+    <div class="sign-spacer"></div>
+    <p class="dc-back">Back {{ back | dayDate("long") }} at {{ o.opens.time | replace(":00", "") }}{{ o.opens.meridiem }}</p>
+</div>

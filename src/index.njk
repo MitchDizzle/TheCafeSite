@@ -47,6 +47,9 @@ headExtra: |
 </div>
 {%- endif %}
 {% include "partials/site/closed-notice.njk" %}
+{%- if site.ordering.url %}
+{% include "partials/site/order-closed.njk" %}
+{%- endif %}
 
 <main class="hero" role="main">
 
@@ -160,7 +163,7 @@ headExtra: |
             exists there is no button rather than a dead one. #}
         <nav class="hero-actions" aria-label="Main navigation">
             {%- if site.ordering.url %}
-            <a href="{{ site.ordering.url }}" class="btn btn-primary">{{ site.ordering.label }}</a>
+            <a href="{{ site.ordering.url }}" data-order class="btn btn-primary">{{ site.ordering.label }}</a>
             <a href="menu"    class="btn btn-ghost">Menu &amp; Specials</a>
             {%- else %}
             <a href="menu"    class="btn btn-primary">Menu &amp; Specials</a>

@@ -46,8 +46,9 @@
   } catch {}
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch {} };
 
-  // The Christmas lights' tick, under the colour counter sign's.
-  const xmasTick = (show) => `<label class="check" id="sg-xmas-row"${show ? "" : " hidden"}><input type="checkbox" id="sg-xmas"${prefs.xmas ? " checked" : ""}><span>Christmas lights on the counter sign</span></label>`;
+  // The Christmas lights' tick, under the colour counter sign's. New Year's
+  // week draws fireworks and snow instead (Mitch 2026-12-28).
+  const xmasTick = (show) => `<label class="check" id="sg-xmas-row"${show ? "" : " hidden"}><input type="checkbox" id="sg-xmas"${prefs.xmas ? " checked" : ""}><span>Holiday look on the counter sign <small>Christmas lights, or fireworks for New Year's week</small></span></label>`;
 
   let shown = null; // the last answer from the kitchen PC
   let days = null;  // { date, today, days } for the pick screen
