@@ -8,6 +8,7 @@ const live = {
   rawOrders: new Map(), // id -> the order exactly as Square sent it, last poll (for /check)
   lastOkAt: null,
   lastError: null,
+  weather: null, // { kind: "snow" | "rain" | null, at } from lib/weather.js
   demo: null, // { startedAt, until } while practice orders are showing
 };
 

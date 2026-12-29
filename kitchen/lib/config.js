@@ -42,6 +42,12 @@ const DEFAULTS = {
   // unless someone has used the board or the front page that day
   // (lib/auto-off.js, Mitch 2026-12-03). "" never.
   closedDayOffTime: "09:00",
+  // Where the kitchen board's snow and rain come from (lib/weather.js, Mitch
+  // 2026-12-28): National Weather Service stations, nearest first, the next
+  // one asked when the one before has nothing recent. Kansas City
+  // International, Kansas City Downtown, St. Joseph (Sherman Army Airfield in
+  // Leavenworth, KFLV, sends them nothing). [] = no weather.
+  weatherStations: ["KMCI", "KMKC", "KSTJ"],
   sound: true, // new-order chime and lost-connection alarm
   // Pickup orders (and phone orders with a time) go on the kitchen board
   // this long before they're due: 15 covers big and small orders (client

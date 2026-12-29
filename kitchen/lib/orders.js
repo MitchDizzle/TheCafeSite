@@ -13,6 +13,7 @@ const { statsToday, recordHistory, historyDays } = require("./stats");
 const { toDoToday } = require("./tax-exempt");
 const { DEMO_MINUTES, isDemo, mockOrders, demoOrders } = require("./mock");
 const { screenView } = require("./reservations");
+const { weatherNow } = require("./weather");
 
 // Everything cleared that could come back, newest first: what Undo offers.
 // Kept on the server, so Undo still works after the page or PC restarts.
@@ -200,7 +201,7 @@ function snapshot() {
     .filter((t) => t.waitUntil)
     .sort((a, b) => Date.parse(a.waitUntil) - Date.parse(b.waitUntil));
   return { tickets, waiting, lastOkAt: live.lastOkAt, error: live.lastError, mock: MOCK, sound: cfg.sound && !MUTE, lastCleared: lastCleared(),
-    clearedList: boardCleared(), stats: statsToday(), demo: live.demo, pollSeconds: pollEvery, nextPollAt, checking: !!polling,
+    clearedList: boardCleared(), stats: statsToday(), demo: live.demo, pollSeconds: pollEvery, nextPollAt, checking: !!polling, weather: weatherNow(),
     autoOff: require("./auto-off").view(), pageVersion: pageVersions.board, updateQueued: require("./system").updateQueued() };
 }
 

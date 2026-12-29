@@ -270,7 +270,7 @@ To test without sound (on another computer, say), also run `set KITCHEN_MUTE=1` 
 | `google-script\Code.gs` | The reservations' Google Apps Script, pasted into the cafe's Google Sheet (see "Reservations"); it also sends the emailed report. Not run on this PC. |
 | `front\` | The front page's Manage jobs, one file each (Specials, Reservations, Photo post, Saved photos, Reports, Print a report, Signs, Tax exempt, Cash tips, Desserts, Leave off kitchen tickets), and the Manage panel's styles. |
 | `kitchen.css` | The colours, fonts and base styles every screen shares: House style (see "The look"). |
-| `christmas.js`, `christmas.css` | The December lights and snow on the board and the front page (see "The look"). |
+| `christmas.js`, `christmas.css` | The December lights and snow on the board and the front page, and the board's snow and rain the rest of the year (see "The look"). |
 | `config.json` | The token and settings. Only on the kitchen PC; gitignored. |
 | `data\` | This PC's own files, made by the board; gitignored, never touched by an update (see "The data folder and backups"). |
 | `wordmark.svg` | The Café wordmark drawn into Photo post's pictures. |
@@ -577,6 +577,8 @@ The fonts come from Google Fonts, loaded so a screen never waits for them: with 
 **Christmas** (2026-12-08): a small string of lights along the bottom of both screens' top bars, and a few snowflakes on the kitchen board, falling behind the tickets (Mitch 2026-12-28; before, only while it had no orders). December 1 to January 1 on Central time, like the website (`christmas.js`, `christmas.css`; keep the dates in step with `site.json`), so it comes down by itself. Kept out of the way: the bar makes room for the lights, so they never cover a ticket or a button, and their colours stay still (only the glow breathes). Each screen can turn it off: the board in Settings & help, the front page in Settings.
 
 **New Year's** (Mitch 2026-12-28): from December 25 to January 1 the kitchen board turns to a midnight ground with gold and silver lights, and when an order arrives a few seconds of fireworks go off in the top bar, behind the count, the clock and the buttons, never over a ticket. The mint edge flash and the chime are as always. By itself every year (`NEW_YEAR_FROM` in `christmas.js`), and the same Settings switch turns it off. `?newyear` in the board's address shows it at any time, `?xmas` the Christmas look. A PC set to show fewer animations gets no snow or fireworks. The front page keeps its Christmas lights.
+
+**Snow and rain** (Mitch 2026-12-28): the rest of the year the kitchen board shows what's falling outside: the same snow while it's snowing, a light rain while it's raining, both behind the tickets. Cloudy or clear, it's the plain board. The program asks the National Weather Service every 10 minutes (`lib/weather.js`; free, no key) for the latest report from Kansas City International, about 10 miles away, or the downtown airport's, then St. Joseph's, when the one before has nothing from the last 90 minutes (`weatherStations` in `config.json`; `[]` turns it off). Airports report about hourly, more often as the weather changes, so the board can run a little behind the window. With no recent report it's the plain board, and nothing is said on the screen. From December 1 to January 1 the holiday look comes first. Settings & help has a switch for it outside those dates; `?snow` or `?rain` in the board's address shows it at any time. Test mode never asks for the weather.
 
 ## Drawer check (mornings, by itself)
 

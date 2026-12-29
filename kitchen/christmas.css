@@ -3,8 +3,8 @@
    Drawn like the website's lights (src/assets/css/christmas.css), smaller,
    and still: each bulb keeps its colour, only the glow breathes slowly. */
 
-.xk-lights, .xk-snow { display: none; }
-.is-xmas .xk-lights, .is-xmas .xk-snow { display: block; }
+.xk-lights, .xk-snow, .xk-rain { display: none; }
+.is-xmas .xk-lights, .is-xmas .xk-snow, .is-snowing .xk-snow, .is-raining .xk-rain { display: block; }
 
 /* Along the bottom of a top bar, inside it: the bar is given the room
    (each page's .is-xmas .bar), so the lights never sit on anything. */
@@ -54,8 +54,8 @@
 @keyframes xk-glow { 50% { opacity: 0.6; } }
 
 /* Snow: a few flakes behind everything, the tickets too (the kitchen
-   board). */
-.xk-snow {
+   board). The rain, on a wet day outside its season, falls there too. */
+.xk-snow, .xk-rain {
   position: fixed;
   inset: 0;
   z-index: 0;
@@ -81,6 +81,22 @@
 }
 @keyframes xk-fall { to { transform: translateY(calc(100vh + 2rem)); } }
 @keyframes xk-sway { from { translate: -0.7rem 0; } to { translate: 0.7rem 0; } }
+
+/* Rain: thin faint streaks, leaning a little with the wind. */
+.xk-drop {
+  position: absolute;
+  top: -3rem;
+  width: 0.09rem;
+  height: var(--s);
+  opacity: var(--o);
+  border-radius: 1rem;
+  background: linear-gradient(transparent, #CFE6EC);
+  animation: xk-rain var(--fall) linear var(--delay) infinite;
+}
+@keyframes xk-rain {
+  from { transform: rotate(6deg); }
+  to { transform: translate(-10vh, calc(100vh + 4rem)) rotate(6deg); }
+}
 
 /* New Year's on the kitchen board (Mitch 2026-12-28), December 25 to
    January 1: a midnight ground, gold and silver lights. */
@@ -125,5 +141,5 @@
 @media (prefers-reduced-motion: reduce) {
   .xk-fireworks { display: none; }
   .xk-glow { animation: none; opacity: 0.45; }
-  .xk-snow { display: none !important; }
+  .xk-snow, .xk-rain { display: none !important; }
 }
