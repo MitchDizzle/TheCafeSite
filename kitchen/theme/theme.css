@@ -1,0 +1,118 @@
+/* The theme: The Café's colours, fonts and wordmark (KDS split A4). Every
+   screen loads it after kitchen.css. A home's theme\theme.css replaces it
+   (lib/theme.js), so another business is a new set of these, not a hunt
+   through every page.
+
+   House style (picked 2026-11-08, CafeWork KDS-THEMES.html): the website's
+   look brought to the screens. The website's palette and its two fonts,
+   Playfair Display for headings and Lato for everything else; the wordmark
+   in the bars; the teal gradient behind them; red for buttons, as on the
+   website.
+
+   The fonts come from Google Fonts, loaded so they never hold a page up
+   (fonts.css, by each page's <link media="print" onload>): until they arrive, or if the
+   internet is down, the system font stands in and every screen still reads.
+   Chrome keeps them once loaded.
+
+   Colours are named for their job:
+     --surface, --card, --ink, --ink-muted, --line   paper and text
+     --brand-ground                                   the bars (gradient)
+     --action, --action-dark                          buttons and links
+   and the kitchen's own signals, the same in every look:
+     --amber   time only: a ticket getting late, a pickup due soon
+     --red     late, not paid, allergies (on the board and the order cards)
+     --new     a ticket that just arrived (the mint)
+     --green   ready, handed off
+   Red is a button colour in Manage and Today's report but never on an
+   order card, where it means late or not paid: Handed off stays green.
+   Teal is for grounds; red never goes on teal (1.3:1).
+
+   Dark mode on the front page is its own file, theme/dark.css. */
+:root {
+  --cream: #FAF7F2;
+  --paper: #FFFFFF;
+  --teal: #2C5E70;
+  --teal-dark: #1F4552;
+  --ground: #15323C; /* behind the kitchen board's tickets */
+  --red: #C0392F;
+  --red-dark: #A02F26;
+  --amber: #E8A33D;
+  --new: #8ED9D4;
+  --alarm-light: #F28B82; /* a problem, drawn on the teal bar */
+  --mint: #8ED9D4;
+  --green: #2E7D4F;
+  --green-soft: #E3F2E8;
+  --text: #22323A;
+  --muted: #5B6B72;
+  --line: #E3DDD3;
+
+  /* Jobs */
+  --surface: var(--cream);
+  --card: var(--paper);
+  --ink: var(--text);
+  --ink-muted: var(--muted);
+  --brand-ground: linear-gradient(135deg, #1F4552 0%, #2C5E70 55%, #3C7183 100%);
+  --board-ground: linear-gradient(180deg, #1F4552 0%, #15323C 70%);
+  --action: var(--red);
+  --action-dark: var(--red-dark);
+  --hover: #F6F2EB;
+
+  /* The pages' other colours, by what they mark (A4 leftovers moved here,
+     KDS split). Same values the pages had written in. */
+  --white: #FFFFFF;
+  --black: #1A1A1A;        /* text on amber, white and yellow tags */
+  --deep: #0E2A33;         /* text on the mint */
+  --red-soft: #FBE3E1;     /* not paid, allergy: ground */
+  --red-soft-hover: #F7CFCB;
+  --red-faint: #FDF1EF;
+  --red-ink: #7A1F18;      /* ... and its text */
+  --danger: #7E241D;       /* a delete button */
+  --alarm-strong: #C21200; /* the DoorDash tag */
+  --note: #FFF0C2;         /* a ticket note, the yellow */
+  --note-ink: #6B4A08;
+  --amber-soft: #FFF7E6;   /* due soon, to do */
+  --amber-soft-hover: #FCEBC8;
+  --amber-faint: #FFFBF2;
+  --amber-ink: #8A5A0B;
+  --warn-soft: #FDF0D5;
+  --warn-ink: #6B4A00;
+  --warn-ink-strong: #7A4A00;
+  --warn-line: #C98A00;
+  --practice-soft: #E7D9F3; /* practice orders, the purple */
+  --practice: #5B2A86;
+  --practice-ink: #3D1A5C;
+  --practice-line: #B48BD6;
+  --test-soft: #DDE3E6;    /* test orders */
+  --teal-soft: #E3EEF1;
+  --teal-faint: #EAF4F3;
+  --teal-hover: #F6FAFA;
+  --new-soft: #D7F3F1;
+  --hover-warm: #F1ECE3;
+  --row: #FBFAF7;
+  --frame: #E9E4DA;
+  --then: #A9B5BA;         /* /today: last week's bars */
+
+  /* The kitchen board's own (the dark screen) */
+  --board-stat: #EFE9DE;
+  --board-stat-muted: #CFC8BB;
+  --board-hover: #EAE3D7;
+  --board-rule: #DDD5C8;
+  --board-button-line: #C9C0B2;
+  --board-label: #9FB7BF;
+  --board-soft-text: #CFE0E4;
+  --board-wait-card: #2E5562;
+  --board-dash: #3E5961;
+  --board-faint: #5F7880;
+  --board-hint: #7F9AA3;
+  --board-later: #566E76;
+
+  --font-head: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-body: Lato, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+/* The wordmark in a bar: cream letters, a teal-dark outline and the red
+   offset shadow, as on the website's hero. Drawn from /front-wordmark.svg
+   by the page; the words stay as text until it's in. */
+.wordmark { display: block; height: 1.7rem; width: auto; overflow: visible; }
+.wordmark path { fill: var(--cream); stroke: var(--teal-dark); stroke-width: 2.1; paint-order: stroke; }
+.wordmark { filter: drop-shadow(1.2px 1.6px 0 var(--red)); }
+

@@ -28,7 +28,7 @@ const { power } = require("./system");
 const FILE = path.join(DATA, MOCK ? "auto-off-mock.json" : "auto-off.json");
 const AUTO_OFF_WARN_SECONDS = 60;
 const AUTO_OFF_WINDOW_MINUTES = 30;
-const ZONE = "America/Chicago";
+const ZONE = cfg.timeZone || "America/Chicago"; // config.json timeZone
 
 // When Windows last started, to the minute: the setting lasts one start.
 const bootedAt = () => Math.round((Date.now() - os.uptime() * 1000) / 6e4) * 6e4;

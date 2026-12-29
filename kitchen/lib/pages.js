@@ -7,21 +7,35 @@
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
-const { DIR } = require("./config");
+const { DIR, cfg } = require("./config");
+const { themeFile } = require("./theme");
 
 function versionOf(page) {
   const hash = crypto.createHash("sha1");
   try {
     const html = fs.readFileSync(path.join(DIR, page), "utf8");
-    hash.update(html);
-    // Its own stylesheets and scripts: href="/kitchen.css", src="/front/x.js".
+    hash.update(html).update(String(cfg.businessName));
+    // Its own stylesheets and scripts: href="/kitchen.css", src="/front/x.js",
+    // and the theme's (lib/theme.js), the home's if it has them.
     for (const [, url] of html.matchAll(/(?:href|src)="\/([\w./-]+\.(?:css|js))"/g)) {
-      try { hash.update(fs.readFileSync(path.join(DIR, url))); } catch {}
+      const file = url.startsWith("theme/") ? themeFile(url.slice(6)) : path.join(DIR, url);
+      try { hash.update(fs.readFileSync(file)); } catch {}
     }
   } catch {}
   return hash.digest("hex").slice(0, 12);
 }
 
-const pageVersions = { board: versionOf("board.html"), front: versionOf("front.html") };
+// The front page's also takes in the modules' front.css and front.js, and
+// the board's their board.css and board.js (lib/modules.js), which the page
+// is served with.
+function withModules(page, part) {
+  const hash = crypto.createHash("sha1").update(versionOf(page));
+  for (const f of require("./modules").frontFiles(part)) {
+    try { hash.update(f.url).update(fs.readFileSync(f.file)); } catch {}
+  }
+  return hash.digest("hex").slice(0, 12);
+}
+
+const pageVersions = { board: withModules("board.html", "board"), front: withModules("front.html", "front") };
 
 module.exports = { pageVersions };

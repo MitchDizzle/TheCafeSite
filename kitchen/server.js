@@ -53,14 +53,15 @@
  *   stats.js          today's numbers and the daily history (Reports)
  *   specials/         the plan, and the day's names, prices, sides,
  *                     descriptions and photos in Square
- *   desserts.js, photo-post.js   Manage -> Desserts and Photo post
- *   counts.js         Manage -> Counts
+ *   kept-photos.js    the photos kept for the website, Saved photos
  *   cookies.js        the cookie tally in the report, from Desserts' counts
- *   reservations.js   Manage -> Reservations, the website's table requests
- *                     (through google-script/Code.gs), the screens' list
+ *   google-script.js  the cafe's Google script (google-script/Code.gs):
+ *                     reservations' sync, the emailed report
+ *   modules.js        the jobs in modules/ (Reservations, Desserts, Counts,
+ *                     Photo post, Paid invoice, Survey, Tax exempt, the
+ *                     drawer check)
  *   report.js         the printed report (Manage -> Print a report)
  *   report-mail.js    the same report emailed as a PDF, every day at 2:10pm
- *   drawer-check.js   mornings: emails the cafe if a cash drawer was left open
  *   weather.js        snow or rain outside, for the kitchen board's
  *   mock.js           test mode's and the demo's made-up orders
  *   check.js          /check, and the front page's addresses
@@ -83,7 +84,6 @@ const { toTicket, isOnline, hiddenReason, frontHiddenReason, readyAt, orderDetai
 const { FRONT_URL, frontAddresses } = require("./lib/check");
 const { startWatchdog, startUpdateQueue } = require("./lib/system");
 const { startBackups } = require("./lib/backup");
-const { startReservations } = require("./lib/reservations");
 const { handle } = require("./lib/routes");
 const startlog = require("./lib/startlog");
 const { version } = startlog;
@@ -115,6 +115,9 @@ function start() {
     console.log(`Kitchen board on http://localhost:${cfg.port}${MOCK ? "  (MOCK ORDERS)" : ""}`);
     startlog.trim();
     startlog.note(`up on port ${cfg.port}, version ${version()}`);
+    // The first start of a new version: a copy of the data as it was, and a
+    // check that everything is here (lib/after-update.js).
+    require("./lib/after-update").run();
     console.log(cfg.frontOnNetwork ? `Front page for the counter: ${FRONT_URL}` : "Front page: this PC only (frontOnNetwork is false).");
     if (cfg.frontOnNetwork) {
       for (const a of frontAddresses()) console.log(`  or by address: ${a.url}   (${a.adapter}, hardware address ${a.mac})`);
@@ -139,9 +142,8 @@ function start() {
     setInterval(applyToday, 6e4);
     setInterval(syncSquare, 2000);
     startBackups();
-    startReservations();
+    require("./lib/modules").start(); // Reservations' sync with Google
     require("./lib/report-mail").start();
-    require("./lib/drawer-check").start();
     require("./lib/weather").start();
   });
 }

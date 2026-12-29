@@ -13,7 +13,7 @@
 // every day (Mitch 2026-11-10), with a short summary as the email itself
 // (emailHtml below).
 const stats = require("./stats");
-const reservations = require("./reservations");
+const modules = require("./modules");
 const lead = require("./lead");
 const cashTips = require("./cash-tips");
 const cookies = require("./cookies");
@@ -76,12 +76,6 @@ function row(label, date, list, dates) {
     counter: ch[0].orders, online: ch[1].orders, doordash: ch[2].orders, avgMinutes: s.avgMinutes };
 }
 
-function tablesOn(dates) {
-  const set = new Set(dates);
-  const list = reservations.book.list.filter((r) => set.has(r.date) && (r.status === "booked" || r.status === "seated"));
-  return { tables: list.length, people: list.reduce((a, r) => a + (Number(r.party) || 0), 0) };
-}
-
 // The sales tax Square added to DoorDash orders: what's left of the order
 // after the net and the tip. DoorDash collects and pays that tax itself
 // (Kansas's marketplace law; its payout export says "tax remitted by
@@ -135,7 +129,7 @@ function buildReport(from, to, all = days()) {
     kitchen: { avgMinutes: s.avgMinutes, longestMinutes: s.longestMinutes, done: s.kitchenDone, bySize: s.bySize.filter((b) => b.orders), slowest: s.slowest },
     toGo: s.toGo, forHere: s.forHere,
     specials: stats.specialsSold(dates.map((date) => ({ date, orders: all[date].orders }))),
-    items: s.items, reservations: tablesOn(dates),
+    items: s.items, reservations: modules.reportParts(dates).reservations || { tables: 0, people: 0 }, // modules/reservations
     // Cookies baked (the counts set in Desserts), sold and left over.
     cookies: cookies.forReport(dates, all),
   };
@@ -444,7 +438,7 @@ function renderHtml(r, { bw = false } = {}) {
     [money(t.tips), `card tips${t.tipped ? `, on ${plural(t.tipped, "order")}` : ""}`, (cmp[3] || "") + `<em>${esc(cashWords(r))}</em>`]];
   const body = `
 <header class="hd">
-  <div><h1>The Café</h1><div class="kind">${kind}</div></div>
+  <div><h1>${esc(cfg.businessName)}</h1><div class="kind">${kind}</div></div>
   <div><div class="when">${esc(when)}</div><div class="made">Printed ${esc(new Date(r.madeAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }))}</div></div>
 </header>
 <div class="big">${big.map(([v, label, sub]) => `<div><b>${v}</b><span>${label}</span>${sub || ""}</div>`).join("")}</div>
@@ -458,7 +452,7 @@ ${r.single ? "" : rowsHtml(r)}
 ${itemsHtml(r)}
 <p class="foot">Collected, tax and tips in: ${money(t.collected)}${r.doordash.tax ? " (less DoorDash's sales tax)" : ""}. Net sales are after discounts, before tax and tips, by the day ordered; refunds aren't taken off. The kitchen board's own count; Square's Dashboard has the official sales.</p>`;
   return `<!DOCTYPE html><html lang="en"${bw ? ' class="bw"' : ""}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(`The Café ${kind.toLowerCase()}, ${when}`)}</title>
+<title>${esc(`${cfg.businessName} ${kind.toLowerCase()}, ${when}`)}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:wght@700&display=swap">
 <style>${PAGE_CSS}</style></head>
 <body><div class="sheet"><div class="rp">${body}</div></div><script>${FIT_JS}</script></body></html>`;
@@ -512,7 +506,7 @@ function emailHtml(r, { pdf = true } = {}) {
     r.reservations.tables ? `Reservations: ${plural(r.reservations.tables, "table")}.` : "",
   ].filter(Boolean).join(" ");
   return `<div style="max-width:560px;margin:0 auto;font-family:Lato,'Segoe UI',Arial,sans-serif;font-size:14px;line-height:1.4;color:${ink}">
-<p style="margin:0;font-family:Georgia,serif;font-size:22px;font-weight:700;color:${head}">The Café</p>
+<p style="margin:0;font-family:Georgia,serif;font-size:22px;font-weight:700;color:${head}">${esc(cfg.businessName)}</p>
 <p style="margin:2px 0 12px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#A02F26">${esc(kind)} · ${esc(when)}</p>
 <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin:0 0 12px">
 ${big.map(([v, label, sub]) => `<tr><td style="padding:3px 0;width:42%;font-size:20px;font-weight:900">${v}</td><td style="padding:3px 0;color:${muted}">${label}${sub ? `<br><span style="font-size:12px">${esc(sub)}</span>` : ""}</td></tr>`).join("")}
@@ -544,7 +538,7 @@ function cookieEmail(r) {
 function emailText(r) {
   const t = r.totals, b = r.before;
   const { kind, when } = titleOf(r);
-  return [`The Café · ${kind}, ${when}`, "",
+  return [`${cfg.businessName} · ${kind}, ${when}`, "",
     `Net sales ${money(t.sales)} · ${plural(t.orders, "order")} · average ${money(t.avgTicket)} · card tips ${money(t.tips)} · ${cashWords(r)}`,
     b ? `${b.label[0].toUpperCase() + b.label.slice(1)}: ${money(b.sales)}, ${plural(b.orders, "order")}` : "", bigWords(r), "",
     ...r.channels.map((c) => `${c.name}: ${c.orders} orders, ${money(c.net)} (${c.share}%)`),

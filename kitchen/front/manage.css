@@ -30,12 +30,12 @@
 .m-back:hover, .m-x:hover { background: var(--hover); }
 .m-body { padding: 1rem 1.2rem; overflow-y: auto; flex: 1; }
 .m-body p { margin: 0 0 0.8rem; }
-.m-foot { display: flex; gap: 0.6rem; justify-content: flex-end; padding: 0.8rem 1.2rem; border-top: 1px solid var(--line); background: #FBFAF7; }
+.m-foot { display: flex; gap: 0.6rem; justify-content: flex-end; padding: 0.8rem 1.2rem; border-top: 1px solid var(--line); background: var(--row); }
 /* House style: red carries the buttons, as on the website (kitchen.css).
    Danger is a deeper red with its own words ("Reset for the day"). */
 .m-btn { font: inherit; font-weight: 800; font-size: 1.05rem; padding: 0.65rem 1.3rem; border-radius: 0.45rem; border: 2px solid var(--action); background: transparent; color: var(--action-dark); cursor: pointer; }
-.m-btn.primary { background: var(--action); color: #fff; }
-.m-btn.danger { background: #7E241D; border-color: #7E241D; color: #fff; }
+.m-btn.primary { background: var(--action); color: var(--white); }
+.m-btn.danger { background: var(--danger); border-color: var(--danger); color: var(--white); }
 .m-btn:hover { filter: brightness(1.08); }
 .m-note { color: var(--muted); font-size: 0.95rem; }
 /* A job's explanation, folded so the job itself comes first (Specials). */
@@ -48,7 +48,7 @@
 .m-result { font-size: 1.1rem; font-weight: 700; padding: 0.6rem 0; }
 .m-result.good { color: var(--green); }
 .m-result.bad { color: var(--red-dark); }
-.m-result.warn { color: #7A4A00; background: #FFF0C2; border-left: 0.3rem solid #C98A00; padding: 0.6rem 0.8rem; }
+.m-result.warn { color: var(--warn-ink-strong); background: var(--note); border-left: 0.3rem solid var(--warn-line); padding: 0.6rem 0.8rem; }
 
 /* The PIN */
 .m-lock { display: grid; gap: 0.5rem; justify-items: center; padding: 0.5rem 0 0.2rem; }
@@ -88,7 +88,7 @@
 .m-tile svg { width: 1.9rem; height: 1.9rem; margin-bottom: 0.35rem; color: var(--action); }
 .m-tile b { font-family: var(--font-head); font-size: 1.15rem; line-height: 1.2; }
 .m-tile small { color: var(--muted); font-size: 0.9rem; line-height: 1.3; }
-.m-badge { display: inline-block; min-width: 1.4em; padding: 0 0.35em; border-radius: 999px; background: var(--red); color: #fff; font-size: 0.85rem; text-align: center; vertical-align: 0.1em; }
+.m-badge { display: inline-block; min-width: 1.4em; padding: 0 0.35em; border-radius: 999px; background: var(--red); color: var(--white); font-size: 0.85rem; text-align: center; vertical-align: 0.1em; }
 /* Numbers and Tools: a heading that names what's inside, open on a tap. */
 .m-sec { border: 1px solid var(--line); border-radius: 0.7rem; background: var(--paper); }
 .m-sec > summary { display: grid; grid-template-columns: 1.7rem 1fr auto; align-items: center; gap: 0.75rem; padding: 0.8rem 0.95rem; cursor: pointer; list-style: none; border-radius: 0.7rem; }
@@ -103,7 +103,7 @@
 .m-sec[open] > summary small { display: none; }
 .m-sec-rows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.45rem; padding: 0 0.6rem 0.6rem; }
 @media (max-width: 40rem) { .m-sec-rows { grid-template-columns: minmax(0, 1fr); } }
-.m-sec .m-row { padding: 0.7rem 0.85rem; background: #FBFAF7; }
+.m-sec .m-row { padding: 0.7rem 0.85rem; background: var(--row); }
 .m-row {
   display: flex;
   align-items: center;
@@ -145,10 +145,10 @@
 .m-day .d-what { grid-column: 1; color: var(--muted); font-size: 0.92rem; overflow-wrap: anywhere; }
 .m-day .d-what.none { font-style: italic; }
 .m-day.today { border-color: var(--teal); }
-.m-day.edited { border-color: var(--amber); background: #FFFBF2; }
+.m-day.edited { border-color: var(--amber); background: var(--amber-faint); }
 .d-tag { display: inline-block; margin-left: 0.4rem; padding: 0 0.4rem; border-radius: 0.25rem; font-size: 0.78rem; font-weight: 800; vertical-align: 0.1em; }
-.d-tag.site { background: #E3EEF1; color: var(--teal-dark); }
-.d-tag.front { background: #FFF0C2; color: #6B4A08; }
+.d-tag.site { background: var(--teal-soft); color: var(--teal-dark); }
+.d-tag.front { background: var(--note); color: var(--note-ink); }
 .d-tag.now { background: var(--teal); color: var(--cream); }
 .d-body { padding: 0 0.9rem 0.8rem; display: grid; gap: 0.8rem; }
 .d-item { display: grid; gap: 0.4rem; }
@@ -165,7 +165,7 @@
 .d-sides .check { margin: 0; font-size: 1.05rem; }
 .d-sides .check input { width: 1.2rem; height: 1.2rem; }
 .d-sides input[type="text"] { font: inherit; font-size: 1.05rem; color: var(--text); padding: 0.4rem 0.6rem; border: 2px solid var(--line); border-radius: 0.4rem; }
-.d-sides input[type="text"]:disabled { background: #F1ECE3; color: var(--muted); }
+.d-sides input[type="text"]:disabled { background: var(--hover-warm); color: var(--muted); }
 .d-default { display: grid; gap: 0.2rem; margin: 0 0 0.35rem 1.7rem; font-size: 0.92rem; color: var(--muted); }
 .d-extras, .d-presets, .d-mods { margin-top: 0.5rem; }
 .d-sides legend small { font-weight: 400; margin-left: 0.3rem; }
@@ -173,8 +173,8 @@
 .d-presets select { font: inherit; font-size: 1.05rem; color: var(--text); padding: 0.4rem 0.6rem; border: 2px solid var(--line); border-radius: 0.4rem; background: var(--paper); }
 .d-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .d-chips:empty { display: none; }
-.d-chip { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.25rem 0.3rem 0.25rem 0.65rem; border-radius: 999px; background: var(--teal); color: #fff; font-weight: 700; }
-.d-chip button { font: inherit; font-size: 0.9rem; line-height: 1; width: 1.6rem; height: 1.6rem; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.2); color: #fff; cursor: pointer; }
+.d-chip { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.25rem 0.3rem 0.25rem 0.65rem; border-radius: 999px; background: var(--teal); color: var(--white); font-weight: 700; }
+.d-chip button { font: inherit; font-size: 0.9rem; line-height: 1; width: 1.6rem; height: 1.6rem; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.2); color: var(--white); cursor: pointer; }
 .d-more { margin: 0.3rem 0 0; border-top: 1px solid var(--line); }
 .d-more > summary { cursor: pointer; font-weight: 700; color: var(--action-dark); padding: 0.6rem 0 0.3rem; }
 .d-more > summary small { font-weight: 400; color: var(--muted); margin-left: 0.4rem; }
@@ -189,23 +189,7 @@
 .m-group { margin: 0.5rem 0 -0.2rem; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .m-group:first-child { margin-top: 0; }
 
-/* Photo post: the picture being made, then the form under it. */
-.pp { display: grid; gap: 0.8rem; }
-/* The picture: never taller than about half the screen, so the whole post
-   shows with room under it on a phone. It scrolls the page like anything
-   else until "Move or zoom the photo" is on (.pp--adjust); then a drag on it
-   moves the photo, and the zoom sliders show. */
-.pp-canvas { width: min(100%, 30rem, calc(50vh * 1080 / 1250)); width: min(100%, 30rem, calc(50dvh * 1080 / 1250)); height: auto; justify-self: center; border-radius: 0.4rem; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); touch-action: pan-y; }
-.pp--adjust .pp-canvas { touch-action: none; cursor: grab; outline: 3px solid var(--teal); outline-offset: 2px; }
-.pp:not(.pp--adjust) .pp-adjust-only { display: none; }
-.pp-adjust-btn { justify-self: center; }
-.pp:not(.pp--adjust) .pp-shot:not(:has(.pp-label)) { display: none; }
-.pp--adjust .pp-adjust-btn { background: var(--teal); color: var(--cream); }
-.pp-photo-btn { position: relative; display: block; text-align: center; font-weight: 800; font-size: 1.1rem; padding: 0.8rem; border: 2px dashed var(--teal); border-radius: 0.55rem; color: var(--teal-dark); cursor: pointer; }
-.pp-photo-btn input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.pp-shot { display: grid; gap: 0.5rem; }
-.pp-shot-head { margin: 0.3rem 0 0; font-weight: 800; color: var(--teal-dark); }
-.pp-two-btns { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+/* Fields: lists, boxes, sliders; a picture to keep and its caption (Photo post, Signs). */
 .m-field select, .m-field textarea { font: inherit; font-size: 1.05rem; color: var(--text); padding: 0.45rem 0.6rem; border: 2px solid var(--line); border-radius: 0.4rem; background: var(--paper); }
 .m-field textarea { resize: vertical; }
 .m-field input[type="range"] { padding: 0; border: 0; }
@@ -217,7 +201,7 @@
 .r-range input { font: inherit; font-size: 1.05rem; padding: 0.4rem 0.5rem; border: 2px solid var(--line); border-radius: 0.4rem; color: var(--text); }
 .r-quick { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.7rem 0 1rem; }
 .r-quick button { font: inherit; font-size: 0.92rem; font-weight: 700; padding: 0.35rem 0.7rem; border: 1.5px solid var(--action); border-radius: 999px; background: transparent; color: var(--action-dark); cursor: pointer; }
-.r-quick button.on { background: var(--action); color: #fff; }
+.r-quick button.on { background: var(--action); color: var(--white); }
 .r-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 0.5rem; margin-bottom: 1rem; }
 .r-stats .stat { border: 1px solid var(--line); border-radius: 0.45rem; padding: 0.5rem 0.7rem; }
 .r-stats .stat b { display: block; font-size: 1.35rem; }
@@ -230,20 +214,20 @@
 .r-table thead th { font-size: 0.8rem; color: var(--muted); }
 /* A stat with more behind it: a tap (or a mouse over it) opens .r-more. */
 .r-stats button.stat { font: inherit; color: inherit; text-align: left; background: transparent; cursor: pointer; border-color: var(--teal); }
-.r-stats button.stat.on, .r-stats button.stat:hover { background: #F6FAFA; }
+.r-stats button.stat.on, .r-stats button.stat:hover { background: var(--teal-hover); }
 .r-stats .stat em { display: block; margin-top: 0.15rem; font-style: normal; font-size: 0.78rem; font-weight: 800; color: var(--teal-dark); }
 .r-vs { display: block; margin-top: 0.15rem; font-size: 0.78rem; color: var(--muted); }
 .r-vs.good::first-letter { color: var(--teal-dark); }
 .r-vs.bad::first-letter { color: var(--red); }
 .r-vs-note { margin-top: -0.4rem; }
-.r-more { margin: -0.3rem 0 1rem; padding: 0.2rem 0.9rem 0.6rem; border: 1px solid var(--teal); border-radius: 0.45rem; background: #F6FAFA; }
+.r-more { margin: -0.3rem 0 1rem; padding: 0.2rem 0.9rem 0.6rem; border: 1px solid var(--teal); border-radius: 0.45rem; background: var(--teal-hover); }
 .r-orders { margin: 0; padding-left: 1.4rem; }
 .r-orders li { padding: 0.25rem 0; }
 .r-orders li span { display: block; color: var(--muted); font-size: 0.9rem; white-space: normal; }
 .r-h-note { margin-left: 0.4rem; letter-spacing: 0; text-transform: none; font-size: 0.85rem; }
 .r-hours tr[data-hour] { cursor: pointer; }
-.r-hours tr[data-hour]:hover, .r-hours tr[data-hour]:focus { background: #F6FAFA; outline: none; }
-.r-hour-orders td { text-align: left !important; white-space: normal !important; background: #FBFAF7; }
+.r-hours tr[data-hour]:hover, .r-hours tr[data-hour]:focus { background: var(--teal-hover); outline: none; }
+.r-hour-orders td { text-align: left !important; white-space: normal !important; background: var(--row); }
 .r-items { margin: 0; padding-left: 1.4rem; columns: 2 14rem; column-gap: 1.5rem; }
 .r-items li { break-inside: avoid; padding: 0.1rem 0; }
 
@@ -251,81 +235,11 @@
 .dialog .check input { margin-top: 0.25rem; }
 .m-check { padding: 0.8rem 1rem; border: 1px solid var(--line); border-radius: 0.55rem; }
 
-/* Desserts: photo on the left, options beside it. */
-.m-dessert { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; align-items: start; }
-.m-photo { display: grid; gap: 0.4rem; justify-items: center; }
-.m-photo img, .m-photo .m-nophoto { width: 7.5rem; height: 7.5rem; object-fit: cover; border-radius: 0.45rem; border: 1px solid var(--line); background: #F1ECE3; }
+/* No picture yet (Desserts, Saved photos, Specials); a warning on a card. */
 .m-nophoto { display: grid; place-items: center; color: var(--muted); font-size: 0.85rem; }
-.m-photo label { font-weight: 800; font-size: 0.92rem; color: var(--teal-dark); cursor: pointer; text-decoration: underline; }
-.m-photo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.m-photo-msg { font-size: 0.85rem; color: var(--muted); text-align: center; }
-.m-list-name { font-weight: 800; font-size: 0.92rem; color: var(--muted); margin: 0 0 0.3rem; }
-.m-opts { display: grid; gap: 0.15rem; }
-.m-opts .check { margin: 0; padding: 0.3rem 0; font-size: 1.05rem; }
-.m-opts .check input { width: 1.2rem; height: 1.2rem; }
-.m-opts .off span { color: var(--muted); text-decoration: line-through; }
-.m-add { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
-.m-add input { flex: 1; min-width: 0; font: inherit; padding: 0.4rem 0.6rem; border: 2px solid var(--line); border-radius: 0.4rem; }
-.m-add button { font: inherit; font-weight: 800; padding: 0.4rem 0.8rem; border: 2px solid var(--action); border-radius: 0.4rem; background: transparent; color: var(--action-dark); cursor: pointer; }
-.m-dessert > * { min-width: 0; }
-.m-dessert h3 small { font-weight: 400; color: var(--muted); margin-left: 0.3rem; }
-.m-dessert .m-pos { margin: -0.3rem 0 0.6rem; font-weight: 700; }
-.m-dessert .m-price { display: flex; align-items: center; gap: 0.4rem; margin: -0.3rem 0 0.5rem; font-size: 0.95rem; color: var(--muted); }
-.m-dessert .m-price .m-money { font-size: 1rem; }
-.m-dessert .m-price input { width: 4.2rem; padding: 0.25rem 0.4rem; color: var(--text); }
-.m-warn { margin: 0 0 0.5rem; padding: 0.35rem 0.6rem; border-radius: 0.35rem; background: #FDF0D5; color: #6B4A00; font-size: 0.92rem; }
-.m-dessert.off-pos .m-price, .m-dessert.off-pos .m-warn { display: none; }
-.m-dessert .m-pos input { width: 1.2rem; height: 1.2rem; }
-/* On the POS and A treat, side by side (Mitch 2026-12-15). */
-.m-dessert .m-ticks { display: flex; flex-wrap: wrap; gap: 0 1.4rem; margin: -0.3rem 0 0.6rem; }
-.m-dessert .m-ticks .m-pos { margin: 0; }
-.m-dessert .m-treat small { font-weight: 400; color: var(--muted); }
-.m-dessert.off-pos .m-treat { display: none; }
-/* Off the POS: dimmed and folded to its name, photo and tick. */
-.m-dessert.off-pos { opacity: 0.7; }
-.m-dessert.off-pos .m-kinds, .m-dessert.off-pos .m-list { display: none; }
-.m-dessert.off-pos { grid-template-columns: 4rem 1fr; }
-.m-dessert.off-pos .m-photo img, .m-dessert.off-pos .m-photo .m-nophoto { width: 4rem; height: 4rem; }
-.m-dessert.off-pos .m-photo label, .m-dessert.off-pos .m-photo-msg { display: none; }
-.m-off-head { margin: 1.2rem 0 0.6rem; font-size: 1.05rem; }
-.m-off-head small { font-weight: 400; color: var(--muted); margin-left: 0.3rem; }
-/* Its kinds: name, how many are left, Remove. */
-.m-kinds { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.35rem; margin: 0 0 0.9rem; }
-.m-kind-head, .m-kind { display: grid; grid-template-columns: minmax(0, 1fr) 4.2rem 5rem; gap: 0.5rem; align-items: center; }
-.m-kind-head { margin: 0; font-weight: 800; font-size: 0.85rem; color: var(--muted); }
-.m-kind-name { font-size: 1.08rem; font-weight: 700; overflow-wrap: anywhere; }
-.m-kind-name small { font-weight: 400; color: var(--muted); }
-/* The cookies' left over from the day before (Mitch 2026-12-18). */
-.m-kind-name .m-kind-last { display: block; font-size: 0.9rem; }
-.m-kind input { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.15rem; text-align: center; padding: 0.35rem 0.3rem; border: 2px solid var(--line); border-radius: 0.4rem; }
-.m-kind input:focus { outline: none; border-color: var(--teal); }
-.m-kind button { font: inherit; font-size: 0.88rem; font-weight: 700; padding: 0.3rem 0.4rem; border: 1.5px solid var(--line); border-radius: 0.35rem; background: transparent; color: var(--muted); cursor: pointer; }
-.m-kind.out .m-kind-name::after { content: " · sold out"; font-weight: 400; color: var(--red-dark); font-size: 0.9rem; }
-.m-kind.out input { border-color: var(--red-dark); }
-.m-kind.gone .m-kind-name { color: var(--muted); text-decoration: line-through; }
-.m-kind.gone .m-kind-name::after { content: none; }
-.m-kind.new { background: #FFFBF2; border-radius: 0.35rem; }
-/* Under each kind, its name on the dessert signs (Mitch 2026-12-15). */
-.m-kind .m-kind-sign { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.5rem; margin: -0.15rem 0 0.35rem; font-size: 0.85rem; font-weight: 700; color: var(--muted); }
-.m-kind .m-kind-sign input { flex: 1; min-width: 0; font-size: 0.98rem; text-align: left; padding: 0.25rem 0.45rem; border-width: 1.5px; }
-.m-kind .m-kind-sign input::placeholder { color: var(--muted); font-style: italic; opacity: 0.75; }
-.m-kind.gone .m-kind-sign { display: none; }
-/* What online ordering shows under the dessert (Mitch 2026-12-15). */
-.m-dessert .m-desc { display: grid; gap: 0.2rem; margin: 0 0 0.7rem; font-size: 0.92rem; font-weight: 700; color: var(--muted); }
-.m-dessert .m-desc small { font-weight: 400; }
-.m-dessert .m-desc textarea { font: inherit; font-size: 1rem; font-weight: 400; color: var(--text); padding: 0.35rem 0.5rem; border: 2px solid var(--line); border-radius: 0.4rem; resize: vertical; width: 100%; box-sizing: border-box; }
-.m-dessert .m-desc textarea:focus { outline: none; border-color: var(--teal); }
-.m-dessert.off-pos .m-desc { display: none; }
-.m-add-kind input:nth-child(2) { flex: 0 0 4.2rem; text-align: center; }
-/* New dessert: name, price, how many, then the button. */
-.m-new-fields { display: grid; grid-template-columns: minmax(0, 1fr) 6.5rem 4.2rem; gap: 0.6rem; align-items: end; }
-.m-new-fields .m-money input { width: 100%; min-width: 0; box-sizing: border-box; }
-.m-new-fields .m-field input { width: 100%; box-sizing: border-box; }
-.m-new-btn { margin-top: 0.7rem; font: inherit; font-weight: 800; padding: 0.5rem 1rem; border: 2px solid var(--action); border-radius: 0.4rem; background: transparent; color: var(--action-dark); cursor: pointer; }
+.m-warn { margin: 0 0 0.5rem; padding: 0.35rem 0.6rem; border-radius: 0.35rem; background: var(--warn-soft); color: var(--warn-ink); font-size: 0.92rem; }
 /* Phone width (media queries count rem at 16px, not this page's 17). */
 @media (max-width: 36rem) {
-  .m-dessert { grid-template-columns: 1fr; }
-  .m-dessert .m-photo { justify-self: start; }
   .m-head { grid-template-columns: 4.5rem 1fr 4.5rem; }
   .m-body { padding: 0.9rem; }
 }
@@ -333,12 +247,12 @@
 /* Saved photos: a grid of the kept posts, each with a Delete tick. */
 .sp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.8rem; }
 .sp-card { display: grid; gap: 0.3rem; align-content: start; padding: 0.4rem; border: 2px solid var(--line); border-radius: 0.55rem; cursor: pointer; }
-.sp-card img, .sp-card .m-nophoto { width: 100%; aspect-ratio: 1080 / 1250; object-fit: cover; border-radius: 0.35rem; background: #F1ECE3; }
+.sp-card img, .sp-card .m-nophoto { width: 100%; aspect-ratio: 1080 / 1250; object-fit: cover; border-radius: 0.35rem; background: var(--hover-warm); }
 .sp-card b { font-size: 0.95rem; line-height: 1.2; }
 .sp-card small { color: var(--muted); font-size: 0.85rem; }
 .sp-card .check { margin: 0; font-weight: 800; color: var(--red-dark); }
 .sp-card .check input { width: 1.2rem; height: 1.2rem; }
-.sp-card:has(input:checked) { border-color: var(--red-dark); background: #FDF1EF; }
+.sp-card:has(input:checked) { border-color: var(--red-dark); background: var(--red-faint); }
 .sp-card:has(input:checked) img { opacity: 0.6; }
 /* Saved photos' groups and search, and the view-only cards (website, GitHub). */
 .sp-group { margin: 0 0 1.1rem; }
@@ -362,59 +276,16 @@
 .skip-cat { border: 1px solid var(--line); border-radius: 0.45rem; margin: 0 0 0.5rem; }
 .skip-cat > summary { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.7rem; cursor: pointer; font-weight: 800; }
 .skip-cat > summary .count { margin-left: auto; font-weight: 400; color: var(--muted); font-size: 0.9rem; white-space: nowrap; }
-.skip-cat[data-whole="1"] > summary { background: #FFF7E6; }
+.skip-cat[data-whole="1"] > summary { background: var(--amber-soft); }
 .skip-cat .skip-items { padding: 0.2rem 0.7rem 0.6rem 2.2rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.1rem 0.8rem; }
 .dialog .skip-cat .check { margin: 0.15rem 0; }
 .dialog .skip-cat input:disabled + span { color: var(--muted); }
-
-/* Reservations: requests as cards, the book as one row per table under
-   its day, and the form as two columns (one on a phone). */
-.rv-req .rv-when { margin: -0.3rem 0 0.4rem; font-weight: 700; }
-.rv-req .rv-notes, .rv-row small { overflow-wrap: anywhere; }
-.rv-req .rv-notes { margin: 0 0 0.4rem; padding: 0.3rem 0.5rem; background: #FFF0C2; border-left: 0.25rem solid var(--amber); }
-.rv-acts, .rv-contact { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
-.rv-contact a.m-btn { text-decoration: none; }
-.rv-text { flex-basis: 100%; font: inherit; font-size: 0.95rem; padding: 0.45rem 0.6rem; border: 2px solid var(--line); border-radius: 0.4rem; resize: vertical; }
-.rv-day { border: 1px solid var(--line); border-radius: 0.55rem; margin: 0 0 0.6rem; padding: 0.2rem 0.8rem 0.4rem; }
-.rv-day.today { border-color: var(--teal); }
-.rv-date { margin: 0.4rem 0 0.2rem !important; font-weight: 800; }
-.rv-date small { font-weight: 400; color: var(--muted); margin-left: 0.4rem; }
-.rv-row { display: grid; grid-template-columns: 4.6rem 1fr auto; gap: 0.2rem 0.7rem; align-items: start; padding: 0.45rem 0; border-top: 1px solid var(--line); }
-.rv-date + .rv-row { border-top: 0; }
-.rv-row.off { color: var(--muted); }
-.rv-row.off b { text-decoration: line-through; }
-.rv-time { font-weight: 800; font-variant-numeric: tabular-nums; }
-.rv-time small, .rv-who small { display: block; font-weight: 400; color: var(--muted); font-size: 0.88rem; }
-.rv-tag { display: inline-block; padding: 0 0.4rem; border-radius: 0.25rem; font-size: 0.78rem; font-weight: 800; background: #E3EEF1; color: var(--teal-dark); }
-.rv-tag.wait { background: #FFF0C2; color: #6B4A08; }
-.rv-row-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.2rem 0.6rem; }
-.rv-link { font: inherit; font-size: 0.92rem; font-weight: 800; padding: 0.15rem 0.2rem; border: 0; background: transparent; color: var(--action-dark); text-decoration: underline; cursor: pointer; }
-.rv-earlier > summary { cursor: pointer; font-weight: 700; color: var(--teal-dark); padding: 0.4rem 0; }
-.rv-form { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem 1rem; }
-.rv-wide { grid-column: 1 / -1; }
-.rv-form .m-field textarea { font-size: 1.05rem; }
-@media (max-width: 36rem) {
-  .rv-form { grid-template-columns: 1fr; }
-  .rv-row { grid-template-columns: 4rem 1fr; }
-  .rv-row-acts { grid-column: 2; justify-content: flex-start; }
-}
-
-/* ── Survey (front/survey.js) ── */
-.sv-table td small { display: block; color: var(--muted); font-size: 0.75rem; }
-.sv-comments, .sv-imports, .sv-cols { list-style: none; margin: 0; padding: 0; }
-.sv-comments li { padding: 0.55rem 0; border-bottom: 1px solid var(--line); }
-.sv-meta { display: block; color: var(--muted); font-size: 0.8rem; margin-bottom: 0.15rem; }
-.sv-ok { color: var(--teal); }
-.sv-imports li { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.35rem 0; border-bottom: 1px solid var(--line); }
-.sv-cols li { padding: 0.15rem 0; }
-.sv-imports .m-mini { font: inherit; font-size: 0.88rem; font-weight: 700; padding: 0.3rem 0.65rem; border: 1.5px solid var(--red); border-radius: 999px; background: transparent; color: var(--red-dark); cursor: pointer; }
-#sv-preview .m-btn { margin-top: 0.6rem; }
 
 /* Print a report: the page as it prints, scaled down to the panel. */
 .pr-dates { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; margin: 0.6rem 0 0.8rem; }
 .pr-dates .m-field { flex: 1 1 9rem; max-width: 13rem; }
 .pr-bw { margin: 0 0 0.8rem; }
-.pr-frame { display: block; width: 100%; height: 62vh; min-height: 24rem; border: 1px solid var(--line); border-radius: 0.45rem; background: #E9E4DA; }
+.pr-frame { display: block; width: 100%; height: 62vh; min-height: 24rem; border: 1px solid var(--line); border-radius: 0.45rem; background: var(--frame); }
 .pr-mail { margin-top: 0.9rem; }
 .pr-mail-form { display: grid; gap: 0.5rem; max-width: 30rem; }
 .pr-mail-form .m-btn { justify-self: start; }
@@ -443,28 +314,6 @@
 .d-closed-more[hidden] { display: none; }
 .m-day.closed .d-item, .m-day.closed .d-more { display: none; }
 
-/* Manage -> Tax exempt (front/tax-exempt.js): a card per tax-free sale,
-   amber until it has its exemption number, dimmed once left off. */
-.tx-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
-.tx-sale { border: 2px solid var(--line); border-radius: 0.5rem; padding: 0.6rem 0.75rem; display: grid; gap: 0.45rem; }
-.tx-sale.todo { border-color: var(--amber, #D4900F); background: #FFF7E6; }
-.tx-sale.off { opacity: 0.6; }
-.tx-what b { display: block; font-size: 1.05rem; }
-.tx-what small { color: var(--muted); }
-.tx-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.5rem; }
-.tx-acts, .tx-off { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0; }
-.tx-msg { font-size: 0.9rem; }
-.tx-add { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.6rem; }
-.tx-list .m-mini { font: inherit; font-size: 0.9rem; font-weight: 700; padding: 0.3rem 0.75rem; border: 1.5px solid var(--action); border-radius: 999px; background: transparent; color: var(--action-dark); cursor: pointer; }
-.tx-list .m-mini[data-tx="save"] { background: var(--action); color: #fff; }
-
-/* Manage -> Counts (front/counts.js): a short box for the count, a shorter one for each size's share. */
-.m-count-left { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; margin: 0.5rem 0; }
-.m-count-left input { width: 5rem; font-size: 1.3rem; padding: 0.35rem 0.5rem; text-align: center; }
-.m-shares { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin: 0.3rem 0; }
-.m-share { display: inline-flex; align-items: center; gap: 0.35rem; }
-.m-share input { width: 2.6rem; padding: 0.2rem 0.3rem; text-align: center; font-size: 1rem; }
-
 /* Settings (front.html): this device's look. */
 .s-group { margin: 0 0 1rem; padding: 0.4rem 0.8rem 0.6rem; border: 1px solid var(--line); border-radius: 0.55rem; }
 .s-group legend { padding: 0 0.3rem; font-weight: 800; font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
@@ -472,24 +321,10 @@
 .dialog .s-opt input { width: 1.3rem; height: 1.3rem; margin: 0; flex: none; accent-color: var(--teal); }
 .s-opt small { display: block; color: var(--muted); font-size: 0.9rem; }
 
-/* Paid invoice (front/invoice.js). */
-.inv-list { display: grid; gap: 0.45rem; margin-bottom: 0.6rem; }
-.inv-sale { margin-bottom: 0.4rem; display: grid; gap: 0.15rem; padding: 0.7rem 0.9rem; border: 1px solid var(--line); border-radius: 0.55rem; background: var(--hover); }
-.inv-sale b { font-size: 1.2rem; }
-.inv-sale span { color: var(--muted); font-size: 0.95rem; }
-.inv-form { display: grid; gap: 0.6rem; }
-.inv-form .m-field input, .inv-form .m-field textarea { width: 100%; box-sizing: border-box; }
-.inv-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
-.inv-line { display: grid; grid-template-columns: minmax(0, 1fr) 5rem 7rem; gap: 0.5rem; align-items: start; padding-bottom: 0.5rem; border-bottom: 1px solid var(--line); }
-.inv-add { justify-self: start; font: inherit; font-size: 0.9rem; font-weight: 700; padding: 0.3rem 0.75rem; border: 1.5px solid var(--action); border-radius: 999px; background: transparent; color: var(--action-dark); cursor: pointer; }
-.r-table-wrap .m-mini, .m-note .m-mini { font: inherit; font-size: 0.85rem; font-weight: 700; padding: 0.15rem 0.6rem; margin-left: 0.3rem; border: 1.5px solid var(--action); border-radius: 999px; background: transparent; color: var(--action-dark); cursor: pointer; }
-@media (max-width: 40rem) {
-  .inv-two { grid-template-columns: minmax(0, 1fr); }
-  .inv-line { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .inv-line .m-field:first-child { grid-column: 1 / -1; }
-}
-
 /* Change pickup time (an order card's clock, Mitch 2026-12-17). */
 .nt-form { display: grid; gap: 0.6rem; margin: 0.4rem 0 0.8rem; }
 .nt-quick { display: flex; flex-wrap: wrap; gap: 0.45rem; }
 .nt-quick .m-mini { font: inherit; font-size: 0.95rem; font-weight: 700; padding: 0.4rem 0.85rem; border: 1.5px solid var(--action); border-radius: 999px; background: transparent; color: var(--action-dark); cursor: pointer; }
+
+/* Small buttons in Reports' tables and in notes. */
+.r-table-wrap .m-mini, .m-note .m-mini { font: inherit; font-size: 0.85rem; font-weight: 700; padding: 0.15rem 0.6rem; margin-left: 0.3rem; border: 1.5px solid var(--action); border-radius: 999px; background: transparent; color: var(--action-dark); cursor: pointer; }

@@ -8,6 +8,9 @@ const { plan } = require("./board.js");
 const { allPhotos, photoFile, dayPhotos } = require("../lib/specials/photos");
 const { savePlanDays } = require("../lib/specials/plan");
 const { localDate } = require("../lib/util");
+// Tests of what comes from the website beside the board (the cafe's) are
+// skipped on a board without it (KDS split A8: tests/alone.test.js).
+const WEB = { skip: !require("../lib/site").present() && "the website isn't beside the board" };
 
 const today = localDate();
 const tomorrow = localDate(new Date(Date.now() + 864e5));
@@ -15,7 +18,7 @@ const ids = () => new Set(allPhotos().map((p) => p.id));
 const ribs = () => allPhotos().find((p) => p.title === "BBQ Ribs");
 const day = (special) => ({ from: "site", items: { "Lunch Special": { today: special, prices: {} } } });
 
-test("the website's photos are listed, with an id and where they are", () => {
+test("the website's photos are listed, with an id and where they are", WEB, () => {
   const p = ribs();
   assert.ok(p, "BBQ Ribs is in src/_data/photos.json");
   assert.equal(p.from, "website");
@@ -24,12 +27,12 @@ test("the website's photos are listed, with an id and where they are", () => {
   assert.equal(photoFile("../config.json"), null);
 });
 
-test("a dish's own photo is the usual", () => {
+test("a dish's own photo is the usual", WEB, () => {
   plan.photoPick = {};
   assert.match(dayPhotos(today, day("BBQ Ribs"))["Lunch Special"], /bbq-ribs\.jpg$/);
 });
 
-test("a photo picked for the day wins, and none means none", () => {
+test("a photo picked for the day wins, and none means none", WEB, () => {
   const lasagna = allPhotos().find((p) => p.id !== ribs().id);
   savePlanDays({}, {}, { [today]: { "Lunch Special": lasagna.id } }, ids());
   assert.equal(dayPhotos(today, day("BBQ Ribs"))["Lunch Special"].endsWith(lasagna.id.split("/").pop()), true);
@@ -40,7 +43,7 @@ test("a photo picked for the day wins, and none means none", () => {
   assert.match(dayPhotos(today, day("BBQ Ribs"))["Lunch Special"], /bbq-ribs\.jpg$/);
 });
 
-test("a pick doesn't make a website day the front's", () => {
+test("a pick doesn't make a website day the front's", WEB, () => {
   plan.days[tomorrow] = day("BBQ Ribs");
   savePlanDays({}, {}, { [tomorrow]: { "Lunch Special": ribs().id } }, ids());
   assert.equal(plan.days[tomorrow].from, "site");

@@ -56,7 +56,7 @@ function kindOf(variation) {
 const isCookie = (name) => lower(name) === lower(cfg.cookieItem);
 const cents = (n) => Math.round(n * 100) / 100;
 
-// From Desserts' Save (lib/desserts.js): the counts just set on an item,
+// From Desserts' Save (modules/desserts/desserts.js): the counts just set on an item,
 // [{ name: variation name, count }]. Only the cookie item's are kept.
 function noteCounts(itemName, counts, now = new Date()) {
   if (!isCookie(itemName) || !counts.length) return;

@@ -3,11 +3,12 @@
 const fs = require("fs");
 const path = require("path");
 
-// The kitchen folder, and data\ in it: this PC's own files (lib/data.js).
-const { DIR, DATA } = require("./data");
+// The kitchen folder (the engine), the home (its config.json and data\, the
+// kitchen folder unless started with --home) and data\: lib/data.js.
+const { DIR, HOME, DATA } = require("./data");
 // KITCHEN_CONFIG moves config.json elsewhere. Only the tests use it, so a
 // test run never reads the real config.
-const CONFIG_FILE = process.env.KITCHEN_CONFIG || path.join(DIR, "config.json");
+const CONFIG_FILE = process.env.KITCHEN_CONFIG || path.join(HOME, "config.json");
 const MOCK = process.env.KITCHEN_MOCK === "1";
 // KITCHEN_MUTE=1 silences the board for testing on another computer. On the
 // kitchen PC, leave sound on: the chime is how a new order gets noticed.
@@ -64,6 +65,26 @@ const DEFAULTS = {
   // 2026-10-21: a Dasher can take up to an hour). 0 shows them at once.
   // One scheduled for later goes by its time instead, like a pickup.
   dasherWaitMinutes: 15,
+  // ...except an order with one of these in it, which goes on as it comes in
+  // (Mitch 2026-12-28): they take long enough that the Dasher ends up
+  // waiting. Any item with the words in its name, "Pancakes (3)" too.
+  // [] holds every DoorDash order alike.
+  slowItems: ["Pancake", "French Toast"],
+  // ...and one this big (Mitch 2026-12-28), counting what the kitchen makes,
+  // not drinks and chips: from 6, 1 order in 5 takes 13 minutes or more.
+  // 0 turns it off. A pickup's size already puts it on sooner (lib/lead.js).
+  bigOrderItems: 6,
+  // Already made, only packed (Mitch 2026-12-28): these don't count toward a
+  // big order. Any item with the words in its name.
+  easyItems: ["Biscuit & Gravy", "Biscuits & Gravy"],
+  // The kitchen board's Biscuits button goes away at this time (Mitch
+  // 2026-12-28), when breakfast is over; the count itself carries on. "" keeps
+  // it up all day.
+  biscuitsUntil: "12:00",
+  // Each day's biscuits start here by themselves (Mitch 2026-12-28). It's only
+  // a guess until someone counts, so Square sells on as normal till then: a
+  // usual day takes about 31, more than one batch. 0 starts with no count.
+  biscuitsStart: 20,
   // A counter sale whose ticket name has this in it ("*", "* Bob") goes on
   // neither screen (Mitch 2026-12-10): rung on the POS for something the
   // kitchen doesn't make or already made. Still counted in the day's sales.
@@ -178,7 +199,7 @@ const DEFAULTS = {
   // (lib/offsite.js), as "git@github.com:<owner>/<repo>.git" or its web
   // address. "" = not pushed anywhere.
   backupRepo: "",
-  // Reservations (lib/reservations.js): the key setup() in
+  // Reservations (modules/reservations, lib/google-script.js): the key setup() in
   // google-script/Code.gs prints, which lets this PC read the website's
   // table requests and save the book to the cafe's Google Sheet. "" = the
   // book stays on this PC and nothing is emailed. The script's address comes
@@ -186,6 +207,10 @@ const DEFAULTS = {
   // reservationsUrl overrides it.
   reservationsKey: "",
   reservationsUrl: "",
+  // The same two by their newer names (2026-12-20: the script does more
+  // than reservations). Either name works; these win.
+  googleScriptKey: "",
+  googleScriptUrl: "",
   // A table booked for today gets its own row at the top of the front page
   // from this many minutes before its time. (Not on the kitchen board, Mitch
   // 2026-11-08: the cooks don't need it.)
@@ -194,17 +219,32 @@ const DEFAULTS = {
   // (Central, HH:MM, 24-hour) on every day with orders, to the cafe's email
   // and these. Where it starts: once it's saved in Manage -> Numbers ->
   // Print a report, "Emailed every day", that is what's used. Sent through
-  // the reservations Google script, so it needs reservationsKey.
+  // the Google script, so it needs googleScriptKey.
   reportTime: "14:10",
   reportTo: [],
   // DoorDash's commission, in percent, for the printed report's "about $X
   // to DoorDash" line (lib/report.js). 0 leaves the line out.
   doordashFeePercent: 0,
+  // The business's name on the screens, the report and the home-screen
+  // icons (lib/theme.js), and the time zone its day is kept in (the PC's
+  // clock is set to it; auto off goes by it). KDS split A4.
+  businessName: "The Café",
+  timeZone: "America/Chicago",
+  // The business's email, phone, address and website, for the Google
+  // script's emails (lib/google-script.js sends them to it). "" = the
+  // website's (site.json), when the website is beside the board.
+  businessEmail: "",
+  businessPhone: "",
+  businessAddress: "",
+  businessWebsite: "",
+  // Which of the board's modules (kitchen/modules/<name>, lib/modules.js)
+  // are on, by folder name: ["tax-exempt"]. null = every module there.
+  modules: null,
 };
 
 // Settings that are the cafe's own and have no meaningful default: never
 // flagged as "differs from the default".
-const OWN = new Set(["accessToken", "locationIds", "skipItems", "frontKey", "updatePin", "dailyItems", "dessertItems", "openDays", "autoHandoffMinutes", "backupDir", "backupRepo", "reservationsKey", "reservationsUrl", "reportTime", "reportTo", "doordashFeePercent"]);
+const OWN = new Set(["accessToken", "locationIds", "skipItems", "frontKey", "updatePin", "dailyItems", "dessertItems", "openDays", "autoHandoffMinutes", "backupDir", "backupRepo", "reservationsKey", "reservationsUrl", "reportTime", "reportTo", "doordashFeePercent", "modules", "businessName", "timeZone", "googleScriptKey", "googleScriptUrl", "businessEmail", "businessPhone", "businessAddress", "businessWebsite"]);
 
 // What's worth knowing about config.json, in plain words. Written to the
 // program window at startup and shown on /check.
@@ -246,7 +286,7 @@ function loadConfig() {
     file = JSON.parse(fs.readFileSync(path.join(DIR, "config.example.json"), "utf8"));
   } else {
     console.error(
-      "No config.json. Copy config.example.json to config.json and add the Square access token.\n" +
+      `No config.json${HOME === DIR ? "" : ` in ${HOME}`}. Copy config.example.json to config.json and add the Square access token.\n` +
         "To try the board without Square: set KITCHEN_MOCK=1"
     );
     process.exit(1);
@@ -265,4 +305,4 @@ function loadConfig() {
 
 const cfg = loadConfig();
 
-module.exports = { DIR, DATA, MOCK, MUTE, DEV, DEFAULTS, cfg };
+module.exports = { DIR, HOME, DATA, CONFIG_FILE, MOCK, MUTE, DEV, DEFAULTS, cfg };

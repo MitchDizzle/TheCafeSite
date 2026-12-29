@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kitchen Orders</title>
 <link rel="stylesheet" href="/kitchen.css">
+<link rel="stylesheet" href="/theme/theme.css">
 <link rel="stylesheet" href="/christmas.css">
 <!-- The house fonts (kitchen.css): loaded without holding the board up, so
      it opens at once with the internet down, in the system font. -->
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:wght@700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/theme/fonts.css" media="print" onload="this.media='all'">
 <style>
   /* Sizes scale with the screen like /menu-board. Colours are in kitchen.css:
      House style's fonts and ground, and otherwise the board as it was, as
@@ -108,16 +109,16 @@
   .undo-menu .empty-note { padding: 0.75rem 0.9rem; color: var(--muted); }
 
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin: 0 0 1rem; }
-  .stat { background: #EFE9DE; border-radius: 0.4rem; padding: 0.5rem 0.7rem; }
+  .stat { background: var(--board-stat); border-radius: 0.4rem; padding: 0.5rem 0.7rem; }
   .stat b { display: block; font-size: 1.8rem; line-height: 1.1; }
   .stat span { font-size: 0.95rem; color: var(--muted); }
   /* The avg card shows today's longest order with the mouse over it. */
   .stat.has-more { position: relative; cursor: help; }
   .stat.has-more > span::after { content: " ›"; }
   .stat-more { display: none; position: absolute; z-index: 2; right: 0; top: calc(100% + 0.3rem); width: 22rem; padding: 0.6rem 0.8rem; border-radius: 0.4rem;
-    background: #1A1A1A; color: var(--cream); font-size: 0.95rem; box-shadow: 0 0.3rem 1rem rgba(0, 0, 0, 0.35); }
+    background: var(--black); color: var(--cream); font-size: 0.95rem; box-shadow: 0 0.3rem 1rem rgba(0, 0, 0, 0.35); }
   .stat-more b { font-size: 1.1rem; }
-  .stat-more span { display: block; margin-top: 0.2rem; color: #CFC8BB; }
+  .stat-more span { display: block; margin-top: 0.2rem; color: var(--board-stat-muted); }
   .stat.has-more:hover .stat-more { display: block; }
   .dialog .top-items { font-size: 1.05rem; margin: -0.4rem 0 1rem; color: var(--muted); }
 
@@ -154,13 +155,13 @@
     text-align: left;
     cursor: pointer;
   }
-  .menu button:hover, .menu button:focus-visible { background: #EAE3D7; outline: none; }
+  .menu button:hover, .menu button:focus-visible { background: var(--board-hover); outline: none; }
   .menu svg { width: 1.4rem; height: 1.4rem; flex: none; }
-  .menu hr { border: 0; border-top: 1px solid #DDD5C8; margin: 0.3rem 0.4rem; }
+  .menu hr { border: 0; border-top: 1px solid var(--board-rule); margin: 0.3rem 0.4rem; }
   .menu .danger { color: var(--red-dark); }
   /* Auto off's switch: the state in words at the end of the line. */
   .menu .auto-off .state { margin-left: auto; padding: 0.1rem 0.55rem; border-radius: 1rem; font-size: 1rem; background: var(--teal); color: var(--cream); }
-  .menu .auto-off[aria-checked="false"] .state { background: #DDD5C8; color: var(--text); }
+  .menu .auto-off[aria-checked="false"] .state { background: var(--board-rule); color: var(--text); }
 
   /* ---- dialogs: settings & help, and every power action's confirmation */
   .scrim {
@@ -197,7 +198,7 @@
     text-decoration: none;
   }
   .dialog .actions .primary { background: var(--teal); color: var(--cream); }
-  .dialog .actions .danger { background: var(--red); border-color: var(--red); color: #fff; }
+  .dialog .actions .danger { background: var(--red); border-color: var(--red); color: var(--white); }
   .dialog .keys-table { display: grid; grid-template-columns: auto 1fr; gap: 0.55rem 1rem; align-items: center; margin: 0 0 1.2rem; font-size: 1.25rem; }
   .dialog .meta { font-size: 1.05rem; color: var(--muted); }
   .dialog .check { display: flex; gap: 0.7rem; align-items: flex-start; font-size: 1.2rem; margin: 0 0 0.6rem; cursor: pointer; }
@@ -218,8 +219,8 @@
   .more[hidden] { display: none; }
   /* Something cut off below is getting late: the pill says so in its colour,
      as amber and red mean time. */
-  .more.warn { background: var(--amber); color: #1A1A1A; }
-  .more.late { background: var(--red); color: #fff; }
+  .more.warn { background: var(--amber); color: var(--black); }
+  .more.late { background: var(--red); color: var(--white); }
 
   /* WAIT UNTIL: orders that go on the board later (a pickup or phone order
      due in more than 15 min, a DoorDash order waiting for its Dasher),
@@ -235,24 +236,24 @@
     align-items: stretch;
     padding: 0.6rem 1.25rem;
     background: var(--teal-dark);
-    border-top: 0.15rem solid #9FB7BF;
+    border-top: 0.15rem solid var(--board-label);
     overflow: hidden;
   }
   .waiting[hidden] { display: none; }
-  .waiting .w-head { flex: none; align-self: center; font-size: 1.1rem; font-weight: 800; letter-spacing: 0.08em; color: #9FB7BF; }
-  .waiting .w-card { flex: 0 1 22rem; min-width: 14rem; padding: 0.45rem 0.8rem; border-radius: 0.4rem; background: #2E5562; color: var(--cream); }
+  .waiting .w-head { flex: none; align-self: center; font-size: 1.1rem; font-weight: 800; letter-spacing: 0.08em; color: var(--board-label); }
+  .waiting .w-card { flex: 0 1 22rem; min-width: 14rem; padding: 0.45rem 0.8rem; border-radius: 0.4rem; background: var(--board-wait-card); color: var(--cream); }
   .waiting .w-until { font-size: 1.25rem; font-weight: 800; }
-  .waiting .w-until small { font-weight: 600; font-size: 0.95rem; color: #CFE0E4; margin-left: 0.35rem; }
+  .waiting .w-until small { font-weight: 600; font-size: 0.95rem; color: var(--board-soft-text); margin-left: 0.35rem; }
   .waiting .w-who { font-size: 1.1rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .waiting .w-who > span { font-weight: 400; color: #CFE0E4; margin-left: 0.4rem; }
-  .waiting .w-items { font-size: 1rem; color: #CFE0E4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .waiting .w-who > span { font-weight: 400; color: var(--board-soft-text); margin-left: 0.4rem; }
+  .waiting .w-items { font-size: 1rem; color: var(--board-soft-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* A problem (Square or the program lost) is red; test mode and the demo
      are the practice purple. Neither is amber, which means time. */
   .alert {
     padding: 0.7rem 1.25rem;
     background: var(--red-dark);
-    color: #fff;
+    color: var(--white);
     font-size: 1.15rem;
     font-weight: 700;
   }
@@ -281,7 +282,7 @@
     column-gap: 1rem;
     align-items: start;
   }
-  .extra-head { grid-column: 1 / -1; padding-top: 0.2rem; border-top: 0.15rem dashed #3E5961; color: #9FB7BF; font-size: 1.05rem; font-weight: 700; }
+  .extra-head { grid-column: 1 / -1; padding-top: 0.2rem; border-top: 0.15rem dashed var(--board-dash); color: var(--board-label); font-size: 1.05rem; font-weight: 700; }
   /* A numbered spot whose ticket was cleared: it stays empty until its whole
      row is clear (see ROWS THAT MOVE UP TOGETHER). Faint, so it never reads
      as an order. */
@@ -289,9 +290,9 @@
     display: grid;
     place-items: center;
     height: 4rem;
-    border: 0.15rem dashed #3E5961;
+    border: 0.15rem dashed var(--board-dash);
     border-radius: 0.5rem;
-    color: #5F7880;
+    color: var(--board-faint);
     font-size: 1.6rem;
     font-weight: 900;
   }
@@ -299,13 +300,13 @@
     grid-column: 1 / -1;
     margin-top: 18vh;
     text-align: center;
-    color: #9FB7BF;
+    color: var(--board-label);
     font-size: 2rem;
   }
   /* The key guide lives on the empty board (and in Settings), not in the
      top bar: nobody needs it mid-rush, and a quiet moment is when a new
      cook looks around. */
-  .empty-keys { margin-top: 1.5rem; font-size: 1.3rem; color: #7F9AA3; line-height: 2.2; }
+  .empty-keys { margin-top: 1.5rem; font-size: 1.3rem; color: var(--board-hint); line-height: 2.2; }
   /* The wordmark on the empty board: a quiet moment, so the house look. */
   .empty .brand { display: flex; justify-content: center; margin-bottom: 1.6rem; }
   .empty .brand .wordmark { height: 4.2rem; opacity: 0.9; }
@@ -328,7 +329,7 @@
   .items > li.marked .item, .items > li.marked .variation, .items > li.marked .mods, .items > li.marked .sides { text-decoration: line-through; text-decoration-thickness: 0.12rem; }
   /* Pinned (click the time): no clock, a plain header, below the rows. */
   .timer { cursor: pointer; }
-  .ticket.pinned header { background: #566E76; color: var(--cream); }
+  .ticket.pinned header { background: var(--board-later); color: var(--cream); }
   .timer .pin-mark { display: inline-flex; align-items: center; gap: 0.35rem; }
   .timer .pin-mark svg { width: 1.3rem; height: 1.3rem; }
   /* Moved up to a new number (the board tidied itself): one white pulse. */
@@ -346,7 +347,7 @@
     margin-right: 0.45rem;
     border-radius: 0.3rem;
     background: var(--new);
-    color: #0E2A33;
+    color: var(--deep);
     font-weight: 900;
   }
   .ticket.is-fresh .fresh-tag { display: inline-block; }
@@ -357,14 +358,14 @@
     padding: 0 0.45rem;
     margin-right: 0.45rem;
     border-radius: 0.3rem;
-    background: #fff;
-    color: #5B2A86;
+    background: var(--white);
+    color: var(--practice);
     font-weight: 900;
   }
-  .ticket.demo { outline: 0.25rem dashed #B48BD6; outline-offset: 0.1rem; }
-  .alert.practice { background: #E7D9F3; color: #3D1A5C; }
+  .ticket.demo { outline: 0.25rem dashed var(--practice-line); outline-offset: 0.1rem; }
+  .alert.practice { background: var(--practice-soft); color: var(--practice-ink); }
   /* On an amber or red header the tag keeps its mint, with a dark edge. */
-  .ticket.warn .fresh-tag, .ticket.late .fresh-tag { box-shadow: inset 0 0 0 0.12rem #0E2A33; }
+  .ticket.warn .fresh-tag, .ticket.late .fresh-tag { box-shadow: inset 0 0 0 0.12rem var(--deep); }
   /* To go or for here, on every ticket: solid for to go (it needs boxing),
      outlined for here. Readable on every header color. */
   .dining {
@@ -372,8 +373,8 @@
     padding: 0 0.45rem;
     margin-right: 0.45rem;
     border-radius: 0.3rem;
-    background: #fff;
-    color: #1A1A1A;
+    background: var(--white);
+    color: var(--black);
     font-weight: 900;
   }
   .dining, .unpaid-tag, .test-tag, .demo-tag, .fresh-tag { white-space: nowrap; }
@@ -385,11 +386,11 @@
     padding: 0 0.45rem;
     margin-right: 0.45rem;
     border-radius: 0.3rem;
-    background: #1A1A1A;
-    color: #fff;
+    background: var(--black);
+    color: var(--white);
     font-weight: 900;
   }
-  .test-tag { background: #DDE3E6; color: #1A1A1A; }
+  .test-tag { background: var(--test-soft); color: var(--black); }
   /* One of two or more orders rung under the same table number: send them
      out together. Beside the name, so it reads as part of "Table 5". */
   .table-tag, .added-tag {
@@ -397,18 +398,18 @@
     padding: 0 0.45rem;
     margin-left: 0.5rem;
     border-radius: 0.3rem;
-    background: #fff;
-    color: #1A1A1A;
+    background: var(--white);
+    color: var(--black);
     font-size: 0.9em;
     font-weight: 900;
     white-space: nowrap;
   }
   /* Items added to an order the kitchen already had (lib/addons.js): their
      own card, named like the order, so it's clear they go with it. */
-  .added-tag { background: var(--new); color: #0E2A33; box-shadow: inset 0 0 0 0.12rem #0E2A33; }
+  .added-tag { background: var(--new); color: var(--deep); box-shadow: inset 0 0 0 0.12rem var(--deep); }
   /* One of a big group, each with their own number ("21G"): first on the
      line under the name, so all of the group's tickets read alike. */
-  .group-tag { display: inline-block; padding: 0 0.45rem; margin-right: 0.45rem; border-radius: 0.3rem; background: #fff; color: #1A1A1A; font-weight: 900; white-space: nowrap; }
+  .group-tag { display: inline-block; padding: 0 0.45rem; margin-right: 0.45rem; border-radius: 0.3rem; background: var(--white); color: var(--black); font-weight: 900; white-space: nowrap; }
 
   /* A flash around the edge of the whole screen when an order arrives, for
      the same reason: something visible from anywhere in the kitchen. */
@@ -433,9 +434,9 @@
     background: var(--teal);
     color: var(--cream);
   }
-  .ticket.warn header { background: var(--amber); color: #1A1A1A; }
-  .ticket.late header { background: var(--red); color: #fff; }
-  .ticket.later header { background: #566E76; } /* cream on it is 5:1; the old #6E8890 was 3.6:1 */
+  .ticket.warn header { background: var(--amber); color: var(--black); }
+  .ticket.late header { background: var(--red); color: var(--white); }
+  .ticket.later header { background: var(--board-later); } /* cream on it is 5:1; the old #6E8890 was 3.6:1 */
 
   /* The ticket's number-pad key. It is the main control, so it is the
      biggest thing in the header after the name. */
@@ -445,8 +446,8 @@
     width: 2.9rem;
     height: 2.9rem;
     border-radius: 0.4rem;
-    background: #fff;
-    color: #1A1A1A;
+    background: var(--white);
+    color: var(--black);
     font-weight: 900;
     font-size: 2rem;
     line-height: 1;
@@ -464,7 +465,7 @@
     display: grid;
     grid-template-columns: 3.2rem 1fr;
     padding: 0.45rem 0;
-    border-bottom: 1px solid #E3DDD3;
+    border-bottom: 1px solid var(--line);
   }
   .items > li:last-child { border-bottom: 0; }
   /* Items to go on a For Here ticket: last, under their own line. */
@@ -488,7 +489,7 @@
     padding: 0 0.3rem;
     border-radius: 0.3rem;
     background: var(--red-dark);
-    color: #fff;
+    color: var(--white);
   }
   .item { font-size: 1.4rem; font-weight: 700; line-height: 1.2; }
   .variation { font-size: 1.1rem; color: var(--teal-dark); font-weight: 700; }
@@ -499,7 +500,7 @@
     padding: 0.05rem 0.45rem;
     border-radius: 0.3rem;
     background: var(--red-dark);
-    color: #fff;
+    color: var(--white);
     font-size: 1.2rem;
     text-transform: uppercase;
   }
@@ -519,7 +520,7 @@
     padding: 0.05rem 0.45rem;
     border-radius: 0.3rem;
     background: var(--red-dark);
-    color: #fff;
+    color: var(--white);
     font-size: 1.2rem;
     text-transform: uppercase;
   }
@@ -528,17 +529,17 @@
   .note {
     margin-top: 0.3rem;
     padding: 0.25rem 0.5rem;
-    background: #FFF0C2;
+    background: var(--note);
     border-left: 0.3rem solid var(--amber);
     font-size: 1.05rem;
     font-weight: 700;
   }
   .ticket > .note { margin: 0.2rem 0.75rem 0.4rem; }
-  .note .bang { padding: 0 0.25rem; background: #1A1A1A; color: #FFF0C2; font-weight: 900; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-  .note.allergy .bang { color: #FBE3E1; }
+  .note .bang { padding: 0 0.25rem; background: var(--black); color: var(--note); font-weight: 900; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .note.allergy .bang { color: var(--red-soft); }
   /* Allergy notes are a food-safety matter, not a preference: red, with a
      warning sign, so they can't be read as "ranch on the side". */
-  .note.allergy { background: #FBE3E1; border-left-color: var(--red); color: #7A1F18; }
+  .note.allergy { background: var(--red-soft); border-left-color: var(--red); color: var(--red-ink); }
   .note.allergy::before, .mods li.allergy::before { content: "\26A0  "; }
   .mods li.allergy { color: var(--red-dark); font-weight: 800; }
 
@@ -550,7 +551,7 @@
   .done {
     margin: 0.15rem 0.75rem 0.45rem;
     padding: 0.15rem;
-    border: 1.5px solid #C9C0B2;
+    border: 1.5px solid var(--board-button-line);
     border-radius: 0.4rem;
     background: transparent;
     color: var(--muted);
@@ -561,8 +562,9 @@
     cursor: pointer;
   }
   .done:hover { border-color: var(--teal); color: var(--teal-dark); }
-  .done:active { background: #EAE3D7; }
+  .done:active { background: var(--board-hover); }
 </style>
+<!-- module styles -->
 </head>
 <body>
   <div class="bar">
@@ -572,6 +574,7 @@
         <button class="undo" id="undo" type="button" aria-haspopup="menu" aria-expanded="false">↶ Undo</button>
         <div class="menu undo-menu" id="undo-menu" role="menu" hidden></div>
       </div>
+      <span class="mod-buttons" id="mod-buttons"></span>
     </div>
     <span class="clock" id="clock"></span>
     <div class="bar-right">
@@ -917,7 +920,7 @@
   let wordmarkSvg = "";
   fetch("/front-wordmark.svg").then((r) => (r.ok ? r.text() : Promise.reject())).then((svg) => {
     wordmarkSvg = svg.replace(/<!--[\s\S]*?-->/g, "")
-      .replace(/<svg([^>]*?) width="[^"]*" height="[^"]*"/, '<svg$1 class="wordmark" role="img" aria-label="The Café"');
+      .replace(/<svg([^>]*?) width="[^"]*" height="[^"]*"/, '<svg$1 class="wordmark" role="img" aria-label="{{businessName}}"');
     const brand = board.querySelector(".empty .brand");
     if (brand) brand.innerHTML = wordmarkSvg;
   }).catch(() => {});
@@ -1088,6 +1091,19 @@
   let lastTouch = 0;
   for (const ev of ["pointerdown", "keydown"]) document.addEventListener(ev, () => { lastTouch = Date.now(); }, true);
 
+  // The modules' parts (lib/modules.js): a board.js adds its button to the bar
+  // with Board.button({ name, el, render(data) }), told its module's data
+  // after every check.
+  const parts = [];
+  window.Board = {
+    esc,
+    ask: (path, body) => ask(path, body),
+    showDialog: (html) => showDialog(html),
+    message: (title, text) => message(title, text),
+    closeAll: () => closeAll(),
+    button(part) { document.getElementById("mod-buttons").append(part.el); parts.push(part); },
+  };
+
   function apply(data) {
     if (data.pageVersion) {
       pageVersion = pageVersion || data.pageVersion;
@@ -1118,7 +1134,10 @@
     } else {
       // Test mode used to go through problem(), which sounded the alarm and
       // then reset itself, so it went off on every poll.
-      if (data.mock) { wasOk = true; notice("TEST MODE — these are fake orders, not from Square."); }
+      // A problem found on the first start after an update (lib/after-update.js),
+      // shown all that day.
+      if (data.afterUpdate) { wasOk = true; notice(data.afterUpdate); }
+      else if (data.mock) { wasOk = true; notice("TEST MODE — these are fake orders, not from Square."); }
       else if (demo) {
         wasOk = true;
         notice(`DEMO — practice orders (dashed, marked DEMO) until ${fmtTime(demo.until)}. Real orders still show. End it in Settings.`);
@@ -1129,6 +1148,8 @@
         notice("Update waiting: the board updates itself once it and the front page are clear.");
       } else problem(null);
     }
+
+    for (const p of parts) p.render((data.modules || {})[p.name]);
 
     renderWaiting(data.waiting || []);
     const json = JSON.stringify(data.tickets);
@@ -1670,5 +1691,6 @@
   load();
 })();
 </script>
+<!-- module scripts -->
 </body>
 </html>

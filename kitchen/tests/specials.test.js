@@ -12,39 +12,25 @@ const day = (special, extra = {}) => ({ from: "site", items: { "Lunch Special": 
 
 beforeEach(() => { plan.includesDrink = false; plan.soupSide = false; plan.extraSides = {}; plan.leaveOff = {}; plan.counterOnly = {}; plan.frontExtra = {}; plan.dayMods = {}; plan.dishMods = {}; plan.siteMods = {}; plan.swapSides = ["Tossed Salad", "Cottage Cheese"]; });
 
-test("the side lists: a set side is picked already", () => {
-  assert.deepEqual(sideSlots(day("Meatloaf", { sides: ["Mashed Potatoes & White Gravy", "Corn"] })), [
-    { pick: "Mashed Potatoes & White Gravy", also: [] },
-    { pick: "Corn", also: [] },
-  ]);
-});
-
-test("the side lists: two sides with 'or' are both, nothing picked (no Chef's Choice)", () => {
-  assert.deepEqual(sideSlots(day("Lasagna", { sides: ["Tossed Salad or Cooked Broccoli", "Breadstick"] })), [
-    { pick: null, also: ["Tossed Salad", "Cooked Broccoli"] },
-    { pick: "Breadstick", also: [] },
-  ]);
-});
-
-test("the side lists: choice of side is one list, its default picked, or nothing (no Chef's Choice)", () => {
-  assert.deepEqual(sideSlots(day("Meatloaf", { anySide: true, sides: ["ignored"] })), [{ pick: null, also: [] }]);
-  assert.deepEqual(sideSlots(day("Lasagna", { anySide: true, defaultSide: "Tossed Salad" })), [{ pick: "Tossed Salad", also: [] }]);
-});
-
-test("the side lists: nothing planned, or no sides, is none", () => {
-  assert.deepEqual(sideSlots(null), []);
-  assert.deepEqual(sideSlots(day("Chili Dog")), []);
-});
-
-test("the Special Side: the plate's sides, each 'or' as both", () => {
-  assert.deepEqual(specialSideOptions(day("Lasagna", { sides: ["Tossed Salad or Cooked Broccoli", "Breadstick"] })), ["Tossed Salad", "Cooked Broccoli", "Breadstick"]);
-  assert.deepEqual(specialSideOptions(day("Sausage & Kraut", { sides: ["Cheesy Potatoes"] })), ["Cheesy Potatoes"]);
-});
-
-test("the Special Side: none on a choice-of-side day, or with no sides", () => {
-  assert.deepEqual(specialSideOptions(day("Meatloaf", { anySide: true, sides: ["Corn"] })), []);
-  assert.deepEqual(specialSideOptions(day("Chili Dog")), []);
-  assert.deepEqual(specialSideOptions(null), []);
+test("the side lists and the Special Side, by the day's sides", () => {
+  // [the day, sideSlots, specialSideOptions]. 'or' is both with nothing
+  // picked; choice of side is one list with its default or nothing; never
+  // Chef's Choice.
+  const cases = [
+    [day("Meatloaf", { sides: ["Mashed Potatoes & White Gravy", "Corn"] }),
+      [{ pick: "Mashed Potatoes & White Gravy", also: [] }, { pick: "Corn", also: [] }], ["Mashed Potatoes & White Gravy", "Corn"]],
+    [day("Lasagna", { sides: ["Tossed Salad or Cooked Broccoli", "Breadstick"] }),
+      [{ pick: null, also: ["Tossed Salad", "Cooked Broccoli"] }, { pick: "Breadstick", also: [] }], ["Tossed Salad", "Cooked Broccoli", "Breadstick"]],
+    [day("Meatloaf", { anySide: true, sides: ["Corn"] }), [{ pick: null, also: [] }], []],
+    [day("Lasagna", { anySide: true, defaultSide: "Tossed Salad" }), [{ pick: "Tossed Salad", also: [] }], []],
+    [day("Chili Dog"), [], []],
+    [null, [], []],
+  ];
+  for (const [d, slots, options] of cases) {
+    const what = d ? d.items["Lunch Special"].today : "nothing planned";
+    assert.deepEqual(sideSlots(d), slots, what);
+    assert.deepEqual(specialSideOptions(d), options, what);
+  }
 });
 
 test("the swap list: the day's extra sides, the deli salads, then a cup of the soup", () => {
@@ -62,10 +48,26 @@ test("Leave Off: that day's words as No options, kept if already written No", ()
   assert.deepEqual(leaveOffOptions("2026-10-21"), [], "that day's only");
 });
 
-test("Lunch Special's description: the plate, its sides, the drink, the swap", () => {
-  plan.includesDrink = true;
-  assert.equal(dayDescription("Lunch Special", day("Lasagna", { sides: ["Tossed Salad or Cooked Broccoli", "Breadstick"] })),
-    "Lasagna with Tossed Salad or Cooked Broccoli and Breadstick. Includes a fountain drink or iced tea. Pick your side below. Served from 11am.");
+test("Lunch Special's and Soup of the Day's descriptions, by the day", () => {
+  const soup = { from: "site", items: { "Soup of the Day": { today: "Chicken Pot Pie", prices: {} } } };
+  const cases = [
+    ["Lunch Special", day("Lasagna", { sides: ["Tossed Salad or Cooked Broccoli", "Breadstick"] }), true,
+      "Lasagna with Tossed Salad or Cooked Broccoli and Breadstick. Includes a fountain drink or iced tea. Pick your side below. Served from 11am."],
+    ["Lunch Special", day("Pot Roast", { sides: ["Mashed Potatoes", "Carrots", "Roll"] }), false,
+      "Pot Roast with Mashed Potatoes, Carrots and Roll. Swap a side below if you like. Served from 11am."],
+    ["Lunch Special", day("Meatloaf", { anySide: true }), false, "Meatloaf with choice of side. Pick your side below. Served from 11am."],
+    ["Lunch Special", day("Lasagna", { anySide: true, defaultSide: "Tossed Salad" }), false,
+      "Lasagna with choice of side. Swap a side below if you like. Served from 11am."],
+    ["Lunch Special", day("Chili Dog"), false, "Chili Dog. Served from 11am."],
+    ["Soup of the Day", soup, false, "Chicken Pot Pie. Starting at 11am."],
+    // Nothing planned puts back the plain words.
+    ["Lunch Special", null, false, "Served from 11am."],
+    ["Soup of the Day", day("Lasagna"), false, "Starting at 11am."],
+  ];
+  for (const [item, d, drink, words] of cases) {
+    plan.includesDrink = drink;
+    assert.equal(dayDescription(item, d), words);
+  }
 });
 
 test("Lunch Special's description: the day's note goes after the plate", () => {
@@ -104,35 +106,6 @@ test("Lunch Special's description: a counter-only side is left out, and it still
     "Cheesy Steak Sandwich with Oven Browned Potatoes. Pick your side below. Served from 11am.");
   assert.equal(dayDescription("Lunch Special", d),
     "Cheesy Steak Sandwich with Oven Browned Potatoes or Twice Baked Potato Casserole. Pick your side below. Served from 11am.");
-});
-
-test("Lunch Special's description: three sides read as a list", () => {
-  assert.equal(dayDescription("Lunch Special", day("Pot Roast", { sides: ["Mashed Potatoes", "Carrots", "Roll"] })),
-    "Pot Roast with Mashed Potatoes, Carrots and Roll. Swap a side below if you like. Served from 11am.");
-});
-
-test("Lunch Special's description: choice of side asks for a pick", () => {
-  assert.equal(dayDescription("Lunch Special", day("Meatloaf", { anySide: true })),
-    "Meatloaf with choice of side. Pick your side below. Served from 11am.");
-});
-
-test("Lunch Special's description: choice of side with a default has it picked", () => {
-  assert.equal(dayDescription("Lunch Special", day("Lasagna", { anySide: true, defaultSide: "Tossed Salad" })),
-    "Lasagna with choice of side. Swap a side below if you like. Served from 11am.");
-});
-
-test("Lunch Special's description: no sides, nothing to swap", () => {
-  assert.equal(dayDescription("Lunch Special", day("Chili Dog")), "Chili Dog. Served from 11am.");
-});
-
-test("Soup of the Day's description: the soup, then its words", () => {
-  const soup = { from: "site", items: { "Soup of the Day": { today: "Chicken Pot Pie", prices: {} } } };
-  assert.equal(dayDescription("Soup of the Day", soup), "Chicken Pot Pie. Starting at 11am.");
-});
-
-test("a day with nothing planned puts back the plain words", () => {
-  assert.equal(dayDescription("Lunch Special", null), "Served from 11am.");
-  assert.equal(dayDescription("Soup of the Day", day("Lasagna")), "Starting at 11am.");
 });
 
 // Fake Square (mock.js) and a stand-in for the website, for the two below.

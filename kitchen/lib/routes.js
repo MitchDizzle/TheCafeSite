@@ -9,11 +9,9 @@ const { live } = require("./live");
 const { catalog, loadCatalog, modifierListsByName } = require("./catalog");
 const { bump, bumped, platesDone, handedOff, canceled, sentNow, byHand, doneAtFront, keepOnFront, pinned, autoOff, dueSeen, newTime, state, unbump, saveState, setSkip, skipSummary } = require("./state");
 const { poll, repoll, watched, snapshot, frontSnapshot, lastCleared, lastHandedOff, startDemo, endDemo, resetDay } = require("./orders");
-const { recordHistoryNow, historyReport, todayView, historyDays } = require("./stats");
-const surveys = require("./surveys");
-const taxExempt = require("./tax-exempt");
+const { recordHistoryNow, historyReport, todayView } = require("./stats");
+const modules = require("./modules");
 const cashTips = require("./cash-tips");
-const { dessertItems, saveDesserts, saveDessertPhoto, newDessert } = require("./desserts");
 const { RETRY_MINUTES, pullSite, planView, savePlanDays } = require("./specials/plan");
 const { applyToday, recheckToday } = require("./specials/today");
 const { plan } = require("./specials/plan");
@@ -23,7 +21,7 @@ const { plan } = require("./specials/plan");
 // every word is known or the website isn't beside the board.
 function spellingOf(dates) {
   let sp;
-  try { sp = require(path.join(DIR, "..", "src", "_lib", "spelling.js")); } catch { return ""; }
+  try { sp = require("./site").lib("spelling.js"); } catch { return ""; }
   const lines = [];
   for (const date of dates) {
     const d = plan.days[date];
@@ -35,12 +33,11 @@ function spellingOf(dates) {
   }
   return lines.join("; ");
 }
-const { photoSetup, savePhotoPost, savedPhotos, savedPhotoFile, deleteSavedPhotos, clearBackedUpPhotos } = require("./photo-post");
+const { savedPhotos, savedPhotoFile, deleteSavedPhotos, clearBackedUpPhotos } = require("./kept-photos");
 const { allPhotos, photoFile } = require("./specials/photos");
 const { backupNow } = require("./backup");
 const { offsiteStatus, pushOffsite } = require("./offsite");
 const { checkPage } = require("./check");
-const { syncNow, saveReservation, actOn, markSeated, manageView } = require("./reservations");
 const { power, checkUpdates, boardCheckedIn, cancelQueuedUpdate } = require("./system");
 
 const BOARD_FILE = path.join(DIR, "board.html");
@@ -97,10 +94,13 @@ function isLocal(req) {
 
 // What another device on the wifi (or the owner's phone over Tailscale) may
 // reach: the front page, the phone page (/today) and their own actions. With frontKey set, it must also carry ?key=<frontKey>.
-const NETWORK_PATHS = new Set(["/front", "/today", "/api/front", "/api/front-today", "/api/handoff", "/api/cancel-unpaid", "/api/send-to-kitchen", "/api/front-skip", "/api/front-skip-save", "/api/front-unlock", "/api/front-desserts", "/api/front-desserts-save", "/api/front-dessert-photo", "/api/front-dessert-new", "/api/handoff-undo", "/api/unhandoff", "/api/front-update", "/api/front-reset", "/api/front-plan", "/api/front-plan-save", "/api/front-report", "/api/front-survey", "/api/front-survey-import", "/api/front-survey-remove", "/api/front-survey-website", "/api/front-photo", "/api/front-photo-save", "/api/front-saved-photos", "/api/front-saved-photo", "/api/front-saved-photos-delete", "/api/front-saved-photos-clear", "/api/front-photo-file", "/api/front-backup", "/api/front-reservations", "/api/front-reservation-save", "/api/front-reservation-act", "/api/reservation-seated", "/api/front-pin", "/api/front-print-report", "/api/front-signs", "/api/front-signs-post", "/api/front-mail-report", "/api/front-mail-report-save", "/api/front-mail-report-send", "/api/front-tax-exempt", "/api/front-tax-exempt-save", "/api/front-tax-exempt-not", "/api/front-tax-exempt-add", "/api/front-tax-exempt-remove", "/api/front-cash-tips", "/api/front-cash-tips-save", "/api/front-counts", "/api/front-counts-save", "/api/front-invoice-list", "/api/front-invoice", "/api/front-invoice-save", "/api/front-invoice-pdf"]);
+const NETWORK_PATHS = new Set(["/front", "/today", "/api/front", "/api/front-today", "/api/handoff", "/api/cancel-unpaid", "/api/send-to-kitchen", "/api/front-skip", "/api/front-skip-save", "/api/front-unlock", "/api/handoff-undo", "/api/unhandoff", "/api/front-update", "/api/front-reset", "/api/front-plan", "/api/front-plan-save", "/api/front-report", "/api/front-saved-photos", "/api/front-saved-photo", "/api/front-saved-photos-delete", "/api/front-saved-photos-clear", "/api/front-photo-file", "/api/front-backup", "/api/front-pin", "/api/front-print-report", "/api/front-signs", "/api/front-signs-post", "/api/front-mail-report", "/api/front-mail-report-save", "/api/front-mail-report-send", "/api/front-cash-tips", "/api/front-cash-tips-save"]);
 // The front page's home-screen icon and app manifest: what a phone fetches to
 // put /front on its home screen. Nothing in them is private, and a phone
 // fetches the icons without the page's ?key=, so they never need it.
+const theme = require("./theme");
+const themeAt = (pathname) => pathname.startsWith("/theme/") && theme.themeFile(pathname.slice("/theme/".length));
+// The theme's (lib/theme.js), at the addresses they've always had.
 const APP_FILES = {
   "/front.webmanifest": null, // built per request, see below
   "/today.webmanifest": null,
@@ -118,21 +118,12 @@ const STATIC = {
   "/christmas.css": "christmas.css",
   "/christmas.js": "christmas.js",
   "/front/manage.css": "front/manage.css",
-  "/front/dark.css": "front/dark.css",
   "/front/specials.js": "front/specials.js",
-  "/front/photo-post.js": "front/photo-post.js",
   "/front/reports.js": "front/reports.js",
-  "/front/survey.js": "front/survey.js",
-  "/front/desserts.js": "front/desserts.js",
-  "/front/counts.js": "front/counts.js",
   "/front/leave-off.js": "front/leave-off.js",
   "/front/saved-photos.js": "front/saved-photos.js",
-  "/front/reservations.js": "front/reservations.js",
   "/front/print-report.js": "front/print-report.js",
-  "/front/signs.js": "front/signs.js",
-  "/front/tax-exempt.js": "front/tax-exempt.js",
   "/front/cash-tips.js": "front/cash-tips.js",
-  "/front/invoice.js": "front/invoice.js",
 };
 
 // Wrong update PINs from /front: after 5 in 10 minutes, refuse for 10.
@@ -154,8 +145,11 @@ function pinRefusal(pin) {
   return null;
 }
 
+// The modules' own (lib/modules.js) join them.
+for (const p of modules.networkPaths()) NETWORK_PATHS.add(p);
+
 function networkAllowed(req, url) {
-  if (req.method === "GET" && (url.pathname in APP_FILES || url.pathname in STATIC)) return true;
+  if (req.method === "GET" && (url.pathname in APP_FILES || url.pathname in STATIC || modules.staticFile(url.pathname) || themeAt(url.pathname))) return true;
   if (!NETWORK_PATHS.has(url.pathname)) return false;
   return !cfg.frontKey || url.searchParams.get("key") === cfg.frontKey;
 }
@@ -178,11 +172,11 @@ async function handle(req, res) {
   if (req.method === "POST" || (req.method === "GET" && url.pathname === "/api/front")) require("./auto-off").used();
 
   if (req.method === "GET" && url.pathname === "/front") {
-    return send(res, 200, fs.readFileSync(FRONT_FILE, "utf8"), "text/html; charset=utf-8");
+    return send(res, 200, theme.fillPage(modules.frontPage(fs.readFileSync(FRONT_FILE, "utf8"))), "text/html; charset=utf-8");
   }
   // The owner's phone page: the day's numbers on top, then the open orders.
   if (req.method === "GET" && url.pathname === "/today") {
-    return send(res, 200, fs.readFileSync(TODAY_FILE, "utf8"), "text/html; charset=utf-8");
+    return send(res, 200, theme.fillPage(modules.frontPage(fs.readFileSync(TODAY_FILE, "utf8"), "today")), "text/html; charset=utf-8");
   }
   // Added to a phone's home screen, /front (or /today) opens like an app:
   // its own icon, full screen, no address bar. start_url carries the key
@@ -192,8 +186,9 @@ async function handle(req, res) {
     const key = cfg.frontKey && url.searchParams.get("key") === cfg.frontKey ? `?key=${encodeURIComponent(cfg.frontKey)}` : "";
     const today = url.pathname === "/today.webmanifest";
     return send(res, 200, {
-      name: today ? "The Café · Today" : "The Café · Front",
-      short_name: today ? "Café Today" : "Café Front",
+      name: `${cfg.businessName} · ${today ? "Today" : "Front"}`,
+      // Under the icon there's room for little: "Café Today".
+      short_name: `${cfg.businessName.replace(/^the\s+/i, "")} ${today ? "Today" : "Front"}`,
       start_url: `/${today ? "today" : "front"}${key}`,
       scope: "/",
       display: "standalone",
@@ -210,9 +205,36 @@ async function handle(req, res) {
     return send(res, 200, fs.readFileSync(path.join(DIR, file), "utf8"),
       file.endsWith(".css") ? "text/css; charset=utf-8" : "text/javascript; charset=utf-8");
   }
+  // A module's front.css and front.js (lib/modules.js), like STATIC.
+  if (req.method === "GET" && url.pathname.startsWith("/modules/") && modules.staticFile(url.pathname)) {
+    return send(res, 200, fs.readFileSync(modules.staticFile(url.pathname), "utf8"),
+      url.pathname.endsWith(".css") ? "text/css; charset=utf-8" : "text/javascript; charset=utf-8");
+  }
+  // A module's own actions (lib/modules.js): the body read and, unless the
+  // module says not, the PIN checked here, then the module answers.
+  const modRoute = req.method === "POST" && modules.routeFor(url.pathname);
+  if (modRoute) {
+    const body = await readBody(req);
+    if (modRoute.pin) {
+      const refused = pinRefusal(body.pin);
+      if (refused) return send(res, 200, { ok: false, message: refused });
+    }
+    const answer = await modRoute.handle(body, url);
+    return modules.isReply(answer) ? send(res, answer.status, answer.body) : send(res, 200, answer);
+  }
   if (req.method === "GET" && APP_FILES[url.pathname]) {
-    res.writeHead(200, { "Content-Type": url.pathname.endsWith(".svg") ? "image/svg+xml" : "image/png", "Cache-Control": "max-age=86400" });
-    return res.end(fs.readFileSync(path.join(DIR, APP_FILES[url.pathname])));
+    const file = theme.themeFile(APP_FILES[url.pathname]);
+    if (!file) return send(res, 404, "Not found", "text/plain; charset=utf-8");
+    // The icons a day; the wordmark checked each time, so a new theme's shows.
+    res.writeHead(200, { "Content-Type": theme.typeOf(file), "Cache-Control": file.endsWith(".svg") ? "no-cache" : "max-age=86400" });
+    return res.end(fs.readFileSync(file));
+  }
+  // The theme's files (lib/theme.js): the home's, else the engine's. Never
+  // cached, like STATIC, so a new theme shows on the next load.
+  if (req.method === "GET" && themeAt(url.pathname)) {
+    const file = themeAt(url.pathname);
+    res.writeHead(200, { "Content-Type": theme.typeOf(file), "Cache-Control": "no-store" });
+    return res.end(fs.readFileSync(file));
   }
   if (req.method === "GET" && url.pathname === "/api/front") {
     watched(); // after hours, someone looking keeps Square checked at full speed
@@ -323,97 +345,6 @@ async function handle(req, res) {
       : null;
     return send(res, 200, { ok: true, message, warn: !!squareError, ...frontSnapshot() });
   }
-  // Desserts, behind the PIN: read (photos, kinds and counts, options), save
-  // kinds and options, replace a photo, and make a new dessert.
-  if (req.method === "POST" && /^\/api\/front-dessert(s|s-save|-photo|-new)$/.test(url.pathname)) {
-    const body = await readBody(req);
-    const refused = pinRefusal(body.pin);
-    if (refused) return send(res, 200, { ok: false, message: refused });
-    try {
-      if (url.pathname === "/api/front-desserts") return send(res, 200, { ok: true, items: require("./signs").withSignSettings(await dessertItems()) });
-      if (url.pathname === "/api/front-dessert-photo") {
-        await loadCatalog();
-        await saveDessertPhoto(body.itemId, body.photo);
-        return send(res, 200, { ok: true, message: "Photo saved. Online ordering shows it within a few minutes." });
-      }
-      if (url.pathname === "/api/front-dessert-new") {
-        const name = await newDessert(body);
-        return send(res, 200, { ok: true, message: `${name} is in Square, under Desserts. Online ordering shows it within a minute or so.` });
-      }
-      await loadCatalog();
-      const saved = await saveDesserts({ kinds: body.kinds, lists: body.lists, pos: body.pos });
-      // The sign names and treats are the signs', kept here, not Square's.
-      const signed = require("./signs").saveSignSettings({ names: body.signNames, treats: body.treats });
-      const said = [
-        saved.length ? `Saved in Square: ${saved.join(", ")}. Online ordering updates within a minute or so.` : "",
-        signed.length ? `For the signs: ${signed.join(", ")}.` : "",
-      ].filter(Boolean);
-      return send(res, 200, { ok: true, message: said.length ? said.join(" ") : "Nothing changed." });
-    } catch (err) {
-      console.error(`Desserts: ${err.message}`);
-      if (err.plain) return send(res, 200, { ok: false, message: err.message });
-      const conflict = /409|VERSION_MISMATCH|version/i.test(err.message);
-      // A kind marked sold out on the iPad: Square won't let another program
-      // touch that item until the iPad takes the mark off.
-      const soldOut = /may not be changed in place/i.test(err.message);
-      return send(res, 200, { ok: false, message: conflict
-        ? "Someone changed that in Square a moment ago. Open Desserts again."
-        : soldOut
-          ? "Square won't take that change to this dessert from here. If it's marked sold out on the iPad, take the mark off there and save again."
-          : `Square didn't take it: ${err.message}` });
-    }
-  }
-  // Counts, behind the PIN (lib/counts.js): what's counted and what's left,
-  // and a count set, changed or stopped.
-  if (req.method === "POST" && (url.pathname === "/api/front-counts" || url.pathname === "/api/front-counts-save")) {
-    const body = await readBody(req);
-    const refused = pinRefusal(body.pin);
-    if (refused) return send(res, 200, { ok: false, message: refused });
-    const counts = require("./counts");
-    try {
-      if (url.pathname === "/api/front-counts") return send(res, 200, { ok: true, pools: counts.countsView() });
-      const said = await counts.saveCounts(body.changes);
-      return send(res, 200, { ok: true, message: said.length ? `${said.join(". ")}. Square shows each size sold out once there isn't enough left for it.` : "Nothing changed." });
-    } catch (err) {
-      console.error(`Counts: ${err.message}`);
-      if (err.plain) return send(res, 200, { ok: false, message: err.message });
-      return send(res, 200, { ok: false, message: /may not be changed in place/i.test(err.message)
-        ? "Square won't take that change from here. If it's marked sold out on the iPad, take the mark off there and save again."
-        : `Square didn't take it: ${err.message}` });
-    }
-  }
-  // Reservations, behind the PIN: the book (Google's new requests fetched
-  // first), a new or changed reservation, and Accept / Decline / Cancel /
-  // Seated and the rest. A change that emails the customer waits for Google
-  // so the front can say whether it went.
-  if (req.method === "POST" && /^\/api\/front-reservation(s|-save|-act)$/.test(url.pathname)) {
-    const body = await readBody(req);
-    const refused = pinRefusal(body.pin);
-    if (refused) return send(res, 200, { ok: false, message: refused });
-    try {
-      // Google gets a few seconds to hand over new requests; a slow one
-      // carries on behind the screen (it's checked every 2 minutes anyway).
-      if (url.pathname === "/api/front-reservations") {
-        const done = await Promise.race([syncNow().then(() => true), new Promise((r) => setTimeout(() => r(false), 8000))]);
-        return send(res, 200, { ok: true, ...manageView(), stillChecking: !done });
-      }
-      const done = url.pathname === "/api/front-reservation-save"
-        ? await saveReservation(body.reservation || {}, !!body.email)
-        : { message: await actOn(String(body.id || ""), String(body.act || ""), !!body.email) };
-      return send(res, 200, { ok: true, ...done, ...manageView() });
-    } catch (err) {
-      console.error(`Reservations: ${err.message}`);
-      return send(res, 200, { ok: false, message: err.plain ? err.message : `Didn't work: ${err.message}` });
-    }
-  }
-  // Seated, from the band at the top of the front page: no PIN, like
-  // Handed off. Anything else about a reservation is in Manage.
-  if (req.method === "POST" && url.pathname === "/api/reservation-seated") {
-    const { id } = await readBody(req);
-    if (typeof id !== "string" || !id) return send(res, 400, { error: "id required" });
-    markSeated(id);
-    return send(res, 200, frontSnapshot());
-  }
   // Manage's first screen: is the PIN right? (Every action checks it again;
   // this only lets the front say "Wrong PIN" before showing the menu.)
   if (req.method === "POST" && url.pathname === "/api/front-unlock") {
@@ -488,21 +419,6 @@ async function handle(req, res) {
       return send(res, 200, { ok: false, message: err.plain ? err.message : `Didn't work: ${err.message}` });
     }
   }
-  // Photo post, behind the PIN: what the screen starts from, and keeping
-  // the photo and the finished post on this PC.
-  if (req.method === "POST" && (url.pathname === "/api/front-photo" || url.pathname === "/api/front-photo-save")) {
-    const body = await readBody(req);
-    const refused = pinRefusal(body.pin);
-    if (refused) return send(res, 200, { ok: false, message: refused });
-    try {
-      if (url.pathname === "/api/front-photo") return send(res, 200, { ok: true, ...(await photoSetup()) });
-      const name = savePhotoPost(body);
-      return send(res, 200, { ok: true, message: `Kept on the kitchen PC for the website (data\\photos\\${name}).` });
-    } catch (err) {
-      console.error(`Photo post: ${err.message}`);
-      return send(res, 200, { ok: false, message: err.plain ? err.message : `Couldn't keep it: ${err.message}` });
-    }
-  }
   // Saved photos, behind the PIN: the list, one picture (as a JPEG, for the
   // list's thumbnails), deleting the ticked ones, and moving them all to the
   // GitHub backup (a backup first; only what it pushed leaves this PC).
@@ -564,28 +480,6 @@ async function handle(req, res) {
     recordHistoryNow();
     return send(res, 200, { ok: true, ...historyReport(body.from, body.to, !!body.orders) });
   }
-  // Manage -> Tax exempt, behind the PIN: the tax-free counter sales for a
-  // range with their exemption numbers, a number saved against one, one
-  // marked not an exemption, a sale added or taken out by hand
-  // (lib/tax-exempt.js). Today is saved first, so a sale just rung is there.
-  if (req.method === "POST" && url.pathname.startsWith("/api/front-tax-exempt")) {
-    const body = await readBody(req);
-    const refused = pinRefusal(body.pin);
-    if (refused) return send(res, 200, { ok: false, message: refused });
-    const id = String(body.id || "");
-    if (url.pathname === "/api/front-tax-exempt") {
-      const day = /^\d{4}-\d{2}-\d{2}$/;
-      if (!day.test(body.from || "") || !day.test(body.to || "") || body.from > body.to) {
-        return send(res, 200, { ok: false, message: "Pick a start date on or before the end date." });
-      }
-      recordHistoryNow();
-      return send(res, 200, { ok: true, ...taxExempt.taxExemptReport(body.from, body.to, historyDays()) });
-    }
-    if (url.pathname === "/api/front-tax-exempt-save") return send(res, 200, taxExempt.setNumber(id, { number: body.number, name: body.name }));
-    if (url.pathname === "/api/front-tax-exempt-not") return send(res, 200, taxExempt.setNotExempt(id, !!body.on));
-    if (url.pathname === "/api/front-tax-exempt-add") return send(res, 200, taxExempt.addSale(body));
-    if (url.pathname === "/api/front-tax-exempt-remove") return send(res, 200, taxExempt.removeAdded(id));
-  }
   // Manage -> Cash tips, behind the PIN: the tip jar's count for a day
   // (lib/cash-tips.js). The list is the recent days saved and the chosen
   // day's amount; saving an empty amount takes the day off again.
@@ -598,66 +492,6 @@ async function handle(req, res) {
       return send(res, 200, { ok: true, date, today: localDate(), amount: cashTips.cashTipsOn(date), recent: cashTips.recent() });
     }
     if (url.pathname === "/api/front-cash-tips-save") return send(res, 200, cashTips.setCashTips(body.date, body.amount));
-  }
-  // Manage -> Survey, behind the PIN: the answers for a range, importing a
-  // sheet (preview first), taking an import back out, and the summary for
-  // the website's /feedback page (lib/surveys.js).
-  if (req.method === "POST" && url.pathname.startsWith("/api/front-survey")) {
-    const body = await readBody(req);
-    const refused = pinRefusal(body.pin);
-    if (refused) return send(res, 200, { ok: false, message: refused });
-    try {
-      if (url.pathname === "/api/front-survey") {
-        const day = /^\d{4}-\d{2}-\d{2}$/;
-        if (!day.test(body.from || "") || !day.test(body.to || "") || body.from > body.to) {
-          return send(res, 200, { ok: false, message: "Pick a start date on or before the end date." });
-        }
-        return send(res, 200, { ok: true, ...surveys.surveyReport(body.from, body.to) });
-      }
-      if (url.pathname === "/api/front-survey-import") {
-        const r = surveys.importSheet({ text: body.text, xlsx: body.xlsx, file: body.file, date: body.date, source: body.source, preview: !!body.preview });
-        if (r.ok && !body.preview) console.log(`Survey: ${r.added} answer(s) imported from ${body.file || "a pasted sheet"}`);
-        return send(res, 200, r);
-      }
-      if (url.pathname === "/api/front-survey-remove") {
-        const n = surveys.removeImport(String(body.batch || ""));
-        return send(res, 200, { ok: true, message: `Took out ${n} answer${n === 1 ? "" : "s"}.` });
-      }
-      if (url.pathname === "/api/front-survey-website") return send(res, 200, { ok: true, stats: surveys.websiteStats() });
-    } catch (err) {
-      return send(res, 200, { ok: false, message: `Couldn't read that: ${err.message}` });
-    }
-  }
-  // Manage -> Signs, behind the PIN: the day's counter signs as letter pages
-  // to show and print (lib/signs.js). `fridge` is the desserts ticked for
-  // the fridge sign, kept before the pages are made; `pages` is which signs
-  // to make (none: just the days to pick from); `fresh` reads Square again
-  // instead of using what was kept (Refresh from Square).
-  if (req.method === "POST" && url.pathname === "/api/front-signs") {
-    const body = await readBody(req);
-    const refused = pinRefusal(body.pin);
-    if (refused) return send(res, 200, { ok: false, message: refused });
-    const today = localDate();
-    const date = /^\d{4}-\d{2}-\d{2}$/.test(body.date || "") && body.date >= today ? body.date : today;
-    try {
-      return send(res, 200, { ok: true, ...(await require("./signs").buildSigns(date, Array.isArray(body.fridge) ? body.fridge : null, Array.isArray(body.pages) ? body.pages : undefined, body.week === "this" ? "this" : "next", body.fresh === true)) });
-    } catch (err) {
-      console.error(`Signs: ${err.message}`);
-      return send(res, 200, { ok: false, message: `The signs couldn't be made: ${err.message}` });
-    }
-  }
-  // Manage -> Signs -> Picture for Facebook, behind the PIN: the week's post
-  // as its 1080 x 1350 picture, made by this PC's Chrome, with its caption.
-  if (req.method === "POST" && url.pathname === "/api/front-signs-post") {
-    const body = await readBody(req);
-    const refused = pinRefusal(body.pin);
-    if (refused) return send(res, 200, { ok: false, message: refused });
-    try {
-      return send(res, 200, await require("./signs").postPicture(body.week === "this" ? "this" : "next"));
-    } catch (err) {
-      console.error(`Signs: ${err.message}`);
-      return send(res, 200, { ok: false, message: `The picture couldn't be made: ${err.message}` });
-    }
   }
   // Manage -> Numbers -> Print a report, behind the PIN: the page for a
   // day, a week or any dates, to show and print (lib/report.js), and the
@@ -677,44 +511,6 @@ async function handle(req, res) {
     if (!r) return send(res, 200, { ok: false, ...base, message: from === to ? "No orders saved that day." : "No orders saved in those days." });
     const t = report.titleOf(r);
     return send(res, 200, { ok: true, ...base, title: `${t.kind}, ${t.when}`, html: report.renderHtml(r) });
-  }
-  // Manage -> Numbers -> Paid invoice, behind the PIN (lib/invoice.js): the
-  // sales to pick from, one sale from Square with what's been typed for it,
-  // saving that and the page, and the page as a PDF made by this PC's Chrome.
-  if (req.method === "POST" && url.pathname.startsWith("/api/front-invoice")) {
-    const invoice = require("./invoice");
-    const body = await readBody(req);
-    const refused = pinRefusal(body.pin);
-    if (refused) return send(res, 200, { ok: false, message: refused });
-    try {
-      if (url.pathname === "/api/front-invoice-list") {
-        recordHistoryNow();
-        return send(res, 200, { ok: true, ...invoice.choices(body.date) });
-      }
-      const id = typeof body.id === "string" && /^[\w-]{1,64}$/.test(body.id) ? body.id : null;
-      if (!id) return send(res, 200, { ok: false, message: "Pick a sale." });
-      const sale = await invoice.sale(id);
-      const saved = invoice.saved(id);
-      const page = (d) => ({ html: invoice.renderInvoice(sale, d), number: invoice.numberOf(sale), check: invoice.linesCheck(d, sale) });
-      if (url.pathname === "/api/front-invoice") {
-        const details = saved || { billTo: {}, eventDate: "", reference: "", lines: invoice.startingLines(sale), notes: "" };
-        return send(res, 200, { ok: true, sale, details, saved: !!saved, ...(saved ? page(saved) : {}) });
-      }
-      if (url.pathname === "/api/front-invoice-save") {
-        const c = invoice.clean(body.details);
-        if (!c.ok) return send(res, 200, c);
-        return send(res, 200, { ok: true, sale, details: invoice.saveDetails(id, c.details), saved: true, ...page(c.details) });
-      }
-      if (url.pathname === "/api/front-invoice-pdf") {
-        if (!saved) return send(res, 200, { ok: false, message: "Save it first." });
-        const pdf = await require("./report-mail").makePdf(invoice.renderInvoice(sale, saved));
-        if (!pdf) return send(res, 200, { ok: false, message: "No PDF: Chrome wasn't found on the kitchen PC. Use Print, then Save as PDF." });
-        return send(res, 200, { ok: true, name: `Invoice ${invoice.numberOf(sale)}.pdf`, pdfBase64: pdf.toString("base64") });
-      }
-    } catch (err) {
-      console.error(`Invoice: ${err.message}`);
-      return send(res, 200, { ok: false, message: err.plain ? err.message : `Couldn't read the sale from Square: ${err.message}` });
-    }
   }
   // Print a report's "Emailed every day", behind the PIN: when it goes and
   // to whom (and saving that), and emailing the report shown now
@@ -838,7 +634,7 @@ async function handle(req, res) {
   }
 
   if (req.method === "GET" && url.pathname === "/") {
-    return send(res, 200, fs.readFileSync(BOARD_FILE, "utf8"), "text/html; charset=utf-8");
+    return send(res, 200, theme.fillPage(modules.frontPage(fs.readFileSync(BOARD_FILE, "utf8"), "board")), "text/html; charset=utf-8");
   }
   // One order exactly as Square sent it, for checking how the POS recorded
   // something (a split to-go order, say). This PC only, like /check.

@@ -1,0 +1,4 @@
+/* The theme's fonts (theme.css: --font-head, --font-body), from Google
+   Fonts. Each page loads this without waiting for it, so a screen never
+   waits for the internet: the system font stands in until they're here. */
+@import url("https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:wght@700&display=swap");

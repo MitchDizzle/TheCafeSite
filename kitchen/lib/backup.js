@@ -19,13 +19,16 @@ const { DATA, MOCK, DEV, cfg } = require("./config");
 const { localDate } = require("./util");
 const { offsiteStatus, pushOffsite } = require("./offsite");
 
-// surveys.json and tax-exempt.json are copied here (this PC, backupDir) but
-// not to the GitHub backup (lib/offsite.js): customers' own words and
-// veterans' exemption numbers stay off GitHub. cash-tips.json (Manage ->
-// Cash tips) is copied here too, and invoices.json (Manage -> Paid
+// The modules' own files (lib/modules.js backupFiles) are copied here
+// (this PC, backupDir), and to the GitHub backup (lib/offsite.js) only if
+// they say so: Reservations' book does; Survey's answers (customers' own
+// words), Tax exempt's veterans' exemption numbers and Paid invoice's
+// customers never. cash-tips.json (Manage ->
+// Cash tips) is copied here too, and invoices.json (modules/invoice: Paid
 // invoice), the catering customers' names and addresses: here, never GitHub.
 // cookies.json (the cookie counts, lib/cookies.js) here only as well.
-const FILES = ["stats-history.json", "specials-plan.json", "state.json", "reservations.json", "surveys.json", "tax-exempt.json", "cash-tips.json", "invoices.json", "cookies.json"];
+const FILES = ["stats-history.json", "specials-plan.json", "state.json", "cash-tips.json", "cookies.json",
+  ...require("./modules").backupFiles()];
 const BACKUP_HOUR = 14; // 2pm, closing time: the PC may be off by 3
 const KEEP_DAYS = 30;
 const LOCAL = path.join(DATA, "backups");

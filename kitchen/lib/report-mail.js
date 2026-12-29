@@ -10,7 +10,7 @@
 // page goes as an .html file instead, to open in a browser and print.
 //
 // Sent through the cafe's Google Apps Script (google-script/Code.gs,
-// "report"), the one the reservations use, so it needs reservationsKey.
+// "report"), the one the reservations use, so it needs googleScriptKey.
 // When and to whom is set in Manage -> Numbers -> Print a report, "Emailed
 // every day" (kept in data\report-mail.json); config.json's reportTime and
 // reportTo are only where that starts. A report that couldn't go (the PC was
@@ -23,11 +23,11 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { execFile } = require("child_process");
-const { DIR, DATA, MOCK, DEV, cfg } = require("./config");
+const { DATA, MOCK, DEV, cfg } = require("./config");
 const { localDate } = require("./util");
 const stats = require("./stats");
 const report = require("./report");
-const reservations = require("./reservations");
+const googleScript = require("./google-script");
 const { central } = require("./auto-off");
 
 const FILE = path.join(DATA, MOCK ? "report-mail-mock.json" : "report-mail.json");
@@ -78,10 +78,8 @@ function saveSettings(input) {
   return settings();
 }
 
-// The cafe's own address, which Code.gs always sends to (CAFE.email there).
-function cafeEmail() {
-  try { return JSON.parse(fs.readFileSync(path.join(DIR, "..", "src", "_data", "site.json"), "utf8")).email || ""; } catch { return ""; }
-}
+// The business's own address, which Code.gs always sends to.
+const cafeEmail = () => googleScript.business().email;
 
 // ---------------------------------------------------------------- the PDF
 
@@ -130,16 +128,17 @@ const fileDate = (r) => (r.single ? r.from : `${r.from} to ${r.to}`);
 // only for remembering what the schedule has sent.
 async function email(from, to, why, kind = from === to ? "day" : "week") {
   if (MOCK) throw plain("Test mode: nothing is emailed.");
-  if (!reservations.google()) throw plain("Not set up: emailing goes through the reservations Google script, and this PC has no reservationsKey in config.json.");
+  if (!googleScript.google()) throw plain("Not set up: emailing goes through the Google script, and this PC has no googleScriptKey in config.json.");
   stats.recordHistoryNow();
   const r = report.buildReport(from, to);
   if (!r) throw plain(from === to ? "No orders saved that day." : "No orders saved in those days.");
   const s = settings();
   const page = report.renderHtml(r, { bw: s.bw });
   const pdf = await makePdf(page);
-  const name = `The Cafe report ${fileDate(r)}`;
+  // The file's name without accents ("The Cafe report ..."), as before.
+  const name = `${cfg.businessName.normalize("NFD").replace(/[\u0300-\u036f]/g, "")} report ${fileDate(r)}`;
   const op = `report-${why === "schedule" ? `${sentKey(kind, from)}-auto` : Date.now()}`;
-  const answer = await reservations.callScript({
+  const answer = await googleScript.callScript({
     action: "report", op, to: s.to, subject: report.subjectOf(r), html: report.emailHtml(r, { pdf: !!pdf }), text: report.emailText(r),
     ...(pdf ? { pdfBase64: pdf.toString("base64"), pdf: `${name}.pdf` } : { page, pageName: `${name}.html` }),
   });
@@ -187,7 +186,7 @@ function due(now = new Date(), all = stats.historyDays()) {
 
 let sending = false;
 async function tick(now = new Date()) {
-  if (sending || MOCK || DEV || !reservations.google()) return;
+  if (sending || MOCK || DEV || !googleScript.google()) return;
   if (saved.lastError && Date.now() - saved.lastTry < RETRY_MINUTES * 6e4) return;
   const list = due(now);
   if (!list.length) return;
@@ -229,7 +228,7 @@ function status() {
   const lastDay = Object.keys(saved.sent).filter((k) => k.startsWith("day:")).sort().pop();
   const lastWeek = Object.keys(saved.sent).filter((k) => k.startsWith("week:")).sort().pop();
   return {
-    settings: s, cafeEmail: cafeEmail(), google: reservations.google(), mock: MOCK, dev: DEV, chrome: !!chromePath(),
+    settings: s, cafeEmail: cafeEmail(), google: googleScript.google(), mock: MOCK, dev: DEV, chrome: !!chromePath(),
     timeWords: timeWords(s.time), weekDay: new Date(`${lastOpenDay(mondayOf(localDate()))}T12:00:00`).toLocaleDateString("en-US", { weekday: "long" }),
     lastDay: lastDay ? { date: lastDay.slice(4), at: saved.sent[lastDay] } : null,
     lastWeek: lastWeek ? { from: lastWeek.slice(5), at: saved.sent[lastWeek] } : null,
@@ -239,7 +238,7 @@ function status() {
 function line() {
   const s = settings();
   if (MOCK) return "test mode: never emailed.";
-  if (!reservations.google()) return "not emailed: needs the reservations Google script (reservationsKey in config.json). Manage can still print it.";
+  if (!googleScript.google()) return "not emailed: needs the Google script (googleScriptKey in config.json). Manage can still print it.";
   if (!timeWords(s.time) || (!s.daily && !s.weekly)) return "switched off in Manage.";
   const st = status();
   return `${[s.daily && "the day's", s.weekly && `the week's (${st.weekDay})`].filter(Boolean).join(" and ")} at ${st.timeWords}${DEV ? " (not by itself from a development copy)" : ""}` +

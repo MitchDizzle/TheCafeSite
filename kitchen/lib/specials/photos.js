@@ -25,11 +25,11 @@
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
-const { DIR, MOCK, cfg } = require("../config");
+const { DIR, HOME, MOCK, cfg } = require("../config");
 const { API, SQUARE_VERSION } = require("../square");
 const { catalog, readyCatalog, readItem, writeItem } = require("../catalog");
 const { nextMockId } = require("../mock");
-const { PHOTO_DIR } = require("../photo-post");
+const { PHOTO_DIR } = require("../kept-photos");
 const { REPO } = require("../offsite");
 const { plan, savePlan, RETRY_MINUTES } = require("./plan");
 
@@ -47,8 +47,8 @@ const dishKey = (s) => String(s || "").toLowerCase().replace(/&/g, " and ").repl
 function keptPhotos() {
   const byFile = new Map();
   const read = (file) => { try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return {}; } };
-  for (const p of read(path.join(DIR, "..", "src", "_data", "photos.json")).photos || []) {
-    const where = p.file && path.join(DIR, "..", "src", ...String(p.file).split("/").filter(Boolean));
+  for (const p of (() => { try { return require("../site").json("photos.json"); } catch { return {}; } })().photos || []) {
+    const where = p.file && require("../site").file(p.file);
     if (p.title && where && fs.existsSync(where)) byFile.set(p.file, { id: p.file, from: "website", title: p.title, item: p.item || null, special: !!p.special, date: p.date || "", path: where });
   }
   const mine = read(path.join(PHOTO_DIR, "photos.json"));
@@ -106,8 +106,8 @@ function dayPhotos(today, day) {
 
 function placeholderFor(name) {
   const rel = cfg.photoPlaceholders && cfg.photoPlaceholders[name];
-  const file = rel && path.join(DIR, rel);
-  return file && fs.existsSync(file) ? file : null;
+  // The home's own picture first, then the engine's (placeholders\).
+  return (rel && [path.join(HOME, rel), path.join(DIR, rel)].find((f) => fs.existsSync(f))) || null;
 }
 
 async function uploadImage(file, title) {

@@ -63,10 +63,13 @@ function power(action, why) {
 // batch file), and on a copy that isn't on main (the batch file moves the
 // old kitchen-board branch over, and leaves anyone's work branch alone).
 const RESTART_EXIT = 75;
-const LAUNCH_FILES = ["kitchen/start-kitchen.bat", "kitchen/stop-board.ps1", "kitchen/focus-board.ps1"];
-function git(args) {
+const repos = require("./repos");
+// The launch files, as the board's repo names them (KDS split A7: found,
+// not assumed to be under kitchen/).
+const LAUNCH_FILES = ["start-kitchen.bat", "stop-board.ps1", "focus-board.ps1"].map(repos.inEngine);
+function git(dir, args) {
   return new Promise((resolve, reject) =>
-    execFile("git", ["-C", path.join(DIR, ".."), ...args], { windowsHide: true, timeout: 30000 }, (err, out) =>
+    execFile("git", ["-C", dir, ...args], { windowsHide: true, timeout: 30000 }, (err, out) =>
       err ? reject(err) : resolve(String(out).trim())
     )
   );
@@ -76,52 +79,69 @@ function git(args) {
 // the kitchen board or the front page (isClear), then install by themselves,
 // so an update can be queued mid-service instead of waited out. One already
 // clear installs at once, as before. opts.now installs whatever is on.
+//
+// Every checkout the board runs from is checked (lib/repos.js): the board's
+// own, and the home's when it is a checkout of its own (KDS split B).
 async function checkUpdates(from, opts = {}) {
   // A development copy is updated with git by hand. Updating it from here
   // would pull over work in progress.
   if (DEV) return { ok: true, message: "Development copy: it doesn't update itself. Use git." };
-  let branch, behind;
   const t0 = Date.now();
   const secs = () => `${((Date.now() - t0) / 1000).toFixed(1)} s`;
   startlog.note(`update check from ${from || "the board"}`);
+  const found = [];
+  if (!repos.repos().length) return { ok: false, message: "This copy isn't a git checkout, so it can't update itself." };
   try {
-    branch = await git(["rev-parse", "--abbrev-ref", "HEAD"]);
-    await git(["fetch", "origin", branch]);
-    behind = Number(await git(["rev-list", "--count", `HEAD..origin/${branch}`]));
+    for (const r of repos.repos()) {
+      const branch = await git(r.dir, ["rev-parse", "--abbrev-ref", "HEAD"]);
+      await git(r.dir, ["fetch", "origin", branch]);
+      const behind = Number(await git(r.dir, ["rev-list", "--count", `HEAD..origin/${branch}`]));
+      found.push({ ...r, branch, behind });
+    }
   } catch (err) {
     console.error(`Update check: ${err.message}`);
     startlog.note(`update check failed after ${secs()}: ${err.message.split(/\r?\n/)[0]}`);
     return { ok: false, message: "Couldn't check for updates. Is the internet up, and is git installed?" };
   }
-  startlog.note(`update check: ${behind} new on ${branch}, asking GitHub took ${secs()}`);
-  if (!behind) return { ok: true, message: "The board is up to date." };
+  const news = found.filter((r) => r.behind);
+  const where = (r) => (found.length > 1 ? `${r.name} (${r.branch})` : r.branch);
+  startlog.note(`update check: ${found.map((r) => `${r.behind} new on ${where(r)}`).join(", ")}, asking GitHub took ${secs()}`);
+  if (!news.length) return { ok: true, message: "The board is up to date." };
+  const behind = news.reduce((t, r) => t + r.behind, 0);
   const n = `${behind} update${behind === 1 ? "" : "s"}`;
+  const on = news.map(where).join(" and ");
   if (opts.whenClear && !opts.now && !isClear()) {
     queued = { at: new Date().toISOString(), from: from || "the board", n: behind };
     startlog.note(`update queued from ${queued.from}: ${n}, installs once the board is clear`);
-    console.log(`Update: ${n} on ${branch} queued from ${queued.from} (${new Date().toLocaleTimeString()}). Installs once the kitchen board and the front page are clear.`);
+    console.log(`Update: ${n} on ${on} queued from ${queued.from} (${new Date().toLocaleTimeString()}). Installs once the kitchen board and the front page are clear.`);
     return { ok: true, queued: true, message: `${n} found. It installs by itself once the kitchen board and the front page are clear: nothing to wait for. Cancel it from Check for updates.` };
   }
   queued = null;
   if (MOCK) return { ok: true, message: `Test mode: ${n} found. Run start-kitchen.bat to install them.` };
   if (process.platform !== "win32") return { ok: true, message: `${n} found. Run start-kitchen.bat to install them.` };
-  let changed = [];
-  try {
-    changed = (await git(["diff", "--name-only", `HEAD..origin/${branch}`])).split(/\r?\n/).filter(Boolean);
-  } catch {
-    changed = LAUNCH_FILES; // can't tell: the loud way, which always works
-  }
-  const launch = changed.filter((f) => LAUNCH_FILES.includes(f));
-  if (branch === "main" && !launch.length) {
+  const engine = news.find((r) => r.name === "board");
+  let launch = [];
+  if (engine) {
     try {
-      await git(["merge", "--ff-only", `origin/${branch}`]);
-    } catch (err) {
-      console.error(`Update: ${err.message}`);
-      startlog.note(`quiet update failed after ${secs()}: ${err.message.split(/\r?\n/)[0]}`);
-      return { ok: false, message: "Couldn't install the update. Nothing changed, and the board carries on as it was." };
+      const changed = (await git(engine.dir, ["diff", "--name-only", `HEAD..origin/${engine.branch}`])).split(/\r?\n/).filter(Boolean);
+      launch = changed.filter((f) => LAUNCH_FILES.includes(f));
+    } catch {
+      launch = LAUNCH_FILES; // can't tell: the loud way, which always works
     }
+  }
+  // The home's checkout is put in place here either way: start-kitchen.bat
+  // updates only the board's.
+  const quietOnes = news.filter((r) => r.branch === "main" && (r.name !== "board" || !launch.length));
+  try {
+    for (const r of quietOnes) await git(r.dir, ["merge", "--ff-only", `origin/${r.branch}`]);
+  } catch (err) {
+    console.error(`Update: ${err.message}`);
+    startlog.note(`quiet update failed after ${secs()}: ${err.message.split(/\r?\n/)[0]}`);
+    return { ok: false, message: "Couldn't install the update. Nothing changed, and the board carries on as it was." };
+  }
+  if (quietOnes.length === news.length) {
     startlog.note(`quiet update: ${n} installed in ${secs()}, restarting the program only (the window stays)`);
-    console.log(`Update: ${n} on ${branch} installed. Restarting the program; the board window stays open.`);
+    console.log(`Update: ${n} on ${on} installed. Restarting the program; the board window stays open.`);
     // Today's numbers written first, so the restart loses none of them.
     setTimeout(() => {
       try { require("./stats").recordHistoryNow(); } catch {}
@@ -130,7 +150,7 @@ async function checkUpdates(from, opts = {}) {
     return { ok: true, restarting: true, quiet: true,
       message: `Installed ${n}. The board program restarts by itself in a few seconds. The screens stay up, catch up when it's back, and reload themselves once nobody's using them.` };
   }
-  console.log(`Update check: ${n} on ${branch}${launch.length ? `, including ${launch.join(", ")}` : ""}. Restarting through start-kitchen.bat.`);
+  console.log(`Update check: ${n} on ${on}${launch.length ? `, including ${launch.join(", ")}` : ""}. Restarting through start-kitchen.bat.`);
   setTimeout(() => startBatch(), 300);
   return { ok: true, restarting: true, message: `Installing ${n}. The board will be back in about 10 seconds.` };
 }

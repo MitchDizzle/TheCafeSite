@@ -7,7 +7,10 @@ const os = require("os");
 const path = require("path");
 require("./board.js");
 const { moveIntoData } = require("../lib/data");
-const { siteDetails } = require("../lib/photo-post");
+const { siteDetails } = require("../modules/photo-post/photo-post");
+// Tests of what comes from the website beside the board (the cafe's) are
+// skipped on a board without it (KDS split A8: tests/alone.test.js).
+const WEB = { skip: !require("../lib/site").present() && "the website isn't beside the board" };
 
 test("data folder: the loose files move in, Square's photo paths follow", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kitchen-move-"));
@@ -47,8 +50,8 @@ test("data folder: a file already in the data folder is never overwritten", () =
   }
 });
 
-test("Photo post: phone, web address and hours come from the website's site.json", () => {
-  const site = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "src", "_data", "site.json"), "utf8"));
+test("Photo post: phone, web address and hours come from the website's site.json", WEB, () => {
+  const site = require("../lib/site").json("site.json");
   const d = siteDetails();
   assert.equal(d.phone, site.phone);
   assert.equal(d.website, site.social.website);

@@ -1,0 +1,54 @@
+/* Reservations (modules/reservations/front.js): today's tables, under the
+   bar. One coming up (within reservationAheadMinutes) gets its own row with
+   Seated; amber from 15 minutes before its time to the end of the hold, as
+   amber means time. */
+.resv { display: grid; gap: 0.45rem; padding: 0.6rem 1.2rem; background: var(--teal-soft); border-bottom: 1px solid var(--line); }
+.resv[hidden] { display: none; }
+.resv-item { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.9rem; padding: 0.5rem 0.8rem; background: var(--paper); border: 2px solid var(--teal); border-radius: 0.5rem; }
+.resv-item.now { border-color: var(--amber); background: var(--amber-soft); }
+.resv-item .who { font-size: 1.15rem; font-weight: 800; }
+.resv-item .notes { color: var(--muted); }
+.resv-item .when { margin-left: auto; font-weight: 800; color: var(--teal-dark); white-space: nowrap; }
+.resv-item.now .when { color: var(--amber-ink); }
+.resv-item button { font: inherit; font-weight: 800; padding: 0.35rem 0.9rem; border: 2px solid var(--action); border-radius: 0.4rem; background: var(--action); color: var(--white); cursor: pointer; }
+.resv-line { margin: 0; color: var(--teal-dark); font-size: 0.95rem; }
+.resv-line button { font: inherit; font-weight: 800; padding: 0.2rem 0.6rem; border: 2px solid var(--red); border-radius: 0.4rem; background: var(--paper); color: var(--red-dark); cursor: pointer; }
+
+/* Manage -> Reservations (front.js): reservations: requests as cards, the book as one row per table under
+   its day, and the form as two columns (one on a phone). */
+.rv-req .rv-when { margin: -0.3rem 0 0.4rem; font-weight: 700; }
+.rv-req .rv-notes, .rv-row small { overflow-wrap: anywhere; }
+.rv-req .rv-notes { margin: 0 0 0.4rem; padding: 0.3rem 0.5rem; background: var(--note); border-left: 0.25rem solid var(--amber); }
+.rv-acts, .rv-contact { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+.rv-contact a.m-btn { text-decoration: none; }
+.rv-text { flex-basis: 100%; font: inherit; font-size: 0.95rem; padding: 0.45rem 0.6rem; border: 2px solid var(--line); border-radius: 0.4rem; resize: vertical; }
+.rv-day { border: 1px solid var(--line); border-radius: 0.55rem; margin: 0 0 0.6rem; padding: 0.2rem 0.8rem 0.4rem; }
+.rv-day.today { border-color: var(--teal); }
+.rv-date { margin: 0.4rem 0 0.2rem !important; font-weight: 800; }
+.rv-date small { font-weight: 400; color: var(--muted); margin-left: 0.4rem; }
+.rv-row { display: grid; grid-template-columns: 4.6rem 1fr auto; gap: 0.2rem 0.7rem; align-items: start; padding: 0.45rem 0; border-top: 1px solid var(--line); }
+.rv-date + .rv-row { border-top: 0; }
+.rv-row.off { color: var(--muted); }
+.rv-row.off b { text-decoration: line-through; }
+.rv-time { font-weight: 800; font-variant-numeric: tabular-nums; }
+.rv-time small, .rv-who small { display: block; font-weight: 400; color: var(--muted); font-size: 0.88rem; }
+.rv-tag { display: inline-block; padding: 0 0.4rem; border-radius: 0.25rem; font-size: 0.78rem; font-weight: 800; background: var(--teal-soft); color: var(--teal-dark); }
+.rv-tag.wait { background: var(--note); color: var(--note-ink); }
+.rv-row-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.2rem 0.6rem; }
+.rv-link { font: inherit; font-size: 0.92rem; font-weight: 800; padding: 0.15rem 0.2rem; border: 0; background: transparent; color: var(--action-dark); text-decoration: underline; cursor: pointer; }
+.rv-earlier > summary { cursor: pointer; font-weight: 700; color: var(--teal-dark); padding: 0.4rem 0; }
+.rv-form { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem 1rem; }
+.rv-wide { grid-column: 1 / -1; }
+.rv-form .m-field textarea { font-size: 1.05rem; }
+@media (max-width: 36rem) {
+  .rv-form { grid-template-columns: 1fr; }
+  .rv-row { grid-template-columns: 4rem 1fr; }
+  .rv-row-acts { grid-column: 2; justify-content: flex-start; }
+}
+
+/* Dark mode (front/dark.css). */
+[data-theme="dark"] .resv,
+[data-theme="dark"] .rv-tag { background: #172C33; }
+[data-theme="dark"] .resv-item.now { background: #2A2416; }
+[data-theme="dark"] .resv-item.now .when { color: #E8B86A; }
+[data-theme="dark"] .rv-req .rv-notes { background: #3A3214; color: #F5E3A8; }
