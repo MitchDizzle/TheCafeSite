@@ -493,3 +493,25 @@
 .nt-form { display: grid; gap: 0.6rem; margin: 0.4rem 0 0.8rem; }
 .nt-quick { display: flex; flex-wrap: wrap; gap: 0.45rem; }
 .nt-quick .m-mini { font: inherit; font-size: 0.95rem; font-weight: 700; padding: 0.4rem 0.85rem; border: 1.5px solid var(--action); border-radius: 999px; background: transparent; color: var(--action-dark); cursor: pointer; }
+
+/* ---- Open the day, Close the day (front/day-lists.js) ---- */
+.m-day { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.dl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.dl-step { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); gap: 0.8rem; padding: 0.8rem 0.9rem; border: 1px solid var(--line); border-radius: 0.6rem; background: var(--paper); }
+.dl-step.done { background: var(--green-soft); }
+.dl-mark { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border: 2px solid var(--teal); border-radius: 50%; font-weight: 900; }
+.dl-step.done .dl-mark { background: var(--green); border-color: var(--green); color: #fff; }
+.dl-step h3 { margin: 0.25rem 0 0.2rem; font-size: 1.15rem; }
+.dl-step p, .dl-step ul { margin: 0.2rem 0; }
+.dl-step ul { padding-left: 1.1rem; }
+.dl-step .m-result { padding: 0.2rem 0; font-size: 1rem; }
+.dl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.dl-btns { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+.dl-btns .m-btn { padding: 0.5rem 1rem; }
+.dl-tips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.dl-tips input { width: 7rem; }
+.dl-kind { display: grid; grid-template-columns: 1fr 5rem; align-items: center; gap: 0.8rem; padding: 0.35rem 0; border-top: 1px solid var(--line); font-size: 1.08rem; }
+.dl-kind small { display: block; color: var(--muted); }
+.dl-kind .dl-off { color: var(--red-dark); font-weight: 700; }
+.dl-kind input { font: inherit; font-size: 1.2rem; text-align: center; padding: 0.4rem; border: 2px solid var(--line); border-radius: 0.4rem; background: var(--paper); color: var(--text); }
+#dl-count { display: grid; gap: 0.6rem; }

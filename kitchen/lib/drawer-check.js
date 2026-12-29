@@ -9,7 +9,7 @@
 //
 // Square's Cash Drawer Shifts API (read only, the token needs
 // CASH_DRAWER_READ). The email goes through the cafe's Google Apps Script's
-// "report" action, the one the 2:10 report uses, with no attachment, so it
+// "report" action, the one the day's report uses, with no attachment, so it
 // needs reservationsKey like that does. Test mode and development copies
 // never send it.
 const fs = require("fs");
@@ -60,8 +60,9 @@ function leftOpen(shifts, today = localDate()) {
     .sort((a, b) => Date.parse(a.opened_at) - Date.parse(b.opened_at));
 }
 
-// The drawers still open that weren't cashed out, oldest first.
-async function openFromBefore(today = localDate()) {
+// The last week's drawers, as Square lists them (the closing list,
+// lib/day-lists.js, reads them too).
+async function recentShifts() {
   const begin = new Date(Date.now() - LOOK_BACK_DAYS * 864e5).toISOString();
   const out = [];
   for (const loc of await resolveLocations()) {
@@ -72,7 +73,12 @@ async function openFromBefore(today = localDate()) {
       cursor = r.cursor;
     } while (cursor);
   }
-  return leftOpen(out, today);
+  return out;
+}
+
+// The drawers still open that weren't cashed out, oldest first.
+async function openFromBefore(today = localDate()) {
+  return leftOpen(await recentShifts(), today);
 }
 
 function mail(shifts) {
@@ -136,4 +142,4 @@ function line() {
   return `${last ? `last checked ${last}: ${c.open ? `${c.open} still open, emailed` : "cashed out"}` : "not checked yet"}${saved.lastError ? `; failed: ${saved.lastError}` : ""}.`;
 }
 
-module.exports = { start, tick, openFromBefore, leftOpen, lastOpenDay, mail, line };
+module.exports = { start, tick, recentShifts, openFromBefore, leftOpen, lastOpenDay, mail, line };

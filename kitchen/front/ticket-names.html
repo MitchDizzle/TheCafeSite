@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What to type at checkout</title>
+<!-- The counter's cheat sheet: everything the ticket name and an item's note
+     can say to the kitchen (Mitch 2026-12-29). Every order is rung To Go in
+     Square, so the name and the notes are what tell the kitchen the rest.
+     One letter page, black ink, printed from Manage -> Ticket name cheat
+     sheet (front/ticket-names.js).
+     The rules are lib/tickets.js's. A row with data-name is an example that
+     tests/ticket-names.test.js runs through them, rung To Go, so the sheet
+     can't say something the board doesn't do:
+       data-name / data-note     what's typed
+       data-label                what the ticket is called
+       data-dining               here | togo | none (no ticket at all)
+       data-group, data-due, data-test, data-item-togo, data-item-note -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:wght@700&display=swap">
+<style>
+  @page { size: 8.5in 11in; margin: 0; }
+  * { box-sizing: border-box; }
+  html { background: #E9E4DA; }
+  body { margin: 0; color: #000; font: 11.5pt/1.25 Lato, "Segoe UI", Arial, sans-serif; }
+  .sheet { width: 8.5in; height: 11in; margin: 0.2in auto; padding: 0.45in 0.55in; background: #fff; overflow: hidden; }
+  h1 { margin: 0; font: 700 27pt/1.1 "Playfair Display", Georgia, serif; }
+  .lead { margin: 0.05in 0 0; font-size: 13pt; }
+  h2 { margin: 0.17in 0 0.03in; padding-bottom: 0.03in; border-bottom: 2.5pt solid #000; font: 700 15pt/1.1 "Playfair Display", Georgia, serif; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 0.055in 0.1in 0.055in 0; border-bottom: 0.75pt solid #999; vertical-align: middle; }
+  td:first-child { width: 2.35in; }
+  td:last-child { padding-right: 0; }
+  tr:last-child td { border-bottom: 0; }
+  kbd { display: inline-block; padding: 0.01in 0.09in; border: 1.5pt solid #000; border-radius: 0.05in; font: 900 14pt/1.25 Lato, "Segoe UI", Arial, sans-serif; white-space: nowrap; }
+  small { font-size: 10pt; }
+  .dont { margin-top: 0.17in; padding: 0.1in 0.15in; border: 2.5pt solid #000; border-radius: 0.08in; }
+  .dont h2 { margin: 0; border: 0; }
+  .dont ul { margin: 0; padding-left: 0.2in; }
+  .dont li { margin: 0.035in 0; }
+  @media print { html { background: none; } .sheet { margin: 0; } }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <h1>What to type at checkout</h1>
+  <p class="lead">Leave every order on <b>To Go</b> in Square. The <b>ticket name</b> and <b>item notes</b> tell the kitchen the rest.</p>
+
+  <h2>Ticket name</h2>
+  <table>
+    <tr data-name="Mike" data-label="Mike" data-dining="togo"><td><kbd>Mike</kbd></td><td><b>To go.</b> Just the name.</td></tr>
+    <tr data-name="5" data-label="Table 5" data-dining="here"><td><kbd>5</kbd></td><td><b>Eating here,</b> table 5. Only the number, nothing else.</td></tr>
+    <tr data-name="5" data-label="Table 5" data-dining="here"><td><kbd>5</kbd> then <kbd>5</kbd></td><td><b>One table, separate checks.</b> Tagged 1 of 2, 2 of 2 once the second is rung.</td></tr>
+    <tr data-name="5G" data-label="Table 5" data-dining="here" data-group="1"><td><kbd>5G</kbd> then <kbd>5G</kbd></td><td><b>Same, and more orders are coming.</b> The first ticket says GROUP right away. Small <b>g</b> is fine.</td></tr>
+    <tr data-name="21g" data-label="Table 21" data-dining="here" data-group="1"><td><kbd>21G</kbd> <kbd>22G</kbd> <kbd>23G</kbd></td><td><b>Big group, a number each.</b> Kept together as one GROUP.</td></tr>
+    <tr data-name="30G2" data-label="Table 30" data-dining="here" data-group="2"><td><kbd>30G2</kbd> <kbd>31G2</kbd></td><td><b>A second group</b> at the same time.</td></tr>
+    <tr data-name="1:00 Mike" data-label="Mike" data-dining="togo" data-due="13:00"><td><kbd>1:00 Mike</kbd></td><td><b>Phone order for later.</b> The kitchen gets it about 15 minutes before, sooner if it's big. <kbd>1pm Mike</kbd> works too.</td></tr>
+    <tr data-name="* Mike" data-dining="none"><td><kbd>*</kbd> or <kbd>* Mike</kbd></td><td><b>Not for the kitchen.</b> Already made or handed over. The sale still counts.</td></tr>
+    <tr data-name="TEST" data-label="TEST" data-dining="togo" data-test="yes"><td><kbd>TEST</kbd></td><td><b>Practice.</b> Shows in the kitchen marked TEST, left out of the board's numbers.</td></tr>
+  </table>
+  <p style="margin:0.04in 0 0"><small>Ring orders that go together within 15 minutes of each other, or the board treats them as a new table.</small></p>
+
+  <h2>Note on an item</h2>
+  <table>
+    <tr data-name="5" data-note="to go" data-label="Table 5" data-dining="here" data-item-togo="yes"><td><kbd>to go</kbd></td><td><b>Box this one item</b> when the rest is eating here (a table number). <kbd>2go</kbd> and <kbd>togo</kbd> work too.</td></tr>
+    <tr data-name="5" data-note="No onion, to go" data-label="Table 5" data-dining="here" data-item-togo="yes" data-item-note="No onion"><td><kbd>No onion, to go</kbd></td><td><b>Both at once.</b></td></tr>
+    <tr data-name="Mike" data-note="No onion" data-label="Mike" data-dining="togo" data-item-note="No onion"><td><kbd>No onion</kbd></td><td><b>Anything else</b> shows under the item just as you type it.</td></tr>
+  </table>
+
+  <section class="dont">
+    <h2>Watch out</h2>
+    <ul>
+      <li data-name="Table 5" data-label="Table 5" data-dining="togo"><b>Table 5</b>, <b>#5</b> or <b>5 Mike</b> gets <b>boxed to go.</b> Type only <b>5</b>.</li>
+      <li data-name="Mike here" data-label="Mike here" data-dining="togo"><b>Mike here</b> gets boxed too. Eating here always needs a number.</li>
+      <li data-name="Mike 1" data-label="Mike 1" data-dining="togo"><b>Mike 1</b> is not a time. It needs <b>1:00</b> or <b>1pm</b>.</li>
+      <li>Put the time <b>first</b>. Square cuts names off at 30 letters.</li>
+      <li>Setting one item To Go in Square never reaches the kitchen. Use the note.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

@@ -294,6 +294,7 @@ Everything the board makes on this PC is in `data\`. Before 2026-10-13 these sat
 | `reservations.json` | Reservations: every table booked or asked for, with names and phone numbers. |
 | `drawer-check.json` | Which mornings the drawer check ran and what it found (see Drawer check). |
 | `cash-tips.json` | The tip jar's count for each day (Manage → Cash tips). Backed up here and to `backupDir`, not to the GitHub backup. |
+| `day-lists.json` | Which signs were printed, and each day's drawer: expected and counted (see Open the day, Close the day). Backed up here and to `backupDir`, not to the GitHub backup. |
 | `cookies.json` | The cookie counts set in Desserts each day, as what was baked (Cookies, in the report). Backed up here and to `backupDir`, not to the GitHub backup. |
 | `tax-exempt.json` | Veterans' exemption numbers against tax-free sales (Manage → Tax exempt). Backed up here and to `backupDir`, **not** to the GitHub backup. |
 | `surveys.json` | The customer survey's answers (Manage → Survey). Ratings and comments; a first name only where the customer said a comment may be shared; never contact details. Backed up here and to `backupDir`, **not** to the GitHub backup. |
@@ -523,7 +524,7 @@ What's typed is kept in `data\invoices.json` by the order's id, so the sale show
 
 ### Emailed every day
 
-**The day's report is emailed at 2:10pm** on every day with orders (Mitch 2026-11-10: so Terry can print it when he needs it). It goes to the cafe's email (theabcafe@gmail.com) and up to five more addresses: the email is a short summary to read on a phone (net sales, orders, average, tips against last week; counter, online, DoorDash, breakfast, lunch; kitchen time), and **the page above is attached as a PDF**, so printing it from a phone or any PC gives the same one letter page. A day with no orders (closed) sends nothing.
+**The day's report is emailed when Close the day sends it, or by itself at 3pm** (Mitch 2026-12-29: so the tips and the drawer are in it; 2:10pm until then) on every day with orders (Mitch 2026-11-10: so Terry can print it when he needs it). It goes to the cafe's email (theabcafe@gmail.com) and up to five more addresses: the email is a short summary to read on a phone (net sales, orders, average, tips against last week; counter, online, DoorDash, breakfast, lunch; kitchen time), and **the page above is attached as a PDF**, so printing it from a phone or any PC gives the same one letter page. A day with no orders (closed) sends nothing.
 
 **The subject always starts `[Cafe Report]`**, then Daily, Weekly or Dates, the day, net sales and orders: `[Cafe Report] Daily · Mon, Nov 9 · $752.69, 47 orders` (Mitch 2026-11-10: so Gmail can label them). To label them in Gmail: search box → Show search options → Subject `"Cafe Report"` → Create filter → Apply the label (new label "Cafe Report") → Create filter. `"Cafe Report Daily"` catches only the day's.
 
@@ -531,7 +532,7 @@ The PDF is made on the kitchen PC by Chrome (or Edge), printing the page headles
 
 **Manage → Numbers → Print a report → Emailed every day** (the fold under the page): the day's on or off, the week's too (on the week's last open day, off unless ticked), the time, **Black & white PDF** (on unless unticked), and the other addresses (Terry's, say). Saved on the kitchen PC; `reportTime` and `reportTo` in `config.json` are only where it starts. **Email it** at the bottom sends the report on screen now, any day or dates.
 
-If the PC was off at 2:10, or Google didn't answer, it goes as soon as it can: tried every 10 minutes, and the next days still (up to three days for a day's, a week for the week's). Never for a day before this update, so the first one is the first 2:10 after it. Test mode never emails, and a development copy (`start-dev.bat`) doesn't by itself. `/check` says when the last one went, or why it didn't.
+If the PC was off at 3, or Google didn't answer, it goes as soon as it can: tried every 10 minutes, and the next days still (up to three days for a day's, a week for the week's). Never for a day before this update, so the first one is the first 3pm after it. Test mode never emails, and a development copy (`start-dev.bat`) doesn't by itself. `/check` says when the last one went, or why it didn't.
 
 **It goes through the reservations' Google script**, so it needs `reservationsKey` (see "Reservations"), and **the script needs this version of `Code.gs`** (its `report` action): paste it in again and deploy a new version (see "After a change to `Code.gs`" there). Until then, Email it says "Unknown action." Google allows about 100 emails a day from a free account; the report is one.
 
@@ -564,6 +565,10 @@ Nothing is typed there, so the signs can't disagree with the till: the plate, si
 
 The pages use the website's own styles (`src/assets/css/studio/sign.css`, and `fb-weekly-specials.css` for the post, which an update brings with it), so they match the /studio/ pieces they replace day to day: `sign-today`, `sign-todays-sides-bw`, `sign-day-letter` (without its desserts), `sign-desserts-bw`, `sign-desserts`, `sign-specials-half-bw`, `sign-specials` and `fb-weekly-specials`. Their markup is copied in `lib/signs.js`, so a change to one of those pieces' markup wants the same change there.
 
+## Ticket name cheat sheet (Manage on the front page)
+
+**Manage → Tools → Ticket name cheat sheet** shows and prints one letter page, black ink, for the register: everything the ticket name and an item's note can say to the kitchen (Mitch 2026-12-29). The counter rings **every order To Go** in Square, so the name and the notes are the only thing that tells the kitchen otherwise. The page is `front/ticket-names.html`. Its examples are run through the real rules by `tests/ticket-names.test.js`; when a rule in `lib/tickets.js` changes, change the sheet with it and print it again.
+
 ## The look (House style)
 
 Picked 2026-11-08 from four looks (CafeWork `KDS-THEMES.html`): the website's, brought to the screens. The wordmark in the front page's and Today's report's bars and on the empty kitchen board, on the website's teal gradient; Playfair Display for headings and Lato for everything else; red for Manage's buttons, as on the website. The order cards keep their own colours (green Handed off, red only for late, not paid and allergies), and on the kitchen board colour still means time.
@@ -584,9 +589,29 @@ The fonts come from Google Fonts, loaded so a screen never waits for them: with 
 
 **An email when the drawer wasn't ended** (Mitch 2026-11-30). On an open day, from 5:45am (or as soon as the PC is on, until 2pm), the board asks Square once for cash drawers still **open** that weren't cashed out. The drawer is ended at cash-out and the next day's started right then, so an open drawer started after **1:30pm on the last open day** (Friday's for a Monday) is the usual one and fine; one started before that, or on an earlier day, means nobody cashed out. Then it emails the cafe and the same addresses as the day's report: "The drawer wasn't ended", with when it was opened, so it's counted and ended before the day's cash goes in. Nothing open, nothing sent. Once a day at most; a failed try (Square or Google didn't answer) goes again every 15 minutes. It goes through the Google script like the 2:10 report (needs `reservationsKey`), and the Square token needs to read cash drawers (CASH_DRAWER_READ). Test mode and development copies never send it. `/check` shows the last check.
 
+## Open the day, Close the day (Manage on the front page)
+
+The front's morning and closing jobs, a list each, at the top of **Manage** (Mitch 2026-12-29). A step ticks itself when it's true, and a list can be left and opened again on any device. `lib/day-lists.js`, `front/day-lists.js`.
+
+**Open the day**
+1. **Count the desserts:** Square's number for every kind on the POS, to change where the case doesn't match. It says how far off each one is ("1 fewer than Square thought"), for one given away and not rung. Cookies show what was left over. Only the numbers changed are sent, as in Desserts.
+2. **Print today's signs:** Signs, with this device's usual day signs already made. After the count, because the dessert signs read it. Its **Print** ticks the step (the page can't tell whether paper came out); **Already up** ticks it without printing.
+3. **Next week's specials sign**, on a Friday, if Thursday's closing didn't: the colour counter sign for next week, naming any open day that has nothing in Specials yet.
+
+**Close the day**
+1. **Orders finished:** what's still cooking, not paid or not handed off, and any tax-free sale without its number.
+2. **Cash tips**, saved as in Cash tips.
+3. **Cookies to 0**, in one press, so DoorDash can't sell them overnight. The report keeps what was left over.
+4. **Count the drawer:** done on the iPad. Square's API can only read the drawer, not end it, so the list asks Square and shows expected, counted, and over or short, and whether tomorrow's is started.
+5. **Next week's specials sign**, on a Thursday (and Friday, if it still isn't done).
+6. **Send the report:** the day's email, now, with the tips and the drawer in it; the week's too on its last open day, if that's ticked. Not sent from here, it goes by itself at 3pm.
+7. **Shut down the kitchen PC.** Refused while an order is open. A report that won't send can be left: it goes the next time the PC is on.
+
+The drawer's line ("Cash drawer: $312.45 expected, $312.20 counted, $0.25 short.") is on a day's report and its email, not a week's. It's read again from Square each time a day's report is emailed. A drawer ended without a count says so, never $0.
+
 ## Cash tips (Manage on the front page)
 
-**The tip jar's count for the day** (Mitch 2026-11-30): Square only has the tips put on a card, so the reports' tips were card tips alone. **Manage → Cash tips**: the day (today to start), the amount, **Save**. Saved by the time the day's report is emailed (2:10pm), it's in that email; saved later (the drawer is counted between about 1:30 and 2:30), it's in every report made after it: Print a report, a week's report and Reports. Pick an earlier day to fill it in or fix it; save it empty to take it off. Everywhere it shows, card tips and cash tips are two lines (the email and the printed report add them up beside the card tips, with "2 of 5 days" when some days have none); a day with nothing saved says **not entered**, never $0, and the ▲ ▼ comparisons stay card tips against card tips. The day's total only, never who it was split with. Kept in `data\cash-tips.json` on this PC.
+**The tip jar's count for the day** (Mitch 2026-11-30): Square only has the tips put on a card, so the reports' tips were card tips alone. **Manage → Cash tips**: the day (today to start), the amount, **Save**. Saved by the time the day's report is emailed (by Close the day, or 3pm), it's in that email; saved later (the drawer is counted between about 1:30 and 2:30), it's in every report made after it: Print a report, a week's report and Reports. Pick an earlier day to fill it in or fix it; save it empty to take it off. Everywhere it shows, card tips and cash tips are two lines (the email and the printed report add them up beside the card tips, with "2 of 5 days" when some days have none); a day with nothing saved says **not entered**, never $0, and the ▲ ▼ comparisons stay card tips against card tips. The day's total only, never who it was split with. Kept in `data\cash-tips.json` on this PC.
 
 ## Tax exempt (Manage on the front page)
 
@@ -615,7 +640,7 @@ One count shared by every size of a dish (Mitch 2026-12-02), so 3 Full Biscuits 
 
 ## Cookies (in the report)
 
-The cookie tally (Mitch 2026-12-16), with nothing extra to type: baked, sold and left over for each kind, on the printed and emailed report (Print a report, and the 2:10pm email). `lib/cookies.js`.
+The cookie tally (Mitch 2026-12-16), with nothing extra to type: baked, sold and left over for each kind, on the printed and emailed report (Print a report, and the day's email). `lib/cookies.js`.
 
 - **Baked is the count set in Desserts.** Set Homemade Cookies' kinds to what came out of the oven, as for Square's sold-out count anyway. A second batch: type what's in the case now; what sold before is added back, so baked is the first batch plus the second. A count lower than what should be in the case adds nothing, so **setting them to 0 at the end of the day** (so DoorDash can't sell cookies that aren't there overnight) leaves baked and left over as they were (Mitch 2026-12-18). A kind with no count set that day shows its sales only.
 - **Sold** is from the day's orders, the same ones Reports counts. A kind ending in "(2)" is a bag of 2 of that kind ("Snicker Doodle (2)"), so bags and singles are one kind, a bag counting 2.

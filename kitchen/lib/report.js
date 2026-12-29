@@ -17,6 +17,7 @@ const reservations = require("./reservations");
 const lead = require("./lead");
 const cashTips = require("./cash-tips");
 const cookies = require("./cookies");
+const dayLists = require("./day-lists");
 const { cfg } = require("./config");
 const { localDate } = require("./util");
 
@@ -99,6 +100,17 @@ function cashWords(r) {
   return `+ ${money(c.amount)} cash${n > 1 && c.days < n ? ` (${c.days} of ${n} days)` : ""} · ${money(round2(r.totals.tips + c.amount))} in all`;
 }
 
+// The cash drawer's line, for a day (lib/day-lists.js, Mitch 2026-12-29):
+// "Cash drawer: $312.45 expected, $312.20 counted, $0.25 short." "" when
+// Square had no ended drawer for it when the report was made.
+function drawerWords(r) {
+  const d = r.drawer;
+  if (!d || !d.ended) return "";
+  if (d.counted == null) return `Cash drawer: ended, but not counted in Square${d.expected == null ? "" : ` (${money(d.expected)} expected)`}.`;
+  const off = d.diff == null ? "" : d.diff === 0 ? ", exact" : `, ${money(Math.abs(d.diff))} ${d.diff > 0 ? "over" : "short"}`;
+  return `Cash drawer: ${d.expected == null ? "" : `${money(d.expected)} expected, `}${money(d.counted)} counted${off}.`;
+}
+
 // The custom amounts' line: "Not counted above: 1 custom amount (catering),
 // $362.25 · with it, $1,203.50 in all". "" when none.
 function bigWords(r) {
@@ -138,6 +150,8 @@ function buildReport(from, to, all = days()) {
     items: s.items, reservations: tablesOn(dates),
     // Cookies baked (the counts set in Desserts), sold and left over.
     cookies: cookies.forReport(dates, all),
+    // The drawer ended that day: only on a day's own report.
+    drawer: single ? dayLists.drawerOn(from) : null,
   };
   if (single) {
     // The same weekday last week, and a usual one: up to four weeks before, from two up.
@@ -439,6 +453,7 @@ function renderHtml(r, { bw = false } = {}) {
     r.single && r.usual ? `A usual ${weekday(r.from)} (last ${r.usual.weeks} weeks): ${r.usual.orders} orders, ${money(r.usual.sales)}.` : "",
     !r.single && b ? `${esc(b.label[0].toUpperCase() + b.label.slice(1))}: ${b.orders} orders, ${money(b.sales)}.` : "",
     r.reservations.tables ? `Reservations: ${plural(r.reservations.tables, "table")}, ${plural(r.reservations.people, "person", "people")}.` : "",
+    esc(drawerWords(r)),
   ].filter(Boolean).join(" ");
   const big = [[money(t.sales), "net sales", cmp[0]], [t.orders, "orders", cmp[1]], [money(t.avgTicket), "average ticket", cmp[2]],
     [money(t.tips), `card tips${t.tipped ? `, on ${plural(t.tipped, "order")}` : ""}`, (cmp[3] || "") + `<em>${esc(cashWords(r))}</em>`]];
@@ -510,6 +525,7 @@ function emailHtml(r, { pdf = true } = {}) {
     k.avgMinutes != null ? `Kitchen: ${mins(k.avgMinutes)} average, longest ${mins(k.longestMinutes)}.` : "",
     r.doordash.waitMinutes != null ? `Dashers waited ${mins(r.doordash.waitMinutes)} at the counter (median).` : "",
     r.reservations.tables ? `Reservations: ${plural(r.reservations.tables, "table")}.` : "",
+    drawerWords(r),
   ].filter(Boolean).join(" ");
   return `<div style="max-width:560px;margin:0 auto;font-family:Lato,'Segoe UI',Arial,sans-serif;font-size:14px;line-height:1.4;color:${ink}">
 <p style="margin:0;font-family:Georgia,serif;font-size:22px;font-weight:700;color:${head}">The Café</p>
@@ -546,7 +562,7 @@ function emailText(r) {
   const { kind, when } = titleOf(r);
   return [`The Café · ${kind}, ${when}`, "",
     `Net sales ${money(t.sales)} · ${plural(t.orders, "order")} · average ${money(t.avgTicket)} · card tips ${money(t.tips)} · ${cashWords(r)}`,
-    b ? `${b.label[0].toUpperCase() + b.label.slice(1)}: ${money(b.sales)}, ${plural(b.orders, "order")}` : "", bigWords(r), "",
+    b ? `${b.label[0].toUpperCase() + b.label.slice(1)}: ${money(b.sales)}, ${plural(b.orders, "order")}` : "", bigWords(r), drawerWords(r), "",
     ...r.channels.map((c) => `${c.name}: ${c.orders} orders, ${money(c.net)} (${c.share}%)`),
     ...r.meals.map((m) => `${m.meal === "breakfast" ? "Breakfast" : "Lunch"}: ${m.orders} orders, ${money(m.net)}`), "",
     "The whole report is attached, to print."].filter((l, i, a) => l !== "" || a[i - 1] !== "").join("\n");

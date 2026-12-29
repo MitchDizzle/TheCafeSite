@@ -43,7 +43,12 @@
     if (!("desserts" in saved)) saved.desserts = true;
     prefs = { ...prefs, ...saved };
   } catch {}
-  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch {} };
+  // From Open or Close the day (front/day-lists.js, Mitch 2026-12-29): the
+  // pages it asked for, made at once, not kept as this device's ticks, and
+  // told when they're printed.
+  let asked = null; // { printed } while that's how it was opened
+  let own = null;   // this device's ticks meanwhile
+  const keep = () => { if (asked) return; try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch {} };
 
   // The Christmas lights' tick, under the colour counter sign's. New Year's
   // week draws fireworks and snow instead (Mitch 2026-12-28).
@@ -219,8 +224,22 @@
     const r = await postJson("/api/front-signs", { pin: Front.pin, pages: [] });
     if (!r.ok) return result("Signs", r);
     days = { date: r.date, today: r.today, days: r.days };
+    if (asked) return make();
     pick();
   }
+  function leaveAsked() {
+    if (own) prefs = own;
+    asked = own = null;
+  }
+  Front.openSigns = (pages, printed) => {
+    leaveAsked();
+    own = prefs;
+    prefs = { ...prefs, ...pages };
+    // Every day page unticked on this device: the usual ones.
+    if (!PAGES.some(([p]) => prefs[p])) Object.assign(prefs, { today: true, fridge: true, desserts: true });
+    asked = { printed };
+    open();
+  };
 
   // The post as its picture, made by the kitchen PC, with its caption: to
   // save to the phone's photos (press and hold) or download, and post.
@@ -266,7 +285,8 @@
     if (!frame || !frame.contentWindow) return;
     frame.contentWindow.focus();
     frame.contentWindow.print();
+    if (asked) asked.printed();
   };
 
-  Front.tools.signs = () => open();
+  Front.tools.signs = () => { leaveAsked(); open(); };
 })();

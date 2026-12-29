@@ -1,6 +1,6 @@
 // Manage -> Cash tips: the tip jar's count for a day (Mitch 2026-11-30),
 // so the reports have the cash tips beside Square's card tips. Saved by
-// 2:10pm, it's in that day's emailed report; later, in any report made
+// the time the day's report goes (Close the day, or 3pm), it's in it; later, in any report made
 // after. Empty and saved takes the day off again (lib/cash-tips.js).
 (() => {
   const { esc, postJson, screen } = Front;
@@ -12,7 +12,7 @@
     const r = await postJson("/api/front-cash-tips", { pin: Front.pin, date });
     if (!r.ok) return Front.result("Cash tips", r);
     screen({ title: "Cash tips", back: true,
-      body: `<p class="m-note">The tip jar's count for the day. Saved by 2:10pm, it goes in that day's emailed report; later, in the next reports.</p>
+      body: `<p class="m-note">The tip jar's count for the day. Saved before that day's report is emailed, it's in it; later, in the next reports.</p>
         <form id="ct-form" class="tx-add">
           <label class="m-field">Day<input type="date" id="ct-date" value="${r.date}" max="${r.today}" required></label>
           <label class="m-field">Cash tips<input type="text" id="ct-amount" inputmode="decimal" placeholder="23.50" autocomplete="off" value="${r.amount != null ? r.amount.toFixed(2) : ""}"></label>

@@ -97,7 +97,7 @@ function isLocal(req) {
 
 // What another device on the wifi (or the owner's phone over Tailscale) may
 // reach: the front page, the phone page (/today) and their own actions. With frontKey set, it must also carry ?key=<frontKey>.
-const NETWORK_PATHS = new Set(["/front", "/today", "/api/front", "/api/front-today", "/api/handoff", "/api/cancel-unpaid", "/api/send-to-kitchen", "/api/front-skip", "/api/front-skip-save", "/api/front-unlock", "/api/front-desserts", "/api/front-desserts-save", "/api/front-dessert-photo", "/api/front-dessert-new", "/api/handoff-undo", "/api/unhandoff", "/api/front-update", "/api/front-reset", "/api/front-plan", "/api/front-plan-save", "/api/front-report", "/api/front-survey", "/api/front-survey-import", "/api/front-survey-remove", "/api/front-survey-website", "/api/front-photo", "/api/front-photo-save", "/api/front-saved-photos", "/api/front-saved-photo", "/api/front-saved-photos-delete", "/api/front-saved-photos-clear", "/api/front-photo-file", "/api/front-backup", "/api/front-reservations", "/api/front-reservation-save", "/api/front-reservation-act", "/api/reservation-seated", "/api/front-pin", "/api/front-print-report", "/api/front-signs", "/api/front-signs-post", "/api/front-mail-report", "/api/front-mail-report-save", "/api/front-mail-report-send", "/api/front-tax-exempt", "/api/front-tax-exempt-save", "/api/front-tax-exempt-not", "/api/front-tax-exempt-add", "/api/front-tax-exempt-remove", "/api/front-cash-tips", "/api/front-cash-tips-save", "/api/front-counts", "/api/front-counts-save", "/api/front-invoice-list", "/api/front-invoice", "/api/front-invoice-save", "/api/front-invoice-pdf"]);
+const NETWORK_PATHS = new Set(["/front", "/today", "/api/front", "/api/front-today", "/api/handoff", "/api/cancel-unpaid", "/api/send-to-kitchen", "/api/front-skip", "/api/front-skip-save", "/api/front-unlock", "/api/front-desserts", "/api/front-desserts-save", "/api/front-dessert-photo", "/api/front-dessert-new", "/api/handoff-undo", "/api/unhandoff", "/api/front-update", "/api/front-reset", "/api/front-plan", "/api/front-plan-save", "/api/front-report", "/api/front-survey", "/api/front-survey-import", "/api/front-survey-remove", "/api/front-survey-website", "/api/front-photo", "/api/front-photo-save", "/api/front-saved-photos", "/api/front-saved-photo", "/api/front-saved-photos-delete", "/api/front-saved-photos-clear", "/api/front-photo-file", "/api/front-backup", "/api/front-reservations", "/api/front-reservation-save", "/api/front-reservation-act", "/api/reservation-seated", "/api/front-pin", "/api/front-print-report", "/api/front-signs", "/api/front-signs-post", "/api/front-mail-report", "/api/front-mail-report-save", "/api/front-mail-report-send", "/api/front-tax-exempt", "/api/front-tax-exempt-save", "/api/front-tax-exempt-not", "/api/front-tax-exempt-add", "/api/front-tax-exempt-remove", "/api/front-cash-tips", "/api/front-day", "/api/front-day-tick", "/api/front-day-desserts", "/api/front-day-desserts-save", "/api/front-day-cookies", "/api/front-day-cookies-zero", "/api/front-day-drawer", "/api/front-day-report", "/api/front-day-shutdown", "/api/front-cash-tips-save", "/api/front-counts", "/api/front-counts-save", "/api/front-invoice-list", "/api/front-invoice", "/api/front-invoice-save", "/api/front-invoice-pdf"]);
 // The front page's home-screen icon and app manifest: what a phone fetches to
 // put /front on its home screen. Nothing in them is private, and a phone
 // fetches the icons without the page's ?key=, so they never need it.
@@ -130,8 +130,11 @@ const STATIC = {
   "/front/reservations.js": "front/reservations.js",
   "/front/print-report.js": "front/print-report.js",
   "/front/signs.js": "front/signs.js",
+  "/front/ticket-names.js": "front/ticket-names.js",
+  "/front/ticket-names.html": "front/ticket-names.html",
   "/front/tax-exempt.js": "front/tax-exempt.js",
   "/front/cash-tips.js": "front/cash-tips.js",
+  "/front/day-lists.js": "front/day-lists.js",
   "/front/invoice.js": "front/invoice.js",
 };
 
@@ -208,7 +211,7 @@ async function handle(req, res) {
   if (req.method === "GET" && STATIC[url.pathname]) {
     const file = STATIC[url.pathname];
     return send(res, 200, fs.readFileSync(path.join(DIR, file), "utf8"),
-      file.endsWith(".css") ? "text/css; charset=utf-8" : "text/javascript; charset=utf-8");
+      file.endsWith(".css") ? "text/css; charset=utf-8" : file.endsWith(".html") ? "text/html; charset=utf-8" : "text/javascript; charset=utf-8");
   }
   if (req.method === "GET" && APP_FILES[url.pathname]) {
     res.writeHead(200, { "Content-Type": url.pathname.endsWith(".svg") ? "image/svg+xml" : "image/png", "Cache-Control": "max-age=86400" });
@@ -598,6 +601,51 @@ async function handle(req, res) {
       return send(res, 200, { ok: true, date, today: localDate(), amount: cashTips.cashTipsOn(date), recent: cashTips.recent() });
     }
     if (url.pathname === "/api/front-cash-tips-save") return send(res, 200, cashTips.setCashTips(body.date, body.amount));
+  }
+  // Manage -> Open the day and Close the day, behind the PIN
+  // (lib/day-lists.js). Every answer but the desserts' has the list as it is
+  // now, so the screen redraws from it.
+  if (req.method === "POST" && /^\/api\/front-day(-|$)/.test(url.pathname)) {
+    const lists = require("./day-lists");
+    const body = await readBody(req);
+    const refused = pinRefusal(body.pin);
+    if (refused) return send(res, 200, { ok: false, message: refused });
+    const today = localDate();
+    const list = body.list === "open" ? "open" : "close";
+    const say = (extra) => send(res, 200, { ok: true, ...lists.view(list, today), ...extra });
+    try {
+      switch (url.pathname.slice("/api/front-day".length)) {
+        case "": return say();
+        case "-tick": lists.tick(today, String(body.id || ""), body.on !== false); return say();
+        case "-desserts": return send(res, 200, { ok: true, items: await lists.dessertCounts() });
+        case "-desserts-save": {
+          // Only the counts typed over, as Desserts sends them.
+          const kinds = (Array.isArray(body.kinds) ? body.kinds : []).map((k) => ({ item: String(k.item), counts: (k.counts || []).map((c) => ({ id: String(c.id), count: c.count })) })).filter((k) => k.counts.length);
+          if (kinds.length) {
+            await loadCatalog();
+            await saveDesserts({ kinds });
+            require("./square-cache").markStale(); // the signs, printed next, read them again
+          }
+          lists.tick(today, "desserts");
+          return say();
+        }
+        case "-cookies": return send(res, 200, { ok: true, cookies: await lists.cookiesLeft() });
+        case "-cookies-zero": await loadCatalog(); return send(res, 200, { ok: true, cookies: await lists.zeroCookies() });
+        case "-drawer": { const drawer = await lists.checkDrawer(today); return say({ drawer }); }
+        case "-report": { const sent = await require("./report-mail").sendClosing(today); return say({ message: `Emailed to ${sent.to}.` }); }
+        case "-shutdown": {
+          await repoll().catch(() => {});
+          const why = lists.notYet(lists.view("close", today), body.anyway === true);
+          if (why) return send(res, 200, { ok: false, message: why });
+          recordHistoryNow();
+          const r = power("shutdown", "Close the day");
+          return send(res, 200, r.ok ? { ok: true, message: "The kitchen PC is shutting down. See you tomorrow." } : r);
+        }
+      }
+    } catch (err) {
+      console.error(`Day list: ${err.message}`);
+      return send(res, 200, { ok: false, message: err.plain ? err.message : `Didn't work: ${err.message}` });
+    }
   }
   // Manage -> Survey, behind the PIN: the answers for a range, importing a
   // sheet (preview first), taking an import back out, and the summary for

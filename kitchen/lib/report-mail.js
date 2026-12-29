@@ -1,5 +1,7 @@
 // The emailed report (Mitch 2026-11-10: Terry prints the day's when he
-// needs it). Every day with orders, at 2:10pm (after closing), the day's
+// needs it). Every day with orders, when Close the day sends it (Mitch
+// 2026-12-29, lib/day-lists.js: with the tips and the drawer in it) or by
+// itself at 3pm if nobody has (2:10pm until then, tips or no tips), the day's
 // report (lib/report.js) goes to the cafe's email: a short summary as the
 // email, and the page Print a report shows attached as a PDF, so printing
 // it from a phone or any PC gives the same one letter page. The week's can
@@ -14,7 +16,7 @@
 // When and to whom is set in Manage -> Numbers -> Print a report, "Emailed
 // every day" (kept in data\report-mail.json); config.json's reportTime and
 // reportTo are only where that starts. A report that couldn't go (the PC was
-// off at 2:10, Google didn't answer) is tried again every RETRY_MINUTES, and
+// off at 3, Google didn't answer) is tried again every RETRY_MINUTES, and
 // the next days still: up to CATCH_UP_DAYS for a day's, a week for the
 // week's. Never for a day before the board first had this, so an update
 // doesn't send a backlog. Test mode and development copies never email by
@@ -42,11 +44,17 @@ const plain = (message) => Object.assign(new Error(message), { plain: true });
 
 // ---------------------------------------------------------------- settings and what's been sent
 
-let saved = { started: null, settings: null, sent: {}, lastError: null, lastTry: 0 };
+let saved = { started: null, settings: null, sent: {}, lastError: null, lastTry: 0, closeList: false };
 function load() {
   try {
     const s = JSON.parse(fs.readFileSync(FILE, "utf8"));
     saved = { ...saved, ...s, sent: s.sent || {} };
+    // The old 2:10, saved in Manage before Close the day: 3pm now, once, so
+    // it doesn't go before the drawer is counted. A time picked since stays.
+    if (!saved.closeList) {
+      if (saved.settings && saved.settings.time === "14:10") saved.settings.time = "15:00";
+      saved.closeList = true;
+    }
   } catch {}
 }
 function save() {
@@ -72,7 +80,7 @@ function saveSettings(input) {
   if (bad.length) throw plain(`That doesn't look like an email address: ${bad.join(", ")}`);
   if (to.length > MAX_TO) throw plain(`Up to ${MAX_TO} addresses besides the cafe's.`);
   const time = String(input.time || "").trim();
-  if (time && !TIME.test(time)) throw plain("Pick a time, like 2:10 PM.");
+  if (time && !TIME.test(time)) throw plain("Pick a time, like 3:00 PM.");
   saved.settings = { daily: !!input.daily, weekly: !!input.weekly, bw: !!input.bw, time, to: [...new Set(to.map((a) => a.toLowerCase()))] };
   save();
   return settings();
@@ -132,18 +140,24 @@ async function email(from, to, why, kind = from === to ? "day" : "week") {
   if (MOCK) throw plain("Test mode: nothing is emailed.");
   if (!reservations.google()) throw plain("Not set up: emailing goes through the reservations Google script, and this PC has no reservationsKey in config.json.");
   stats.recordHistoryNow();
+  // The drawer as Square has it now, for a day's page. Square not
+  // answering doesn't hold the report up: it goes without.
+  if (from === to) await require("./day-lists").checkDrawer(from).catch((err) => console.error(`Emailed report: no drawer from Square (${err.message})`));
   const r = report.buildReport(from, to);
   if (!r) throw plain(from === to ? "No orders saved that day." : "No orders saved in those days.");
   const s = settings();
   const page = report.renderHtml(r, { bw: s.bw });
   const pdf = await makePdf(page);
   const name = `The Cafe report ${fileDate(r)}`;
-  const op = `report-${why === "schedule" ? `${sentKey(kind, from)}-auto` : Date.now()}`;
+  // The schedule's and the closing list's are the same report: one op, so a
+  // lost answer never sends it twice. Sent again on purpose is a new one.
+  const daily = why === "schedule" || why === "closing";
+  const op = `report-${daily && !saved.sent[sentKey(kind, from)] ? `${sentKey(kind, from)}-auto` : Date.now()}`;
   const answer = await reservations.callScript({
     action: "report", op, to: s.to, subject: report.subjectOf(r), html: report.emailHtml(r, { pdf: !!pdf }), text: report.emailText(r),
     ...(pdf ? { pdfBase64: pdf.toString("base64"), pdf: `${name}.pdf` } : { page, pageName: `${name}.html` }),
   });
-  if (why === "schedule") saved.sent[sentKey(kind, from)] = new Date().toISOString();
+  if (daily) saved.sent[sentKey(kind, from)] = new Date().toISOString();
   saved.lastError = null;
   save();
   const sentTo = answer.to || [cafeEmail(), ...s.to].filter(Boolean).join(", ");
@@ -184,6 +198,24 @@ function due(now = new Date(), all = stats.historyDays()) {
   }
   return out;
 }
+
+// Close the day's Send the report: today's now, and the week's with it on the
+// week's last open day when that's ticked, since the PC is about to go off.
+async function sendClosing(date = localDate()) {
+  if (sending) throw plain("It's being sent already. Give it a minute.");
+  sending = true;
+  try {
+    const sent = await email(date, date, "closing", "day");
+    const monday = mondayOf(date);
+    if (settings().weekly && date === lastOpenDay(monday) && !saved.sent[sentKey("week", monday)]) await email(monday, shift(monday, 6), "closing", "week");
+    return sent;
+  } finally {
+    sending = false;
+  }
+}
+// The closing list's report step.
+const today = (date = localDate()) => ({ sentAt: saved.sent[sentKey("day", date)] || null, canSend: !MOCK && reservations.google(), mock: MOCK,
+  timeWords: settings().daily ? timeWords(settings().time) : "" });
 
 let sending = false;
 async function tick(now = new Date()) {
@@ -246,5 +278,5 @@ function line() {
     `${st.chrome ? "" : ", as a page: no Chrome found for the PDF"}${st.lastDay ? `; last sent ${st.lastDay.date}` : ""}${st.error ? `; failed: ${st.error}` : ""}.`;
 }
 
-module.exports = { start, tick, due, email, settings, saveSettings, status, line, lastOpenDay, makePdf, chromePath,
+module.exports = { start, tick, due, email, sendClosing, today, settings, saveSettings, status, line, lastOpenDay, makePdf, chromePath,
   _set: (s) => { saved = { started: null, settings: null, sent: {}, lastError: null, lastTry: 0, ...s }; } };

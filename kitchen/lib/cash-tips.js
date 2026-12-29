@@ -1,8 +1,8 @@
 // Manage -> Cash tips: the tip jar's count for a day, typed in on the front
 // page (Mitch 2026-11-30). Square only knows the tips put on a card, so
 // until now the reports' "tips" were card tips alone. The drawer is counted
-// between about 1:30 and 2:30; whatever has been saved by 2:10 goes in the
-// day's emailed report, and a day saved later shows in any report made
+// between about 1:30 and 2:30; whatever has been saved when the day's report
+// goes (Close the day sends it, or 3pm) is in it, and a day saved later shows in any report made
 // after (a week's, Print a report, Reports).
 //
 // The total for the day only, never who it was split with. Kept in

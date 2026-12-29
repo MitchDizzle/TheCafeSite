@@ -59,7 +59,8 @@
  *   reservations.js   Manage -> Reservations, the website's table requests
  *                     (through google-script/Code.gs), the screens' list
  *   report.js         the printed report (Manage -> Print a report)
- *   report-mail.js    the same report emailed as a PDF, every day at 2:10pm
+ *   report-mail.js    the same report emailed as a PDF, by Close the day or at 3pm
+ *   day-lists.js      Open the day and Close the day, the drawer's count
  *   drawer-check.js   mornings: emails the cafe if a cash drawer was left open
  *   weather.js        snow or rain outside, for the kitchen board's
  *   mock.js           test mode's and the demo's made-up orders

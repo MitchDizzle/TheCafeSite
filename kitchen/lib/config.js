@@ -195,7 +195,7 @@ const DEFAULTS = {
   // and these. Where it starts: once it's saved in Manage -> Numbers ->
   // Print a report, "Emailed every day", that is what's used. Sent through
   // the reservations Google script, so it needs reservationsKey.
-  reportTime: "14:10",
+  reportTime: "15:00",
   reportTo: [],
   // DoorDash's commission, in percent, for the printed report's "about $X
   // to DoorDash" line (lib/report.js). 0 leaves the line out.

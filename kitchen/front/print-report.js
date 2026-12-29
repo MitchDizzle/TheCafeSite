@@ -77,7 +77,7 @@
     if (mail.mock) note = "Test mode: the report is never emailed.";
     else if (!mail.google) note = "<b>Not emailed yet:</b> it goes through the reservations Google script, and the kitchen PC has no reservationsKey. Print works without it.";
     else if (!mail.timeWords || (!s.daily && !s.weekly)) note = "<b>Not emailed by itself</b> (switched off below).";
-    else note = `${[s.daily && `<b>The day's report</b> at ${esc(mail.timeWords)} on every day with orders`, s.weekly && `<b>the week's</b> on ${esc(mail.weekDay)} at the same time`].filter(Boolean).join(", and ")}, to ${to}, with the page attached as a PDF to print.${mail.dev ? " (Not by itself from this development copy: only the kitchen PC sends it.)" : ""}`;
+    else note = `${[s.daily && `<b>The day's report</b> when Close the day sends it, or by itself at ${esc(mail.timeWords)}, on every day with orders`, s.weekly && `<b>the week's</b> on ${esc(mail.weekDay)} with it`].filter(Boolean).join(", and ")}, to ${to}, with the page attached as a PDF to print.${mail.dev ? " (Not by itself from this development copy: only the kitchen PC sends it.)" : ""}`;
     return `<p class="m-note">${note}</p>
       ${mail.google && !mail.chrome ? `<p class="m-note">No Chrome on the kitchen PC, so it goes as a page to open in a browser and print, not a PDF.</p>` : ""}
       ${mail.lastDay || mail.lastWeek ? `<p class="m-note">Last sent: ${[mail.lastDay && `${esc(short(mail.lastDay.date))}'s, ${esc(at(mail.lastDay.at))}`, mail.lastWeek && `the week of ${esc(short(mail.lastWeek.from))}, ${esc(at(mail.lastWeek.at))}`].filter(Boolean).join(" · ")}</p>` : ""}
@@ -86,7 +86,7 @@
         <label class="check"><input type="checkbox" id="pm-daily"${s.daily ? " checked" : ""}><span>The day's report, every day with orders</span></label>
         <label class="check"><input type="checkbox" id="pm-weekly"${s.weekly ? " checked" : ""}><span>The week's report too, on ${esc(mail.weekDay)}</span></label>
         <label class="check"><input type="checkbox" id="pm-bw"${s.bw ? " checked" : ""}><span>Black &amp; white PDF (saves the colour ink)</span></label>
-        <label class="m-field">At<input type="time" id="pm-time" value="${esc(s.time)}"></label>
+        <label class="m-field">By itself at, if Close the day hasn't sent it<input type="time" id="pm-time" value="${esc(s.time)}"></label>
         <label class="m-field">Also send to (one address a line, up to 5)<textarea id="pm-to" rows="3" autocomplete="off" spellcheck="false">${esc(s.to.join("\n"))}</textarea></label>
         <p class="m-note">It always goes to ${esc(mail.cafeEmail || "the cafe's email")} too.</p>
         <p class="m-error" id="pm-msg" hidden></p>

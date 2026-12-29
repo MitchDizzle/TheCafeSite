@@ -1204,7 +1204,7 @@
     scrim.hidden = false;
   }
   const busy = (title, what) => screen({ title, back: false, body: `<p class="m-busy">${esc(what)}</p>` });
-  function closeManage() { scrim.hidden = true; dialog.innerHTML = ""; pinValue = savedPin.get(); }
+  function closeManage() { Front.backTo = null; scrim.hidden = true; dialog.innerHTML = ""; pinValue = savedPin.get(); }
 
   // Change a pickup time (Mitch 2026-12-17): a customer calls to come later
   // or earlier, or a phone order rung up without a time gets one. Today
@@ -1291,7 +1291,7 @@
   }
 
   // What the Manage jobs in front/*.js (Specials, Reservations, Photo post,
-  // Reports, Print a report, Signs, Tax exempt, Cash tips, Survey, Desserts, Saved photos, Leave off
+  // Reports, Print a report, Signs, Tax exempt, Cash tips, Open and Close the day, Survey, Desserts, Saved photos, Leave off
   // kitchen tickets) share with this page. Each file is
   // loaded after this script and registers its menu row's job in tools
   // (and any of its own buttons in acts) under the row's data-act name.
@@ -1310,7 +1310,8 @@
     if (!act) return;
     const to = act.dataset.go || act.dataset.act;
     if (to === "close") closeManage();
-    else if (to === "menu") showMenu();
+    // Back, from a job one of the day's lists opened, goes back to the list.
+    else if (to === "menu") { const back = Front.backTo; Front.backTo = null; if (back) back(); else showMenu(); }
     else if (to === "forget") { savedPin.set(""); closeManage(); }
     else if (to === "reset") openReset();
     else if (to === "update") runUpdate();
@@ -1397,6 +1398,10 @@
     const requests = (lastResv && lastResv.requests) || 0;
     screen({ title: "Manage", back: false,
       body: `<div class="m-menu">
+        <div class="m-day">
+          ${row("day-open", "Open the day", "Count the desserts, print the signs")}
+          ${row("day-close", "Close the day", "Tips, cookies, drawer, report, shut down")}
+        </div>
         <div class="m-tiles">
           ${tile("plan", "Specials", "Today and the days ahead")}
           ${tile("reservations", "Reservations", requests ? `${requests} request${requests === 1 ? "" : "s"} to answer` : "Book a table, answer requests", requests)}
@@ -1414,7 +1419,8 @@
           row("invoice", "Paid invoice", "For a catering sale paid in Square, to print or email"),
           row("survey", "Survey", "Answers, comments, the website's summary"),
         ])}
-        ${section("tools", "Tools", "Kitchen tickets · Saved photos · Backup · Updates · Reset", [
+        ${section("tools", "Tools", "Ticket names · Kitchen tickets · Saved photos · Backup · Updates · Reset", [
+          row("ticket-names", "Ticket name cheat sheet", "What to type at checkout, to print for the register"),
           row("skip", "Leave off kitchen tickets", "Items the front adds instead"),
           row("saved", "Saved photos", "Delete test shots, move them to GitHub"),
           row("backup", "Back up now", "Orders, specials plan and photos. Sales carry on."),
@@ -1528,8 +1534,10 @@
 <script src="/front/saved-photos.js"></script>
 <script src="/front/print-report.js"></script>
 <script src="/front/signs.js"></script>
+<script src="/front/ticket-names.js"></script>
 <script src="/front/tax-exempt.js"></script>
 <script src="/front/cash-tips.js"></script>
+<script src="/front/day-lists.js"></script>
 <script src="/front/invoice.js"></script>
 </body>
 </html>
