@@ -49,7 +49,14 @@
   // The Christmas lights' tick, under the colour counter sign's. New Year's
   // week draws fireworks and snow instead (Mitch 2026-12-28), a winter week
   // snow or icicles (Mitch 2026-12-30).
-  const xmasTick = (show) => `<label class="check" id="sg-xmas-row"${show ? "" : " hidden"}><input type="checkbox" id="sg-xmas"${prefs.xmas ? " checked" : ""}><span>Holiday look on the counter sign <small>Christmas lights, New Year's fireworks, or snow and ice in winter, to go with the week's Facebook post</small></span></label>`;
+  // It names the look the picked week's sign gets (Mitch 2026-12-30); a week
+  // without one is plain, ticked or not.
+  const lookWords = (looks, week) => {
+    const name = looks && looks[week];
+    const when = week === "this" ? "this week" : "next week";
+    return name ? `<b>${esc(name)}</b> (${when}), to go with the Facebook post` : `None ${when}: the sign is plain`;
+  };
+  const xmasTick = (show, looks, week) => `<label class="check" id="sg-xmas-row"${show ? "" : " hidden"}><input type="checkbox" id="sg-xmas"${prefs.xmas ? " checked" : ""}><span>Holiday look on the counter sign: <small id="sg-look">${lookWords(looks, week)}</small></span></label>`;
 
   let shown = null; // the last answer from the kitchen PC
   let days = null;  // { date, today, days } for the pick screen
@@ -80,7 +87,7 @@
         <p class="m-note">Which signs to make?</p>
         <div class="sg-which" id="sg-which">${which}
           <label class="check"><input type="checkbox" id="sg-bw"${prefs.bw ? " checked" : ""}><span>Special signs in black &amp; white</span></label>
-          ${xmasTick(prefs.counter)}</div>
+          ${xmasTick(prefs.counter, r.looks, prefs.whichWeek)}</div>
         <div class="r-quick" id="sg-week"${weekly() ? "" : " hidden"}><span class="m-note">Week's specials for:</span>
           ${[["this", "This week"], ["next", "Next week"]].map(([v, n]) => `<button type="button" data-week="${v}"${prefs.whichWeek === v ? ' class="on"' : ""}>${n}</button>`).join("")}</div>`,
       buttons: [{ label: "Make signs", act: "sg-make", kind: "primary" }] });
@@ -90,6 +97,8 @@
       prefs.whichWeek = b.dataset.week;
       keep();
       for (const x of e.currentTarget.querySelectorAll("[data-week]")) x.classList.toggle("on", x === b);
+      const look = document.getElementById("sg-look");
+      if (look) look.innerHTML = lookWords(r.looks, prefs.whichWeek);
     });
     document.getElementById("sg-days")?.addEventListener("click", (e) => {
       const b = e.target.closest("[data-date]");
@@ -144,7 +153,7 @@
       body: `<p class="m-note">${esc(when)}</p>
         <div class="sg-which" id="sg-which">${which}
           ${r.made.includes("day") || r.made.includes("today") ? `<label class="check"><input type="checkbox" id="sg-bw"${prefs.bw ? " checked" : ""}><span>Special signs in black &amp; white</span></label>` : ""}
-          ${r.has.counter ? xmasTick(true) : ""}</div>
+          ${r.has.counter ? xmasTick(true, r.looks, r.week) : ""}</div>
         ${fridge}
         ${post}
         ${r.notes.map((n) => `<p class="m-note">${esc(n)}</p>`).join("")}
@@ -220,7 +229,7 @@
     busy("Signs", "One moment…");
     const r = await postJson("/api/front-signs", { pin: Front.pin, pages: [] });
     if (!r.ok) return result("Signs", r);
-    days = { date: r.date, today: r.today, days: r.days };
+    days = { date: r.date, today: r.today, days: r.days, looks: r.looks };
     pick();
   }
 

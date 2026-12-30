@@ -50,11 +50,11 @@ try {
 
 // The counter sign's light Christmas (Mitch 2026-12-18): the website's own
 // drawing, or none on a board without the website beside it.
-let signFestive, signIce;
+let signFestive, signIce, signLookName;
 try {
-  ({ signFestive, signIce } = site.studio.lib("sign-festive.js"));
+  ({ signFestive, signIce, signLookName } = site.studio.lib("sign-festive.js"));
 } catch {
-  signFestive = signIce = () => "";
+  signFestive = signIce = signLookName = () => "";
 }
 
 let caption;
@@ -881,6 +881,14 @@ ${pages.join("\n")}
 // 2026-11-20) are for the week `week` says, "this" or "next", and aren't
 // made unless asked for. Square is read once and kept (squareDaily and the
 // rest above); `fresh` reads it again (Refresh from Square).
+// The look the colour counter sign wears this week and next, in words ("" for
+// a plain one), so Signs says it before it's made (Mitch 2026-12-30). From
+// the same first day counterPage draws it by.
+function signLooks(today = localDate()) {
+  const look = (week) => { const { start, days } = weekFor(week, [], today); return signLookName(days.length ? days[0].date : start); };
+  return { this: look("this"), next: look("next") };
+}
+
 const ALL_PAGES = ["today", "sides", "day", "fridge", "desserts"];
 const WEEK_PAGES = ["week", "counter", "post"];
 const PAGE_NAMES = [...ALL_PAGES, ...WEEK_PAGES];
@@ -952,7 +960,7 @@ async function buildSigns(date, fridgeOn, want = ALL_PAGES, week = "next", fresh
   // The days to pick from: today and the next two with something planned.
   const days = [today, ...Object.keys(plan.days).filter((x) => x > today).sort().slice(0, 2)];
   return {
-    date, today, days, has, notes, made: [...wants], week,
+    date, today, days, has, notes, made: [...wants], week, looks: signLooks(),
     // When what's on these pages was read from Square (ms), for the screen.
     squareAt: readAt([...(daily.length ? ["daily"] : []), ...(rows ? ["desserts", "drinks"] : [])]),
     special: d.special, soup: d.soup, caption: postWords,
@@ -961,4 +969,4 @@ async function buildSigns(date, fridgeOn, want = ALL_PAGES, week = "next", fresh
   };
 }
 
-module.exports = { buildSigns, postPicture, postMarkup, postCaption, postDoc, signDay, todayPage, sidesPage, dayPage, weekPage, counterPage, fridgePage, fridgeRows, fridgeDrinks, saveFridge, fridgeSettings, withSignSettings, saveSignSettings, renderHtml, label };
+module.exports = { buildSigns, signLooks, postPicture, postMarkup, postCaption, postDoc, signDay, todayPage, sidesPage, dayPage, weekPage, counterPage, fridgePage, fridgeRows, fridgeDrinks, saveFridge, fridgeSettings, withSignSettings, saveSignSettings, renderHtml, label };

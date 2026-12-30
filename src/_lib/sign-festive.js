@@ -112,6 +112,10 @@ function signLook(date) {
   return decor.includes("ice") ? "ice" : decor.includes("snow") ? "snow" : "";
 }
 
+// The look in words, for the kitchen board's Signs page; "" for a plain sign.
+const LOOK_NAMES = { ny: "New Year's fireworks", xmas: "Christmas lights", ice: "Ice and icicles, with snow", snow: "Blue snow" };
+const signLookName = (date) => LOOK_NAMES[signLook(date)] || "";
+
 const ART = {
   ny: () => BURSTS.map(burst).join("") + NY_FLAKES.map(flake).join(""),
   xmas: () => lights() + FLAKES.map(flake).join(""),
@@ -141,4 +145,4 @@ function inSeason(date, season) {
   return season.from <= season.to ? md >= season.from && md <= season.to : md >= season.from || md <= season.to;
 }
 
-module.exports = { signFestive, signIce, signLook, inSeason, isNewYear };
+module.exports = { signFestive, signIce, signLook, signLookName, inSeason, isNewYear };

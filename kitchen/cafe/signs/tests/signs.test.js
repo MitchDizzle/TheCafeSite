@@ -290,6 +290,14 @@ test("signs: New Year's week wears fireworks in place of the Christmas lights (M
   assert.doesNotMatch(sign("2027-10-04"), /sign-xmas/);
 });
 
+test("signs: the Signs page names the counter sign's look for this week and next (Mitch 2026-12-30)", async () => {
+  assert.deepEqual(signs.signLooks("2026-12-30"), { this: "New Year's fireworks", next: "Blue snow" });
+  assert.deepEqual(signs.signLooks("2027-01-06"), { this: "Blue snow", next: "Ice and icicles, with snow" });
+  assert.deepEqual(signs.signLooks("2027-10-06"), { this: "", next: "" });
+  const r = await signs.buildSigns(today, null, []);
+  assert.deepEqual(Object.keys(r.looks), ["this", "next"]);
+});
+
 // Starts a real Chrome (about a second, most of the whole run), so only
 // when asked: KITCHEN_CHROME_TEST=1 npm test. The post's markup and caption
 // are checked above without it.
