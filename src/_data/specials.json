@@ -419,6 +419,52 @@
       "closed": "New Years Day",
       "message": "Happy New Year!",
       "boardSavedAt": "2026-12-22T16:46:20.473Z"
+    },
+    {
+      "date": "2027-01-04",
+      "soup": "Chicken Pot Pie",
+      "special": "French Dip",
+      "anySide": true,
+      "boardSavedAt": "2026-12-29T16:32:35.881Z"
+    },
+    {
+      "date": "2027-01-05",
+      "soup": "Chili",
+      "special": "Hawaiian Chicken",
+      "sides": [
+        "Rice",
+        "Vegetable of the Day"
+      ],
+      "boardSavedAt": "2026-12-29T16:32:35.882Z"
+    },
+    {
+      "date": "2027-01-06",
+      "soup": "Beef Noodle",
+      "special": "Pork Tenderloin",
+      "sides": [
+        "Cheesy Corn"
+      ],
+      "boardSavedAt": "2026-12-29T16:32:35.882Z"
+    },
+    {
+      "date": "2027-01-07",
+      "soup": "Italian Wedding",
+      "special": "BBQ Chicken",
+      "sides": [
+        "Mac & Cheese",
+        "Baked Beans"
+      ],
+      "boardSavedAt": "2026-12-29T16:32:35.882Z"
+    },
+    {
+      "date": "2027-01-08",
+      "soup": "Potato Cheese",
+      "special": "Meatloaf",
+      "sides": [
+        "Mashed Potatoes & Brown Gravy",
+        "Green Beans"
+      ],
+      "boardSavedAt": "2026-12-29T16:32:35.882Z"
     }
   ]
 }
