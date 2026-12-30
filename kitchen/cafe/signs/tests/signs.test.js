@@ -285,6 +285,8 @@ test("signs: New Year's week wears fireworks in place of the Christmas lights (M
   // Winter weeks go with the post: snow, icicles, or nothing (Mitch 2026-12-30).
   assert.match(sign("2027-01-04"), /sign-xmas--snow/);
   assert.match(sign("2027-01-11"), /sign-xmas--ice/);
+  assert.match(sign("2027-01-11"), /<header class="sign-title-ink">.*class="sign-ice"/s, "icicles on the bar under the logo");
+  assert.doesNotMatch(sign("2027-01-04"), /class="sign-ice"/);
   assert.doesNotMatch(sign("2027-10-04"), /sign-xmas/);
 });
 

@@ -44,6 +44,7 @@ studioOrder: 24
 {#- The week's look (postThemes.json): colours, layout, decorations. -#}
 {%- set theme = week[0].date | postTheme(postThemes) %}
 {% include "partials/studio/post-theme-defs.njk" %}
+{%- set iceShort = true %}
 <div class="canvas wc wpost{% if theme.layout == "left" %} wpost--left{% endif %}{% for d in theme.decor %} th-{{ d }}{% endfor %}" style="{{ theme.style }}" data-theme="{{ theme.id }}">
 
     <header class="wc-head wpost-head">

@@ -48,6 +48,7 @@
     {%- if festive %}
     {% signFestive week[0].date %}
     {%- endif %}
+    {%- if festive %}{% set iceDate = week[0].date %}{% endif %}
     {% include "partials/studio/sign-mast.njk" %}
 
     {#- The dates are the headline (Mitch 2026-11-18: which week it is, at a

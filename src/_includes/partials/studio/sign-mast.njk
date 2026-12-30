@@ -4,12 +4,14 @@
     a rule. The outlined version is drawn to sit on teal and loses its
     outline in one ink; the solid one is the mark's own one-colour form.
     `inkLight` (a colour sign on the office printer, client 2026-11-09): the
-    solid mark in teal over a red rule, no teal box to print. -#}
+    solid mark in teal over a red rule, no teal box to print. `iceDate` (the
+    specials sign): the week whose Ice look freezes the rule. -#}
 {%- if bw or inkLight %}
 <header class="sign-title-ink">
     <div class="wordmark wordmark--ink">
         {% inlineSvg "/assets/thecafe.svg", "", site.name %}
     </div>
+    {%- if iceDate %}{% signIce iceDate %}{% endif %}
 </header>
 {%- else %}
 <header class="sign-mast">

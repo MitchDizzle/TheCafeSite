@@ -118,6 +118,8 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter("workWeek", require("./src/_lib/specials-caption.js").workWeek);
   // A light Christmas on the specials counter sign (Mitch 2026-12-18): the
   // lights and snowflakes, and whether a day is in site.json's season.
+  eleventyConfig.addShortcode("postIce", require("./src/_lib/ice.js").postIce);
+  eleventyConfig.addShortcode("signIce", require("./src/_lib/sign-festive.js").signIce);
   eleventyConfig.addShortcode("signFestive", require("./src/_lib/sign-festive.js").signFestive);
   eleventyConfig.addFilter("signLook", require("./src/_lib/sign-festive.js").signLook);
   eleventyConfig.addFilter("inSeason", require("./src/_lib/sign-festive.js").inSeason);

@@ -23,7 +23,7 @@
     border-bottom-color: var(--th-stripe, var(--accent));
 }
 
-.wpost .wpost-head > :not(.post-decor):not(.post-bar) {
+.wpost .wpost-head > :not(.post-decor):not(.post-bar):not(.post-ice) {
     position: relative;
     z-index: 1;
 }
@@ -235,15 +235,18 @@
     height: 131px;
 }
 
-/* Ice: icicles across the top edge, short over the wordmark, and frost in
-   both top corners. The flakes that would land on them stay out. */
-.pd-icicles {
+/* Ice: the bar frozen over with icicles hanging from it, in front of what's
+   under them, and frost in both top corners. */
+.post-ice {
+    display: none;
     position: absolute;
-    top: 0;
     left: 0;
-    width: 100%;
-    aspect-ratio: 1080 / 160;
+    top: 100%;
+    z-index: 3;
+    pointer-events: none;
 }
+.th-ice .post-ice { display: block; }
+.post-ice svg { display: block; overflow: visible; }
 
 .pd-frost {
     position: absolute;
@@ -254,8 +257,6 @@
 
 .pd-frost--l { left: 0; }
 .pd-frost--r { right: 0; transform: scaleX(-1); }
-
-.th-ice [data-d="snow"] > :is(:nth-child(1), :nth-child(3), :nth-child(7), :nth-child(11)) { display: none; }
 
 /* ── A day's own drawing (postThemes.json `days`, Mitch 2026-12-10) ──
    A round badge (post-day-decor.njk) in that day's slot: in the margin

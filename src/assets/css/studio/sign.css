@@ -2045,3 +2045,29 @@ html.xmas .sign:has(> .sign-xmas) {
 html.xmas .sign-xmas {
     display: block;
 }
+
+/* The Ice week (Mitch 2026-12-30): the rule under the logo frozen over, with
+   icicles hanging from it (src/_lib/ice.js). Shown with the snow above it. */
+.sign-ice {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: 100%;
+    pointer-events: none;
+}
+
+.sign-ice svg {
+    display: block;
+    overflow: visible;
+}
+
+.sign--xmas .sign-ice,
+html.xmas .sign-ice {
+    display: block;
+}
+
+.sign--xmas .sign-title-ink:has(.sign-ice),
+html.xmas .sign-title-ink:has(.sign-ice) {
+    position: relative;
+    border-bottom-color: transparent;
+}

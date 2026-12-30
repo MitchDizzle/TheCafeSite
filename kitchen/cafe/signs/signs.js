@@ -50,11 +50,11 @@ try {
 
 // The counter sign's light Christmas (Mitch 2026-12-18): the website's own
 // drawing, or none on a board without the website beside it.
-let signFestive;
+let signFestive, signIce;
 try {
-  ({ signFestive } = site.studio.lib("sign-festive.js"));
+  ({ signFestive, signIce } = site.studio.lib("sign-festive.js"));
 } catch {
-  signFestive = () => "";
+  signFestive = signIce = () => "";
 }
 
 let caption;
@@ -573,7 +573,7 @@ function weekSign(days, { price, includesDrink, soupSide, swapSides = [], soupSi
   const priceLine = price ? `${dollars(price)}${includesDrink ? ", drink included" : ""}` : includesDrink ? "Drink included" : "";
   const qr = menuQr();
   const choices = choicesOf({ swapSides, soupSide });
-  const inner = `<header class="sign-title-ink"><div class="wordmark wordmark--ink">${wordmark()}</div></header>
+  const inner = `<header class="sign-title-ink"><div class="wordmark wordmark--ink">${wordmark()}</div>${bw ? "" : signIce(days[0].date)}</header>
     <div class="sign-heading">
       <h2 class="p-display sign-heading-title${/– [A-Z]/.test(rangeOf(days)) ? " sign-heading-title--long" : ""} ink-teal">${esc(rangeOf(days))}</h2>
       <p class="p-label sign-heading-sub ink-accent">This week&rsquo;s specials &middot; from 11am</p>
