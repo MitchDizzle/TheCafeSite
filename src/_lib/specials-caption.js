@@ -173,4 +173,15 @@ function plateRest(d) {
   return String((d && d.special) || "").split(/\s+/).filter((w) => w && !wordsOf(w).every((x) => used.has(x))).join(" ");
 }
 
-module.exports = { closedText, weekRange, dayLines, specialSides, latestWeek, workWeek, withClosed, distinctBy, isVersion, versionsOf, breadsOf, plateRest, sideWord };
+// The specialSwaps filter: a Deli Salads row's choices as the specials offer
+// them, for the pictures, the signs and the weekly caption alike. Without
+// notOnSpecials, and with alsoOnSpecials: sides sold on their own rows that
+// are swaps too (Fruit Side and Chips, Mitch 2026-12-10; the caption left
+// them out until 2026-12-30).
+function specialSwaps(row) {
+  if (!row || !Array.isArray(row.choices)) return [];
+  const skip = new Set((row.notOnSpecials || []).map((c) => String(c).toLowerCase()));
+  return [...row.choices, ...(row.alsoOnSpecials || [])].filter((c) => !skip.has(String(c).toLowerCase()));
+}
+
+module.exports = { specialSwaps, closedText, weekRange, dayLines, specialSides, latestWeek, workWeek, withClosed, distinctBy, isVersion, versionsOf, breadsOf, plateRest, sideWord };

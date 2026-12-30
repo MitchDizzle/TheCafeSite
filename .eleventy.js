@@ -102,13 +102,7 @@ module.exports = function (eleventyConfig) {
   // pieces: `specials.days | latestWeek`. See _lib/specials-caption.js.
   // A Deli Salads row's choices as the specials offer them: without the ones
   // in its notOnSpecials (none now; Deli Salad of the Day 2026-11-30 to 2026-12-09).
-  eleventyConfig.addFilter("specialSwaps", (row) => {
-    if (!row || !Array.isArray(row.choices)) return [];
-    const skip = new Set((row.notOnSpecials || []).map((c) => String(c).toLowerCase()));
-    // alsoOnSpecials: sides sold on their own rows that are swaps too
-    // (Fruit Side and Chips, Mitch 2026-12-10).
-    return [...row.choices, ...(row.alsoOnSpecials || [])].filter((c) => !skip.has(String(c).toLowerCase()));
-  });
+  eleventyConfig.addFilter("specialSwaps", require("./src/_lib/specials-caption.js").specialSwaps);
   // A cookie that doesn't say so on a dessert sign: "Snicker Doodle Cookie".
   eleventyConfig.addFilter("cookieName", require("./src/_lib/dessert-name.js").cookieName);
   eleventyConfig.addFilter("latestWeek", require("./src/_lib/specials-caption.js").latestWeek);

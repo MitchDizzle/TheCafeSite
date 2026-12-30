@@ -5,7 +5,7 @@
 // Edit the wording here; edit the food in the JSON. The day lines come from
 // _lib/specials-caption.js.
 
-const { weekRange, dayLines, latestWeek, withClosed } = require("../_lib/specials-caption.js");
+const { weekRange, dayLines, latestWeek, specialSwaps, withClosed } = require("../_lib/specials-caption.js");
 const { dayDecor } = require("../_lib/post-theme.js");
 
 module.exports = {
@@ -34,9 +34,8 @@ module.exports = {
       const sides = (data.menu.categories.find((c) => c.id === "sides") || { items: [] })
         .items.find((i) => i.choices);
       const choiceLine = sides
-        // Without the row's notOnSpecials (Deli Salad of the Day, Mitch
-        // 2026-11-30), as the specialSwaps filter gives the picture and signs.
-        ? `Sides (pick one on a choice-of-side day, or swap for the sides on any special): ${sides.choices.filter((c) => !(sides.notOnSpecials || []).some((n) => String(n).toLowerCase() === String(c).toLowerCase())).join(", ")}${data.specials.soupSide ? ", or a cup of the day's soup" : ""}` : null;
+        // specialSwaps: the same list the picture and signs show.
+        ? `Sides (pick one on a choice-of-side day, or swap for the sides on any special): ${specialSwaps(sides).join(", ")}${data.specials.soupSide ? ", or a cup of the day's soup" : ""}` : null;
 
       return [
         // The town up front: Facebook shows the post well beyond Leavenworth.

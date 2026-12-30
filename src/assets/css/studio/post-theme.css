@@ -89,7 +89,8 @@
 .th-stockings .post-decor > [data-d="stockings"],
 .th-sunflowers .post-decor > [data-d="sunflowers"],
 .th-hearts .post-decor > [data-d="hearts"],
-.th-soup .post-decor > [data-d="soup"] { display: block; }
+.th-soup .post-decor > [data-d="soup"],
+.th-ice .post-decor > [data-d="ice"] { display: block; }
 
 /* Stockings are filled on Christmas week, with the finished tree. */
 .pd-stk-fill { display: none; }
@@ -233,6 +234,28 @@
     width: 170px;
     height: 131px;
 }
+
+/* Ice: icicles across the top edge, short over the wordmark, and frost in
+   both top corners. The flakes that would land on them stay out. */
+.pd-icicles {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    aspect-ratio: 1080 / 160;
+}
+
+.pd-frost {
+    position: absolute;
+    top: 0;
+    width: 260px;
+    height: 240px;
+}
+
+.pd-frost--l { left: 0; }
+.pd-frost--r { right: 0; transform: scaleX(-1); }
+
+.th-ice [data-d="snow"] > :is(:nth-child(1), :nth-child(3), :nth-child(7), :nth-child(11)) { display: none; }
 
 /* ── A day's own drawing (postThemes.json `days`, Mitch 2026-12-10) ──
    A round badge (post-day-decor.njk) in that day's slot: in the margin
