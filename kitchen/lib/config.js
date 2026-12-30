@@ -118,6 +118,10 @@ const DEFAULTS = {
   // The cookie tally in the report (lib/cookies.js): the item whose kinds
   // (variations) are the cookies, a kind ending in "(2)" a bag of 2 of it.
   cookieItem: "Homemade Cookies",
+  // Cookies at a price of their own, each its own item (Mitch 2026-12-30:
+  // Strawberry Cheesecake costs more and is harder to make). Their kinds are
+  // in the tally with cookieItem's.
+  moreCookieItems: ["Specialty Cookies"],
   // The item whose sides are set each morning, and its side lists, one per
   // side the plate comes with: each pre-picks the day's side (the default
   // side on a choice-of-side day, nothing on an "or" side or without one) and lists the sides it

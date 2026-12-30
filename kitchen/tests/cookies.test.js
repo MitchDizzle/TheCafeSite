@@ -41,6 +41,20 @@ test("baked is the count set, plus what sold before it; the rest is left over", 
   assert.deepEqual(pick(t.find((k) => k.kind === "Snicker Doodle")), { kind: "Snicker Doodle", baked: 22 + 6, sold: 9, left: 19 });
 });
 
+test("Specialty Cookies, at their own price, are in the tally too (Mitch 2026-12-30)", () => {
+  const d = "2026-12-30";
+  cookies.noteCounts("Homemade Cookies", [{ name: "Snicker Doodle", count: 12 }], at(d, 7));
+  cookies.noteCounts("Specialty Cookies", [{ name: "Strawberry Cheesecake", count: 8 }, { name: "Regular", count: 5 }], at(d, 7));
+  const records = [rec(d, 9, [["Snicker Doodle", 2, 3.5]]), { at: at(d, 10).toISOString(), items: [
+    { name: "Specialty Cookies", variation: "Strawberry Cheesecake", qty: 3, money: 9 }, { name: "Specialty Cookies", variation: null, qty: 1, money: 3 }] }];
+  assert.deepEqual(cookies.dayTally(d, records).map((k) => ({ ...pick(k), money: k.money })), [
+    { kind: "Snicker Doodle", baked: 12, sold: 2, left: 10, money: 3.5 },
+    { kind: "Strawberry Cheesecake", baked: 8, sold: 3, left: 5, money: 9 },
+    { kind: "Specialty Cookies", baked: 5, sold: 1, left: 4, money: 3 }]);
+  assert.equal(cookies.forReport([d], { [d]: { orders: records } }).money, 15.5);
+  assert.equal(cookies.lastLeft("Specialty Cookies", { [d]: { orders: records } }, at("2026-12-31", 6)).left.regular, 4);
+});
+
 test("the report: a day's lines, and a stretch by kind and weekday", () => {
   const mon = "2026-12-07", tue = "2026-12-08";
   cookies.noteCounts("Homemade Cookies", [{ name: "Snicker Doodle", count: 10 }], at(mon, 7));

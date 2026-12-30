@@ -331,7 +331,7 @@ test("signs: Cinnamon Roll is a treat; the Treat tick in Desserts adds and takes
   const rows = signs.fridgeRows(items(), { ...signs.fridgeSettings(), show: ["Cinnamon Roll"], hide: [] });
   assert.deepEqual(rows.map((r) => [r.name, r.treat]), [["Banana Pie", true], ["Cinnamon Roll", false]]);
   signs.saveSignSettings({ treats: [{ item: "Pie", on: false }, { item: "Cinnamon Roll", on: true }] });
-  assert.deepEqual(signs.fridgeSettings().treats, ["Cookies", "Homemade Cookies", "Dessert Bar", "Cinnamon Roll"], "back to the default");
+  assert.deepEqual(signs.fridgeSettings().treats, ["Cookies", "Homemade Cookies", "Specialty Cookies", "Dessert Bar", "Cinnamon Roll"], "back to the default");
 });
 
 test("signs: a dessert off the POS is left off the fridge sign", () => {

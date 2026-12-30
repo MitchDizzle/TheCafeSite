@@ -5,7 +5,8 @@
 // report (lib/report.js): the day's, and by kind and weekday over a stretch.
 //
 // The kinds are the variations of cfg.cookieItem in Square ("Homemade
-// Cookies": Triple Chocolate Chip, Snicker Doodle). A kind ending in "(2)" is
+// Cookies": Triple Chocolate Chip, Snicker Doodle) and of each item in
+// cfg.moreCookieItems ("Specialty Cookies", at its own price). A kind ending in "(2)" is
 // a bag of that many of the kind before it, so "Snicker Doodle" and
 // "Snicker Doodle (2)" are one kind, a bag counting 2.
 //
@@ -53,20 +54,24 @@ function kindOf(variation) {
   const m = /^(.*?)\s*\((\d{1,2})\)$/.exec(name);
   return m && m[1] ? { kind: m[1], per: Number(m[2]) || 1 } : { kind: name, per: 1 };
 }
-const isCookie = (name) => lower(name) === lower(cfg.cookieItem);
+const isCookie = (name) => !!lower(name) && [cfg.cookieItem, ...(cfg.moreCookieItems || [])].some((x) => lower(x) === lower(name));
+// A variation's name in the tally: an item's only kind, "Regular", goes by the
+// item's name, so two cookie items' Regulars aren't one kind.
+const variationOf = (item, variation) => (!lower(variation) || lower(variation) === "regular" ? String(item).trim() : variation);
 const cents = (n) => Math.round(n * 100) / 100;
 
 // From Desserts' Save (modules/desserts/desserts.js): the counts just set on an item,
-// [{ name: variation name, count }]. Only the cookie item's are kept.
+// [{ name: variation name, count }]. Only the cookie items' are kept.
 function noteCounts(itemName, counts, now = new Date()) {
   if (!isCookie(itemName) || !counts.length) return;
   const date = localDate(now);
   const day = store.days[date] || (store.days[date] = {});
   for (const c of counts) {
-    const was = day[c.name];
+    const name = variationOf(itemName, c.name);
+    const was = day[name];
     const saves = was ? savesOf(was) : [];
     saves.push({ count: c.count, at: now.toISOString() });
-    day[c.name] = { count: c.count, at: now.toISOString(), saves };
+    day[name] = { count: c.count, at: now.toISOString(), saves };
   }
   save();
 }
@@ -78,7 +83,7 @@ function soldOf(records, variation, from = -Infinity, to = Infinity) {
   for (const r of records || []) {
     const t = Date.parse(r.at);
     if (t < from || t >= to) continue;
-    for (const it of r.items || []) if (isCookie(it.name) && lower(it.variation || "regular") === lower(variation)) n += Number(it.qty) || 1;
+    for (const it of r.items || []) if (isCookie(it.name) && lower(variationOf(it.name, it.variation)) === lower(variation)) n += Number(it.qty) || 1;
   }
   return n;
 }
@@ -145,7 +150,7 @@ function dayTally(date, records, prev = {}) {
   }
   for (const r of records || []) for (const it of r.items || []) {
     if (!isCookie(it.name)) continue;
-    const { kind, per } = kindOf(it.variation);
+    const { kind, per } = kindOf(variationOf(it.name, it.variation));
     const row = rowOf(kind), qty = Number(it.qty) || 1;
     row.sold += qty * per;
     row.packs[per] = (row.packs[per] || 0) + qty;
@@ -203,9 +208,12 @@ function forReport(dates, all) {
 }
 
 // For Desserts, in the morning: each variation's left over from the day
-// before (leftBefore), for the cookie item only. `all`: the history.
+// before (leftBefore), for the cookie items only. `all`: the history.
 function lastLeft(itemName, all, now = new Date()) {
-  return isCookie(itemName) ? leftBefore(localDate(now), all) : { date: null, left: {} };
+  if (!isCookie(itemName)) return { date: null, left: {} };
+  const last = leftBefore(localDate(now), all);
+  const own = last.left[lower(itemName)];
+  return own ? { ...last, left: { ...last.left, regular: own } } : last;
 }
 
-module.exports = { kindOf, noteCounts, dayTally, forReport, leftBefore, lastLeft, _reset: () => { store = { days: {} }; } };
+module.exports = { isCookie, kindOf, noteCounts, dayTally, forReport, leftBefore, lastLeft, _reset: () => { store = { days: {} }; } };

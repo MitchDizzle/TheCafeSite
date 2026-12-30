@@ -104,8 +104,9 @@ const OLD_SKIP = ["Cheesecake", "Cinnamon Roll", "Pecan Sticky Bun"];
 const FRIDGE_DEFAULTS = {
   skipItems: ["Cinnamon Roll", "Pecan Sticky Bun"],
   // "Homemade Cookies": the cookies' name in Square since 2026-11.
+  // Specialty Cookies since 2026-12-30: cookies at their own price.
   // Cinnamon Roll since 2026-12-15 (Mitch); Desserts has a Treat tick for each.
-  treats: ["Cookies", "Homemade Cookies", "Dessert Bar", "Cinnamon Roll"],
+  treats: ["Cookies", "Homemade Cookies", "Specialty Cookies", "Dessert Bar", "Cinnamon Roll"],
   names: {
     "M&M Brown Butter Chocolate Chip (2)": "M&M Cookies (2)",
     "Triple Chocolate Chip (2)": "Triple Chocolate Cookies (2)",
@@ -127,7 +128,7 @@ function keptChoices() {
   if (Array.isArray(kept.skipItems) && kept.skipItems.join("|") === OLD_SKIP.join("|")) delete kept.skipItems;
   // The defaults as they were count as the default too, so a new one
   // (Cinnamon Roll, 2026-12-15) still reaches that PC.
-  const oldTreats = [FRIDGE_DEFAULTS.treats, ["Cookies", "Dessert Bar"], ["Cookies", "Homemade Cookies", "Dessert Bar"]].map((t) => JSON.stringify(t));
+  const oldTreats = [FRIDGE_DEFAULTS.treats, ["Cookies", "Dessert Bar"], ["Cookies", "Homemade Cookies", "Dessert Bar"], ["Cookies", "Homemade Cookies", "Dessert Bar", "Cinnamon Roll"]].map((t) => JSON.stringify(t));
   if (oldTreats.includes(JSON.stringify(kept.treats))) delete kept.treats;
   if (JSON.stringify(kept.names) === JSON.stringify(FRIDGE_DEFAULTS.names)) delete kept.names;
   return kept;
