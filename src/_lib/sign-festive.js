@@ -16,7 +16,13 @@
 // top 2.1in of it. The wire sits clear of the printer's edge (0.23in down)
 // and the bulbs hang into the sign's top margin, which sign.css deepens.
 
+// The other winter weeks follow the post too (Mitch 2026-12-30): blue snow
+// in a week whose post has snow, icicles as well in its Ice week. Any other
+// week, nothing.
+
 const { holidays } = require("../_data/postThemes.json");
+const { seasonal } = require("../_data/site.json");
+const { postTheme } = require("./post-theme.js");
 
 const W = 816;
 const GAP = 68; // one scallop of wire, a bulb at the bottom of each
@@ -84,17 +90,67 @@ function burst([x, y, r, n, colour, turn]) {
   return `<g transform="translate(${x} ${y})" fill="${colour}"><path d="${rays}" fill="none" stroke="${colour}" stroke-width="${f(Math.max(1.8, r / 24))}" stroke-linecap="round"/>${sparks}</g>`;
 }
 
+// Snow: blue flakes either side of the logo and a few small ones above it.
+const SNOW_FLAKES = [
+  [62, 62, 40, "#5BB8D4", 1, 0], [136, 104, 26, "#8ED9D4", 1, 14], [58, 142, 22, "#2C5E70", 0.4, 8], [196, 58, 20, "#5BB8D4", 1, 20], [186, 146, 30, "#5BB8D4", 0.85, 5], [112, 166, 14, "#8ED9D4", 1, 0],
+  [754, 62, 40, "#5BB8D4", 1, 10], [680, 104, 26, "#8ED9D4", 1, 0], [758, 142, 22, "#2C5E70", 0.4, 18], [620, 58, 20, "#5BB8D4", 1, 5], [630, 146, 30, "#5BB8D4", 0.85, 12], [704, 166, 14, "#8ED9D4", 1, 25],
+  [292, 44, 16, "#8ED9D4", 1, 10], [368, 56, 12, "#2C5E70", 0.4, 0], [440, 40, 18, "#5BB8D4", 1, 15], [524, 52, 14, "#8ED9D4", 1, 0],
+];
+// Under the icicles: only the ones clear of them.
+const ICE_FLAKES = SNOW_FLAKES.filter(([, y]) => y > 135);
+
+// Icicles along the top, from a lip of ice clear of the printer's edge: long
+// at the sides, short over the logo. Uneven, but the same every time (a
+// small seeded sequence, not Math.random).
+function icicles() {
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const f = (v) => Math.round(v * 10) / 10;
+  const TOP = 24, LEFT = 24, RIGHT = W - 24;
+  let ice = "", shine = "";
+  for (let x = LEFT; x < RIGHT - 6;) {
+    const w = Math.min(12 + rnd() * 16, RIGHT - x);
+    const c = x + w / 2;
+    const side = Math.max(0, Math.min(1, (Math.abs(c - W / 2) - 170) / 190));
+    const len = Math.max(7, (28 + side * 72) * (0.25 + 0.75 * Math.pow(rnd(), 1.2)));
+    ice += `M${f(x)} ${TOP}C${f(x + w * 0.25)} ${f(TOP + len * 0.2)} ${f(c - w * 0.15)} ${f(TOP + len * 0.55)} ${f(c)} ${f(TOP + len)}C${f(c + w * 0.15)} ${f(TOP + len * 0.55)} ${f(x + w * 0.75)} ${f(TOP + len * 0.2)} ${f(x + w)} ${TOP}Z`;
+    if (len > 18) shine += `M${f(x + w * 0.4)} ${f(TOP + 3)}L${f(c - w * 0.04)} ${f(TOP + len * 0.6)}`;
+    x += w * 0.92;
+  }
+  return `<path d="${ice}" fill="#CDEBF1" stroke="#5BB8D4" stroke-width="1.2" stroke-linejoin="round"/>`
+    + `<path d="${shine}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`
+    + `<rect x="${LEFT - 2}" y="${TOP - 5}" width="${RIGHT - LEFT + 4}" height="8" rx="4" fill="#E6F5F8" stroke="#5BB8D4" stroke-width="1.2"/>`;
+}
+
 // Whether a week, by its first day, is the post's New Year's week.
 function isNewYear(date) {
   return holidays.some((h) => h.theme === "new-year" && inSeason(date, h));
 }
 
-// The decoration's markup: one SVG, placed by sign.css. `date`: the week's
-// first day.
+// What a week's sign wears, by its first day: "ny", "xmas" (lights), "ice",
+// "snow", or "" for nothing.
+function signLook(date) {
+  if (!date) return "";
+  if (isNewYear(date)) return "ny";
+  const { id, decor } = postTheme(date);
+  if (inSeason(date, seasonal && seasonal.christmas) || /^christmas/.test(id)) return "xmas";
+  return decor.includes("ice") ? "ice" : decor.includes("snow") ? "snow" : "";
+}
+
+const ART = {
+  ny: () => BURSTS.map(burst).join("") + NY_FLAKES.map(flake).join(""),
+  xmas: () => lights() + FLAKES.map(flake).join(""),
+  ice: () => icicles() + ICE_FLAKES.map(flake).join(""),
+  snow: () => SNOW_FLAKES.map(flake).join(""),
+};
+
+// The decoration's markup: one SVG, placed by sign.css, or "" for a week
+// with none. `date`: the week's first day.
 function signFestive(date) {
-  const ny = isNewYear(date);
-  const art = ny ? BURSTS.map(burst).join("") + NY_FLAKES.map(flake).join("") : lights() + FLAKES.map(flake).join("");
-  return `<div class="sign-xmas${ny ? " sign-xmas--ny" : ""}" aria-hidden="true"><svg viewBox="0 0 ${W} 200" width="${W}" height="200">${art}</svg></div>`;
+  const look = signLook(date);
+  if (!look) return "";
+  const art = ART[look]();
+  return `<div class="sign-xmas${look === "xmas" ? "" : ` sign-xmas--${look}`}" aria-hidden="true"><svg viewBox="0 0 ${W} 200" width="${W}" height="200">${art}</svg></div>`;
 }
 
 // Whether a day ("YYYY-MM-DD") is in a { from, to } of "MM-DD" (site.json's
@@ -105,4 +161,4 @@ function inSeason(date, season) {
   return season.from <= season.to ? md >= season.from && md <= season.to : md >= season.from || md <= season.to;
 }
 
-module.exports = { signFestive, inSeason, isNewYear };
+module.exports = { signFestive, signLook, inSeason, isNewYear };

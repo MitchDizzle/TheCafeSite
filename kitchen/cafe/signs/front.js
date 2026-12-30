@@ -32,9 +32,9 @@
   // today: the special, sides & soup on one colour sign (Mitch 2026-12-01),
   // in place of the sides and special & soup signs, which stay to tick.
   let prefs = { today: true, sides: false, day: false, fridge: true, desserts: true, week: false, counter: false, post: false, whichWeek: "next", bw: false,
-    // Christmas lights on the colour counter sign (Mitch 2026-12-18): on in
-    // December until a tick says otherwise.
-    xmas: /-12-/.test(new Date().toLocaleDateString("en-CA", { timeZone: "America/Chicago" })) };
+    // The holiday look on the colour counter sign (Mitch 2026-12-18): on until
+    // a tick says otherwise. A week without one draws nothing.
+    xmas: true };
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
     // A device from before the one sign: the one sign instead of the two,
@@ -47,8 +47,9 @@
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch {} };
 
   // The Christmas lights' tick, under the colour counter sign's. New Year's
-  // week draws fireworks and snow instead (Mitch 2026-12-28).
-  const xmasTick = (show) => `<label class="check" id="sg-xmas-row"${show ? "" : " hidden"}><input type="checkbox" id="sg-xmas"${prefs.xmas ? " checked" : ""}><span>Holiday look on the counter sign <small>Christmas lights, or fireworks for New Year's week</small></span></label>`;
+  // week draws fireworks and snow instead (Mitch 2026-12-28), a winter week
+  // snow or icicles (Mitch 2026-12-30).
+  const xmasTick = (show) => `<label class="check" id="sg-xmas-row"${show ? "" : " hidden"}><input type="checkbox" id="sg-xmas"${prefs.xmas ? " checked" : ""}><span>Holiday look on the counter sign <small>Christmas lights, New Year's fireworks, or snow and ice in winter, to go with the week's Facebook post</small></span></label>`;
 
   let shown = null; // the last answer from the kitchen PC
   let days = null;  // { date, today, days } for the pick screen

@@ -281,10 +281,11 @@ test("signs: the week's colour counter sign and the Facebook post, with its capt
 test("signs: New Year's week wears fireworks in place of the Christmas lights (Mitch 2026-12-28)", () => {
   const sign = (date) => signs.counterPage([{ date, special: "Meatloaf", soup: "Chili" }]);
   assert.match(sign("2026-12-28"), /sign-xmas--ny/);
-  for (const date of ["2026-12-21", "2027-01-04"]) {
-    assert.match(sign(date), /class="sign-xmas"/);
-    assert.doesNotMatch(sign(date), /sign-xmas--ny/);
-  }
+  assert.match(sign("2026-12-21"), /class="sign-xmas"/);
+  // Winter weeks go with the post: snow, icicles, or nothing (Mitch 2026-12-30).
+  assert.match(sign("2027-01-04"), /sign-xmas--snow/);
+  assert.match(sign("2027-01-11"), /sign-xmas--ice/);
+  assert.doesNotMatch(sign("2027-10-04"), /sign-xmas/);
 });
 
 // Starts a real Chrome (about a second, most of the whole run), so only
