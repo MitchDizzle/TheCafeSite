@@ -12,10 +12,19 @@ const { bumped, canceled, handedOff, markedReady, markedDone, sentNow, newTime, 
 // customer) is finished for the kitchen but not for the front: the bag is
 // still on the counter waiting for the customer.
 const GONE_FULFILLMENT = new Set(["COMPLETED", "CANCELED", "FAILED"]);
-// Gift cards and keypad (custom amount) sales show nowhere, not on either
-// screen nor in the day's numbers: a keypad amount is a payment, not a
-// plate (client 2026-10-26; it showed until then).
+// Not items in the day's numbers (lib/stats.js): gift cards and keypad
+// (custom amount) sales, whose money is counted apart.
 const NOT_FOOD = new Set(["GIFT_CARD", "CUSTOM_AMOUNT"]);
+
+// What goes on a ticket. A custom amount does, under the note typed with it
+// (Mitch 2026-12-30: it showed nowhere from 2026-10-26), unless it's
+// catering: "catering" in its note, the ticket name or the order's note.
+const CATERING = /\bcater/i;
+function onTicket(li, order) {
+  if (li.item_type !== "CUSTOM_AMOUNT") return !NOT_FOOD.has(li.item_type);
+  const notes = (order.fulfillments || []).map((f) => (f.pickup_details || f.delivery_details || {}).note);
+  return ![li.name, li.note, order.ticket_name, order.note, ...notes].some((s) => CATERING.test(s || ""));
+}
 
 const itemName = (li) => li.name || li.note || "Custom amount";
 
@@ -212,7 +221,8 @@ function toTicket(order) {
     const mods = all.filter((m) => m.name !== picked && !isSideMod(m));
     return {
       qty: Number(li.quantity) || 1,
-      name: itemName(li),
+      // A custom amount goes by its note, less any "to go" in it.
+      name: li.item_type === "CUSTOM_AMOUNT" && li.note ? noteWithoutToGo(li.note) || "Custom amount" : itemName(li),
       variation: picked || variation,
       // Not the usual meat: the usual one's name (the board highlights it).
       insteadOf: meatSwap(li),
@@ -221,11 +231,11 @@ function toTicket(order) {
       sides: sides.map(modText),
       // Per side: the day's side it replaced, or null (the board highlights it).
       sideSwaps: sides.map(sideSwap),
-      note: li.name && li.note ? noteWithoutToGo(li.note) : null,
+      note: li.name && li.note && li.item_type !== "CUSTOM_AMOUNT" ? noteWithoutToGo(li.note) : null,
       toGo: (li.modifiers || []).some(isToGoMod) || noteToGo(li) || lineToGo.get(li.uid) === true,
     };
   };
-  const food = lines.filter((li) => !NOT_FOOD.has(li.item_type));
+  const food = lines.filter((li) => onTicket(li, order));
   const isSkip = isSkipped;
   // items: what the kitchen makes. front: what the counter adds to the bag.
   // An online or DoorDash order is the kitchen's whole (client 2026-10-13:
@@ -289,7 +299,7 @@ function toTicket(order) {
   // A counter sale of only drinks or chips is handed over as it's rung up;
   // it belongs on neither screen.
   if (!items.length) {
-    return { reason: "every item is on the skip list (or a gift card or keypad amount)" };
+    return { reason: "every item is on the skip list (or a gift card or a catering custom amount)" };
   }
 
   const details = f && (f.pickup_details || f.delivery_details || f.shipment_details);
@@ -570,4 +580,4 @@ function keepTablesTogether(list) {
   return out;
 }
 
-module.exports = { NOT_FOOD, itemName, isOnline, isSkipped, toTicket, markSameTable, keepTablesTogether, hiddenReason, waitUntil, frontHiddenReason, readyAt, orderDetail };
+module.exports = { NOT_FOOD, onTicket, itemName, isOnline, isSkipped, toTicket, markSameTable, keepTablesTogether, hiddenReason, waitUntil, frontHiddenReason, readyAt, orderDetail };

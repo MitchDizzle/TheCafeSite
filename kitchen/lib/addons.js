@@ -12,20 +12,20 @@
 // Drinks and anything else the kitchen leaves off never make a card: they
 // stay on the order's front list as before. Each added lot is a card (id
 // "<order id>+1", "+2"...), so a second addition never hides in the first.
-const { NOT_FOOD, isSkipped, toTicket, hiddenReason } = require("./tickets");
+const { onTicket, isSkipped, toTicket, hiddenReason } = require("./tickets");
 const { kitchenLines, bumped, platesDone, canceled } = require("./state");
 
 // A line item's key: Square's uid (each line has one), or its place on the
 // order for anything without.
 const lineKey = (li, i) => li.uid || `#${i}`;
 const qtyOf = (li) => Number(li.quantity) || 1;
-const isKitchen = (li) => !NOT_FOOD.has(li.item_type) && !isSkipped(li);
+const isKitchen = (li, order) => onTicket(li, order) && !isSkipped(li);
 
 // The order's kitchen items: line key -> quantity.
 function kitchenCounts(order) {
   const counts = {};
   (order.line_items || []).forEach((li, i) => {
-    if (isKitchen(li)) counts[lineKey(li, i)] = (counts[lineKey(li, i)] || 0) + qtyOf(li);
+    if (isKitchen(li, order)) counts[lineKey(li, i)] = (counts[lineKey(li, i)] || 0) + qtyOf(li);
   });
   return counts;
 }
@@ -35,7 +35,7 @@ function kitchenCounts(order) {
 function cut(order, limit, keepOthers) {
   const line_items = [];
   (order.line_items || []).forEach((li, i) => {
-    if (!isKitchen(li)) {
+    if (!isKitchen(li, order)) {
       if (keepOthers) line_items.push(li);
       return;
     }

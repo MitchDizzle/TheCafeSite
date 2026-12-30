@@ -370,7 +370,7 @@ test("a DoorDash order's chips sides lead its bag check", () => {
 
 test("a counter sale of only skipped items shows nowhere", () => {
   board.setSkip({ items: ["Chips"], categories: [] });
-  assert.equal(toTicket(counter({ line_items: [li(1, "Chips")] })).reason, "every item is on the skip list (or a gift card or keypad amount)");
+  assert.equal(toTicket(counter({ line_items: [li(1, "Chips")] })).reason, "every item is on the skip list (or a gift card or a catering custom amount)");
 });
 
 test("an online order goes to the kitchen whole: skipped items and packets too", () => {
@@ -410,13 +410,22 @@ test("an online order of only skipped items goes to the kitchen like any other",
   assert.equal(readyAt(t), null, "ready once the kitchen presses Done");
 });
 
-test("gift cards and keypad amounts never go on a ticket", () => {
-  const nowhere = "every item is on the skip list (or a gift card or keypad amount)";
+test("gift cards and catering custom amounts never go on a ticket; other custom amounts do (Mitch 2026-12-30)", () => {
+  const nowhere = "every item is on the skip list (or a gift card or a catering custom amount)";
+  const custom = (extra = {}) => ({ quantity: "1", item_type: "CUSTOM_AMOUNT", ...extra });
   assert.equal(toTicket(counter({ line_items: [li(1, "eGift Card", { item_type: "GIFT_CARD" })] })).reason, nowhere);
-  assert.equal(toTicket(counter({ line_items: [{ quantity: "1", note: "Brisket plate", item_type: "CUSTOM_AMOUNT" }] })).reason, nowhere);
-  const t = ticketOf(counter({ line_items: [li(1, "Reuben"), { quantity: "1", item_type: "CUSTOM_AMOUNT" }] }));
+  assert.equal(toTicket(counter({ line_items: [custom({ note: "Catering for Friday" })] })).reason, nowhere);
+  assert.equal(toTicket(counter({ ticket_name: "Smith CATERING", line_items: [custom()] })).reason, nowhere);
+  assert.equal(toTicket(counter({ note: "catering deposit", line_items: [custom()] })).reason, nowhere);
+  // Catering with a Reuben: only the Reuben is the kitchen's.
+  const t = ticketOf(counter({ line_items: [li(1, "Reuben"), custom({ note: "catering" })] }));
   assert.deepEqual(t.items.map((it) => it.name), ["Reuben"]);
   assert.deepEqual(t.front, []);
+  // Any other one shows, under its note.
+  const shown = (o) => ticketOf(counter(o)).items.map((it) => [it.name, it.note]);
+  assert.deepEqual(shown({ line_items: [custom({ note: "Brisket plate" })] }), [["Brisket plate", null]]);
+  assert.deepEqual(shown({ line_items: [custom({ name: "Custom Amount", note: "Brisket plate, to go" })] }), [["Brisket plate", null]]);
+  assert.deepEqual(shown({ line_items: [li(1, "Reuben"), custom()] }), [["Reuben", null], ["Custom amount", null]]);
 });
 
 test("an item's own note and the order's note are kept", () => {

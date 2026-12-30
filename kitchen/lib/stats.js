@@ -126,7 +126,7 @@ const isDoorDash = (o, f) => /doordash/i.test(`${(o.source && o.source.name) || 
 // without tax, tips, service charges or gift cards sold, as Square's
 // Dashboard counts sales (client 2026-10-27: the board counted each order's
 // total, tax and tip in, so it ran about 15% over Square). A keypad (custom
-// amount) sale counts here though the kitchen never sees it.
+// amount) sale counts here whether or not the kitchen sees it.
 function netSales(o) {
   const cents = (o.line_items || [])
     .filter((li) => li.item_type !== "GIFT_CARD")
